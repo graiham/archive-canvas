@@ -1,0 +1,25 @@
+Archive Canvas • explicit transfer controls
+
+Mac CLI uses the inventory Python environment from the downloader. Run archive --help after --drive PATH. The selected set stays largest-first by size and cutoff. Transfer order defaults to iCloud listing. Add --size-order to enforce largest first. Add --rolling-review for an interactive manual checkpoint after each freshly verified source. Enter continues, s stops, c suppresses later prompts. The Mac tool never edits Photos. Pausing overnight at a prompt may expire signed download links. Keep the original inventory and receipts.
+
+Phone source pilot requires XcodeGen, Xcode, signing and an iPhone running iOS 17+. Run xcodegen generate and select your signing team in the generated project. Use disposable personal unedited videos for testing. Go in size order and Rolling deletion start off independently. Measuring original sizes can involve a full read of each selected video. Choose a physical folder and/or independent HTTPS WebDAV storage with PUT and GET and an app password. Confirm the drive actually represents separate hardware. Keep the app foregrounded. Removal is offered only after verification and explicit per-item approval, including a warning when there is only one backup. Removal affects synced devices and can be permanent. Copying the video alone does not preserve Photos library organisation. The optional stop target counts approved bytes, not actual freed capacity.
+
+Mac tests use simulated sources. Phone build uncompiled. No unattended deletion.
+
+## Live transfer progress
+
+The CLI reports progress automatically at item start, approximately every 15 seconds, after verification, and on completion or interruption. Each report includes total verified GB and file count, this session's newly verified and received bytes, retained partial bytes, current item progress, effective network throughput, elapsed time and an approximate remaining transfer time. ETA uses observed throughput; indexing, retries, local verification and manual review can extend the actual finish time. An optional `--json-progress` flag emits a `PROGRESS_JSON` line alongside each report for a future GUI integration.
+
+Already verified originals count toward the selected total without being counted as new downloads. Legacy receipts accepted with `--reuse-verified` are local-only checks; the source-matched total is shown separately. The potential recovery figure is an estimate of selected verified original sizes, not a measurement of iCloud quota. Actual iCloud deletion by the Mac CLI is always zero. Manually remove only after verifying independent backups.
+
+Example (replace all paths and account with your own):
+
+```bash
+python -u archive_canvas.py --drive "/Volumes/Archive Drive" archive \
+  --username "you@example.com" --inventory "/path/to/video-inventory.csv" \
+  --target-gb 500 --exclude-last-year --size-order --reuse-verified
+```
+
+Start with `--preview` to inspect selection. Keep the date cutoff fixed with `--before YYYY-MM-DD` across restarts if the selection must not change. To view all recorded archive bytes, open the generated offline catalogue.
+
+The browser prototype is a design simulation, not yet linked to the downloader. Tests: `python -m unittest test_progress`, `python test_order.py`, `node test_canvas_model.cjs`.

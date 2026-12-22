@@ -14,6 +14,7 @@ from pathlib import Path
 
 GB = 10**9
 CHUNK = 4 * 1024**2
+LISTING_MAX_AGE = 20 * 60  # Refresh cached asset URLs during long transfers.
 
 
 class ArchiveError(RuntimeError):
@@ -324,7 +325,7 @@ def connect(username, cookies):
 
 def response_end(response, offset, total):
     if response.status_code in (403,410): raise Retryable("Refresh original URL")
-    if response.status_code in (408, 500, 502, 503, 504):
+    if response.status_code in (408, 429, 500, 502, 503, 504):
         raise Retryable("Temporary server error")
     if response.status_code == 200 and offset == 0:
         return total - 1
@@ -354,22 +355,49 @@ def transient_errors():
     e = requests.exceptions
     return (Retryable, TimeoutError, ConnectionError, e.Timeout, e.ConnectionError, e.ChunkedEncodingError)
 
-def retry(operation,drive):
+def is_cloud_api_error(exc):
+    # The downloader dependency may not be installed for preview or local tests.
+    # Recognize its specific API failure without catching arbitrary Python errors.
+    return any(c.__name__ == "PyiCloudAPIResponseException"
+               and c.__module__.split(".")[0] in ("pyicloud_ipd", "pyicloud")
+               for c in type(exc).__mro__)
+
+
+def retryable_error(exc):
+    if requests and isinstance(exc, requests.exceptions.SSLError):
+        return False
+    return isinstance(exc, transient_errors()) or is_cloud_api_error(exc)
+
+
+def retry(operation, drive, completed_count=lambda:0):
+    """Refresh the connection and retry only consecutive failures, never local integrity errors."""
     global phase
     device = drive.stat().st_dev
-    for attempt in range(7):
+    attempts = 0
+    last_completed = completed_count()
+    while True:
         check_drive(drive)
         if drive.stat().st_dev != device:
             raise ArchiveError("Drive changed. Check the mount before restarting.")
         try:
             return operation()
-        except transient_errors() as exc:
-            if (requests and isinstance(exc,requests.exceptions.SSLError)) or attempt == 6:
-                raise ArchiveError("Transfer stopped. Check the connection and rerun.") from None
-            wait = min(300,10*2**attempt)
-            print(f"Network interruption. Retry {attempt+1}/6 in {wait}s.",flush=True)
+        except Exception as exc:
+            if not retryable_error(exc):
+                raise
+            # A successful file resets the retry budget for the next file.
+            current_completed = completed_count()
+            if current_completed > last_completed:
+                attempts = 0
+                last_completed = current_completed
+            label = type(exc).__name__
+            if attempts >= 6:
+                raise ArchiveError(f"Repeated cloud/network failure ({label}). Check connection or iCloud session and rerun.") from None
+            wait = min(300,10*2**attempts)
+            attempts += 1
+            print(f"{label}: refreshing iCloud connection and asset URLs. Retry {attempts}/6 in {wait}s; completed files and partials kept.",flush=True)
             phase=f"Waiting {wait}s before retry"
             time.sleep(wait)
+
 
 def compare_cloud(asset,api,original,size,digest,progress=None):
     global phase
@@ -521,7 +549,9 @@ def archive_one(root, drive, row, asset, api, original_key, progress=None):
                                 write_json(state_file,state)
                         f.flush()
                         os.fsync(f.fileno())
-                    except transient_errors():
+                    except Exception as exc:
+                        if not retryable_error(exc):
+                            raise
                         f.flush()
                         os.fsync(f.fileno())
                         state["checkpoint"] = [offset,h.hexdigest()]
@@ -649,7 +679,7 @@ def largest_first(args,remaining):
         scanned=0
         started=time.monotonic()
         while position<len(queue):
-            if time.monotonic()-started>5400 and scanned:
+            if time.monotonic()-started>LISTING_MAX_AGE and scanned:
                 print("Refreshing iCloud listing for remaining files.",flush=True)
                 break
             key=queue[position]
@@ -712,52 +742,52 @@ def do_archive(args, root, drive):
         return 0
     phase="Connecting to iCloud / checking indexing"
     done_bytes=total-sum(r["Bytes"] for r in remaining.values())
-    failures = {}
-    try:
+    def transfer_pass():
+        nonlocal completed, done_bytes
+        global phase
         for rank,asset,api,movie,original_key in transfer_queue(args,remaining):
             key=str(asset.id)
             row=remaining[key]
             print(f"Selection #{rank} of {len(selected)} | inventory rank {row['Rank']} | {row['Bytes']/GB:.3f} GB | {row['Original filename']}",flush=True)
-            try:
-                if asset.item_type != movie:
-                    raise ArchiveError("Selected asset is not a movie.")
-                if args.before and (not asset.has_asset_date or asset.created.date() >= args.before):
-                    raise ArchiveError("Live date missing or protected. Refresh inventory before continuing.")
-                phase=f"Downloading rank {row['Rank']}"
-                progress.begin(key,rank)
-                progress.report()
-                rec=archive_one(root, drive, row, asset, api, original_key, progress)
-                remaining.pop(key)
-                progress.accept(key,rec.get("source_sha256")==rec["sha256"])
-                progress.finish_item()
-                progress.report()
-                completed += 1
-                done_bytes+=row["Bytes"]
-                print(f"Verified {done_bytes/GB:.2f}/{total/GB:.2f} GB ({done_bytes/total:.1%})",flush=True)
-                print(f"Verified local original: {completed:,}/{len(selected):,}", flush=True)
-                if args.rolling_review:
-                    action=rolling_review(root,rec)
-                    if action=="c": args.rolling_review=False
-                    elif action: return 1
-            except transient_errors():
-                raise
-            except ArchiveError as exc:
-                print(f"Transfer stopped: {exc}", flush=True)
-                failures[key] = type(exc).__name__
-                # Stop at first failure rather than repeatedly stressing an unreliable drive/network.
-                break
-            except Exception as exc:
-                failures[key] = type(exc).__name__
-                print(f"Transfer stopped ({type(exc).__name__}); partial retained.", flush=True)
-                break
+            if asset.item_type != movie:
+                raise ArchiveError("Selected asset is not a movie.")
+            if args.before and (not asset.has_asset_date or asset.created.date() >= args.before):
+                raise ArchiveError("Live date missing or protected. Refresh inventory before continuing.")
+            phase=f"Downloading rank {row['Rank']}"
+            progress.begin(key,rank)
+            progress.report()
+            rec=archive_one(root, drive, row, asset, api, original_key, progress)
+            remaining.pop(key)
+            progress.accept(key,rec.get("source_sha256")==rec["sha256"])
+            progress.finish_item()
+            progress.report()
+            completed += 1
+            done_bytes+=row["Bytes"]
+            print(f"Verified {done_bytes/GB:.2f}/{total/GB:.2f} GB ({done_bytes/total:.1%})",flush=True)
+            print(f"Verified local original: {completed:,}/{len(selected):,}", flush=True)
+            if args.rolling_review:
+                action=rolling_review(root,rec)
+                if action=="c": args.rolling_review=False
+                elif action: return 1
             if not remaining:
                 break
+        return 1 if remaining else 0
+
+    try:
+        # Rebuild the listing on a retry, preserving verified receipts and the
+        # in-memory remaining set. Do not rehash every completed file again.
+        return retry(transfer_pass,drive,lambda:completed)
     except KeyboardInterrupt:
         print("\nStopped by user. Completed files and partial data are retained.")
+    except ArchiveError as exc:
+        print(f"Transfer stopped: {exc}", flush=True)
+    except Exception as exc:
+        print(f"Transfer stopped ({type(exc).__name__}); partial retained.", flush=True)
     finally:
         print(f"\nSelected: {len(selected):,}; recorded: {completed:,}; remaining: {len(remaining):,}")
         if remaining:
             print("Rerun the same command to resume. No iCloud files were deleted.")
+
     return 1 if remaining else 0
 
 
@@ -849,7 +879,7 @@ def main():
         print("Read-only iCloud access. Originals written only to the specified archive drive.")
         try:
             args.progress=active_progress=SessionProgress(args.selected,json_progress=args.json_progress)
-            result = retry(lambda: do_archive(args,root,drive),drive)
+            result = do_archive(args,root,drive)
             active_progress.status="Complete" if result==0 else "Stopped"
             active_progress.report()
             active_progress=None

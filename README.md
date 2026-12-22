@@ -23,3 +23,7 @@ python -u archive_canvas.py --drive "/Volumes/Archive Drive" archive \
 Start with `--preview` to inspect selection. Keep the date cutoff fixed with `--before YYYY-MM-DD` across restarts if the selection must not change. To view all recorded archive bytes, open the generated offline catalogue.
 
 The browser prototype is a design simulation, not yet linked to the downloader. Tests: `python -m unittest test_progress`, `python test_order.py`, `node test_canvas_model.cjs`.
+
+### Automatic recovery between files
+
+If iCloud rejects a media request (`PyiCloudAPIResponseException`), or a retryable network/HTTP error occurs, the downloader reconnects, refreshes asset URLs, and resumes the active partial. Up to six retries use a 10–300 second backoff; each successfully verified file resets that budget. Largest-first mode also refreshes its cached listing after 20 minutes between items. Completed files stay out of the retry queue. Local integrity failures, missing or changed originals, drive problems and expired authentication requiring user verification still stop safely. No source files are deleted. Run `python -m unittest test_retry` for simulated iCloud API failures and resumed stream checks.

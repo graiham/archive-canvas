@@ -31,10 +31,12 @@ def heartbeat():
     while True:
         time.sleep(15)
         now = phase
-        print(f"  {now}" + (" (waiting for progress)" if last == now else ""), flush=True)
+        tracker = active_progress
+        if tracker is not None:
+            tracker.report()
+        else:
+            print(f"  {now}" + (" (waiting for progress)" if last == now else ""), flush=True)
         last = now
-        if active_progress is not None:
-            active_progress.report()
 
 def duration(seconds):
     if seconds is None:
@@ -42,6 +44,12 @@ def duration(seconds):
     minutes = max(0, int(seconds + 59) // 60)
     hours, minutes = divmod(minutes, 60)
     return f"{hours}h {minutes:02d}m" if hours else f"{minutes}m"
+
+
+def bar(done, total, width=24):
+    fraction = min(1, max(0, done / total)) if total else 1
+    filled = int(fraction * width)
+    return "[" + "█"*filled + "░"*(width-filled) + f"] {fraction:.0%}"
 
 
 class SessionProgress:
@@ -56,6 +64,11 @@ class SessionProgress:
         self.written = 0
         self.verified = {}
         self.baseline = None
+        self.check_total = None
+        self.check_bytes = 0
+        self.checked_bytes = 0
+        self.checked_files = 0
+        self.check_offset = 0
         self.partial = {}
         self.initial_partial = 0
         self.current = None
@@ -64,6 +77,21 @@ class SessionProgress:
         self.status = "Checking archive"
         self.json_progress = json_progress
         self.lock = threading.RLock()
+
+    def start_check(self, rows):
+        with self.lock:
+            self.check_total = len(rows)
+            self.check_bytes = sum(row["Bytes"] for row in rows)
+
+    def check_position(self, offset):
+        with self.lock:
+            self.check_offset = offset
+
+    def checked(self, size):
+        with self.lock:
+            self.checked_files += 1
+            self.checked_bytes += size
+            self.check_offset = 0
 
     def accept(self, key, source_matched):
         with self.lock:
@@ -114,6 +142,12 @@ class SessionProgress:
         with self.lock:
             now = self.clock()
             elapsed = max(0, now - self.started)
+            if self.baseline is None:
+                # Until all existing copies are checked, archive totals are unknown.
+                return dict(stage="preflight", status=self.status, phase=phase, elapsed_seconds=elapsed,
+                            checking_files_total=self.check_total,
+                            checked_files=self.checked_files, checking_bytes_total=self.check_bytes,
+                            checked_bytes=self.checked_bytes+self.check_offset)
             completed = sum(self.sizes[k] for k in self.verified)
             matched = sum(self.sizes[k] for k,v in self.verified.items() if v)
             baseline = self.baseline if self.baseline is not None else set(self.verified)
@@ -124,7 +158,7 @@ class SessionProgress:
             rate = self.received/network_seconds if network_seconds >= 5 and self.received else None
             eta = remaining/rate if rate and remaining else None
             # A full staged item still needs read-back and a receipt.
-            return dict(status=self.status, phase=phase, elapsed_seconds=elapsed, selected_bytes=self.total,
+            return dict(stage="transfer", status=self.status, phase=phase, elapsed_seconds=elapsed, selected_bytes=self.total,
                         selected_files=len(self.sizes), verified_bytes=completed,
                         verified_files=len(self.verified), source_matched_bytes=matched,
                         reused_verified_bytes=reused, newly_verified_bytes=completed-reused,
@@ -139,32 +173,37 @@ class SessionProgress:
 
     def report(self):
         x = self.snapshot()
-        total,done=x["selected_bytes"],x["verified_bytes"]
-        percent=100*done/total if total else 100
-        speed = (f'{x["effective_bytes_per_second"]*8/1e6:.1f} Mbps'
-                 if x["effective_bytes_per_second"] else "calculating")
-        eta = ("complete" if done==total else
-               "verification pending" if not x["estimated_payload_remaining_bytes"] else
-               duration(x["estimated_seconds_remaining"]))
-        item = ""
-        if x["current_selection_rank"] is not None:
-            a,b=x["current_item_progress_bytes"],x["current_item_bytes"]
-            item=f' | Item #{x["current_selection_rank"]}: {a/GB:.3f}/{b/GB:.3f} GB ({100*a/b:.0f}%)'
-        print(f'  Total verified {done/GB:.2f}/{total/GB:.2f} GB ({percent:.1f}%) '
-              f'| {x["verified_files"]}/{x["selected_files"]} files{item}\n'
-              f'  Session: +{x["newly_verified_bytes"]/GB:.2f} GB verified '
-              f'| {x["session_received_bytes"]/GB:.2f} GB received '
-              f'| {x["staged_bytes"]/GB:.2f} GB staging | {speed} | ETA ~{eta}\n'
-              f'  Elapsed {duration(x["elapsed_seconds"])} | Payload remaining ~{x["estimated_payload_remaining_bytes"]/GB:.2f} GB | '
-              f'Source matched {x["source_matched_bytes"]/GB:.2f} GB\n'
-              f'  Reused {x["reused_verified_bytes"]/GB:.2f} GB | '
-              f'Potential iCloud recovery {done/GB:.2f} GB (conditional) | '
-              'iCloud removed by tool 0 GB', flush=True)
+        if x["stage"] == "preflight":
+            label = "Existing-copy check stopped" if x["status"] == "Stopped" else "Checking existing copies on drive"
+            total = x["checking_files_total"]
+            if total is None:
+                print(f"  {label} — locating receipts…", flush=True)
+            elif total == 0:
+                print("  No existing copies to check.",flush=True)
+            else:
+                a,b = x["checked_bytes"],x["checking_bytes_total"]
+                print(f'  {label} {bar(a,b)} | {a/GB:.2f}/{b/GB:.2f} GB | {x["checked_files"]}/{total} files', flush=True)
+        else:
+            done,total = x["verified_bytes"],x["selected_bytes"]
+            speed = (f'{x["effective_bytes_per_second"]*8/1e6:.1f} Mbps'
+                     if x["effective_bytes_per_second"] else "measuring speed")
+            eta = ("complete" if done==total else
+                   "verifying" if not x["estimated_payload_remaining_bytes"] else
+                   duration(x["estimated_seconds_remaining"]))
+            print(f'  Archive {bar(done,total)} | {done/GB:.2f}/{total/GB:.2f} GB verified | {x["verified_files"]}/{x["selected_files"]} files',flush=True)
+            if x["current_selection_rank"] is not None:
+                a,b=x["current_item_progress_bytes"],x["current_item_bytes"]
+                print(f'  Current #{x["current_selection_rank"]} {bar(a,b)} | {a/GB:.3f}/{b/GB:.3f} GB | {x["phase"]}',flush=True)
+            elif done!=total:
+                print(f'  {x["phase"]}',flush=True)
+            print(f'  Session +{x["newly_verified_bytes"]/GB:.2f} GB verified | {speed} | ETA ~{eta}', flush=True)
+            if x["status"] in ("Complete","Stopped"):
+                print(f'  Reused {x["reused_verified_bytes"]/GB:.2f} GB | Source matched {x["source_matched_bytes"]/GB:.2f} GB | Potential recovery {done/GB:.2f} GB (conditional); iCloud unchanged.',flush=True)
         if self.json_progress:
             print("PROGRESS_JSON "+json.dumps(x,separators=(",",":")),flush=True)
 
 
-def sha256_file(path):
+def sha256_file(path, on_progress=None):
     global phase
     length = path.stat().st_size
     phase = "Checking local SHA-256"
@@ -173,6 +212,8 @@ def sha256_file(path):
         for block in iter(lambda: f.read(CHUNK), b""):
             h.update(block)
             phase = f"Local SHA-256 {f.tell()/GB:.3f}/{length/GB:.3f} GB"
+            if on_progress is not None:
+                on_progress(f.tell())
     return h.hexdigest()
 
 
@@ -296,11 +337,11 @@ def receipt_path(root, row):
     return root / "Catalogue" / "Receipts" / (key_for(row) + ".json")
 
 
-def verify_receipt(root, rec, rehash=True):
+def verify_receipt(root, rec, rehash=True, on_progress=None):
     path = within(root, Path(rec["relative_path"]))
     if not path.is_file() or path.stat().st_size != rec["bytes"]:
         raise ValueError("Archived file missing or size differs.")
-    if rehash and sha256_file(path) != rec["sha256"]:
+    if rehash and sha256_file(path,on_progress) != rec["sha256"]:
         raise ValueError("SHA-256 differs from archive receipt.")
     return path
 
@@ -541,7 +582,8 @@ def archive_one(root, drive, row, asset, api, original_key, progress=None):
                                 progress.position(offset)
                             phase=f"Downloading {offset/GB:.3f}/{size/GB:.3f} GB"
                             if offset - last_report >= 64 * 1024**2 or offset == size:
-                                print(f"  {offset/GB:.3f} / {size/GB:.3f} GB ({100*offset/size:.0f}%)", flush=True)
+                                if progress is None:
+                                    print(f"  {offset/GB:.3f} / {size/GB:.3f} GB ({100*offset/size:.0f}%)", flush=True)
                                 last_report = offset
                                 f.flush()
                                 os.fsync(f.fileno())
@@ -707,13 +749,17 @@ def do_archive(args, root, drive):
     print(f"Selected {len(selected):,} original videos, {total/GB:,.2f} GB total.")
     remaining = {}
     completed = local_only = 0
+    candidates = [row for row in selected if receipt_path(root,row).exists()]
+    progress.start_check(candidates)
+    progress.report()
     for row in selected:
         rec_path = receipt_path(root, row)
         if rec_path.exists():
             rec = read_json(rec_path)
             if rec["bytes"] != row["Bytes"] or rec["asset_id"] != row["Asset ID"]:
                 raise ArchiveError("Existing receipt does not match selected asset.")
-            verify_receipt(root, rec)
+            verify_receipt(root, rec, on_progress=progress.check_position)
+            progress.checked(row["Bytes"])
             if rec.get("source_sha256") == rec["sha256"]:
                 completed += 1
                 progress.accept(row["Asset ID"],True)

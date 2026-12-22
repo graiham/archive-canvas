@@ -27,3 +27,7 @@ The browser prototype is a design simulation, not yet linked to the downloader. 
 ### Automatic recovery between files
 
 If iCloud rejects a media request (`PyiCloudAPIResponseException`), or a retryable network/HTTP error occurs, the downloader reconnects, refreshes asset URLs, and resumes the active partial. Up to six retries use a 10–300 second backoff; each successfully verified file resets that budget. Largest-first mode also refreshes its cached listing after 20 minutes between items. Completed files stay out of the retry queue. Local integrity failures, missing or changed originals, drive problems and expired authentication requiring user verification still stop safely. No source files are deleted. Run `python -m unittest test_retry` for simulated iCloud API failures and resumed stream checks.
+
+### Clear startup progress
+
+Before transfer, existing receipt files are checked against their local SHA-256 hashes. The startup progress bar shows only the bytes and files being checked; archive totals, potential recovery and ETA are withheld until that check is complete. The subsequent transfer display shows compact total and current-item progress bars. Structured progress records include a `stage` field: `preflight` contains checking counters only, while `transfer` contains archive totals and estimates.

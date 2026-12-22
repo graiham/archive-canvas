@@ -1,0 +1,18 @@
+# Never commit actual archive contents, account records or credentials.
+iCloud Archive/
+Inventory/
+Catalogue/
+Media/
+.pyicloud/
+*.session
+*.part
+*.cookie
+*.cookies
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+video-inventory-*.csv
+Archive Catalogue.csv
+Browse Archive.html

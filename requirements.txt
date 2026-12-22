@@ -1,0 +1,2 @@
+# Use the pure-Python wheel; some platform-specific icloudpd wheels bundle a native executable.
+icloudpd==1.36.2

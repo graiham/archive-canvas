@@ -1,0 +1,16 @@
+name: ArchiveCanvas
+targets:
+  ArchiveCanvas:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Phone]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.archivecanvas.pilot
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Copy selected original videos and request removal only after verification."
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        SUPPORTS_MACCATALYST: YES

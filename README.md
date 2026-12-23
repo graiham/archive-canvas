@@ -45,3 +45,16 @@ On an interactive terminal the live archive progress updates one line in place. 
 From a second terminal, `python archive_canvas.py --drive "/Volumes/Archive Drive" status` reads local receipts and file sizes only; it does not hash media, contact iCloud, or write to the archive. Include `--inventory PATH --before YYYY-MM-DD --target-gb 500` to report progress for the same selection. Partials are never counted as complete.
 
 `python archive_canvas.py --drive "/Volumes/Archive Drive" release-review --count 3 --before YYYY-MM-DD` rehashes the largest completed originals with a matching historical source-stream digest, excluding legacy local-only receipts. It prints the matching source filename and capture date, local path, and potential bytes to reclaim. This is not a deletion command. Manually confirm the exact current source in the personal Photos library; source edits and library organisation are not preserved by original-file export alone. Do not delete any failing or partial file. One local physical copy is at risk; two independent copies are recommended. Deletion in Photos can propagate across synced devices.
+
+## Dropbox and Google Drive inventory pilot
+
+The browser-only [Cloud inventory](prototypes/cloud_inventory.html) screen accepts private metadata snapshots for multiple accounts. It shows provider-reported quota where available, listed logical bytes, individual file blocks, largest/oldest-modified priorities, recency protection, folder/path search, and whole-file selection. The initial example accounts are synthetic; importing a snapshot does not connect to or change the account. No transfer or deletion from these providers has been implemented.
+
+To create a real snapshot locally, install [rclone](https://rclone.org/install/) and configure a named remote in `rclone config` (see [Dropbox](https://rclone.org/dropbox/) and [Google Drive](https://rclone.org/drive/)). Use least-privilege/read-only access where supported; this pilot invokes only `lsjson` and `about`. It does not handle or print OAuth tokens. For example, assuming an existing remote named `dropbox`:
+
+```bash
+python cloud_inventory.py --provider Dropbox --remote dropbox \
+  --output ~/Downloads/dropbox.cloud-inventory.json
+```
+
+Open the local HTML file in a browser, click **Import inventory**, and choose the JSON. The metadata remains in the browser tab; no uploads or external requests occur. Keep inventories private, especially client paths. The listing may be incomplete due to provider scope; native Google documents and unknown-size files require a separate export plan. Modified dates are not last-access dates. Duplicate provider IDs are excluded from size estimates where detected. Never equate logical file sizes with exact quota reduction; check the provider's quota before changing plans.

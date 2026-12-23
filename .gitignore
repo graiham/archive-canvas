@@ -16,3 +16,7 @@ __pycache__/
 video-inventory-*.csv
 Archive Catalogue.csv
 Browse Archive.html
+
+# Private cloud file listings (paths may contain confidential client names)
+*.cloud-inventory.json
+cloud-inventory-*.json

@@ -58,3 +58,7 @@ python cloud_inventory.py --provider Dropbox --remote dropbox \
 ```
 
 Open the local HTML file in a browser, click **Import inventory**, and choose the JSON. The metadata remains in the browser tab; no uploads or external requests occur. Keep inventories private, especially client paths. The listing may be incomplete due to provider scope; native Google documents and unknown-size files require a separate export plan. Modified dates are not last-access dates. Duplicate provider IDs are excluded from size estimates where detected. Never equate logical file sizes with exact quota reduction; check the provider's quota before changing plans.
+
+## Storage savings and durable restoration roadmap
+
+The [Savings & restore prototype](prototypes/storage_plan.html) explores a cost-first onboarding funnel and unified archive catalogue. Inputs and prices are editable examples. It computes capacity-only scenarios and simulates locating/restoring archived items; no real files or subscriptions are changed. Read the [architecture and restore contract](docs/ARCHITECTURE_AND_RESTORE.md) for the provider-neutral locator, catalogue replication, project preservation and longer-term virtual namespace roadmap.

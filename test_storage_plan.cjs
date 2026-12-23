@@ -1,0 +1,20 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const html=fs.readFileSync('prototypes/storage_plan.html','utf8');
+const script=html.split('<script>')[1].split('</script>')[0];
+new Function(script);
+const start=script.indexOf('const accounts='),end=script.indexOf('const keys=',start);
+const model=vm.runInNewContext(script.slice(start,end)+'\n({optimise,accounts})');
+const base={headroom:.5,goal:15,cold:4700,disk1:4000,disk2:4000,copies:2,hardware:90,fees:0};
+const p=model.optimise(model.accounts,base);
+assert.equal(p.saving,18);
+assert.equal(p.archive,3800);
+assert.equal(p.breakEven,5);
+assert.equal(p.rows.reduce((s,r)=>s+r.placed,0)+p.archive,p.total);
+for(const r of p.rows){assert(r.placed>=r.fixed);assert(r.placed<=r.planCap*base.headroom)}
+assert.equal(model.optimise(model.accounts,{...base,disk2:3000}).saving,0);
+assert.equal(model.optimise(model.accounts,{...base,disk2:1}),null);
+assert.equal(model.optimise(model.accounts,{...base,disk2:1,copies:1}).saving,18);
+assert.equal(model.optimise(model.accounts,{...base,cold:1}),null);
+assert.throws(()=>model.optimise(model.accounts,{...base,headroom:0}));
+assert.equal(model.optimise(model.accounts,{...base,fees:2}).saving,16);
+console.log('Storage optimiser: constraints, headroom, copy capacity, savings, payback and infeasible plans passed.');

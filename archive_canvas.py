@@ -780,6 +780,84 @@ def receipts(root):
     return [read_json(p) for p in sorted((root / "Catalogue" / "Receipts").glob("*.json"))]
 
 
+def archive_status(root, selected=None):
+    """Read only completed receipts and file metadata; safe alongside a download."""
+    items=receipts(root)
+    selected_ids={r["Asset ID"]:r["Bytes"] for r in selected} if selected is not None else None
+    checked,partial_bytes,partial_count,invalid=0,0,0,0
+    historical_match=0
+    keys=set()
+    details=[]
+    for rec in items:
+        if selected_ids is not None and rec["asset_id"] not in selected_ids:
+            continue
+        if rec["asset_id"] in keys or (selected_ids is not None and selected_ids[rec["asset_id"]]!=rec["bytes"]):
+            invalid+=1
+            continue
+        keys.add(rec["asset_id"])
+        try:
+            verify_receipt(root,rec,rehash=False)
+        except (ValueError,OSError,KeyError):
+            invalid+=1
+            continue
+        checked+=rec["bytes"]
+        historical_match+=rec["bytes"] if rec.get("source_sha256")==rec.get("sha256") and rec.get("sha256") else 0
+        details.append(rec)
+    selected_keys={key_for(r) for r in selected} if selected is not None else None
+    for path in (root/"Catalogue"/"In Progress").glob("*.part"):
+        if selected_keys is not None and path.stem not in selected_keys:
+            continue
+        try: partial_bytes+=path.stat().st_size;partial_count+=1
+        except FileNotFoundError: pass
+    goal=sum(r["Bytes"] for r in selected) if selected is not None else None
+    print(f"Recorded completed originals: {len(details):,} | {checked/GB:.2f} GB (metadata/size check only).")
+    if goal:
+        print(f"Selection progress: {checked/GB:.2f}/{goal/GB:.2f} GB ({100*checked/goal:.1f}%) | {len(details)}/{len(selected)} files.")
+    print(f"Historical matching source receipts: {historical_match/GB:.2f} GB.")
+    print(f"Partials: {partial_count} | {partial_bytes/GB:.2f} GB; excluded from completed total. Invalid/duplicate receipts: {invalid}.")
+    print("Largest recorded originals (not yet rehashed for removal):")
+    for rec in sorted(details,key=lambda r:-r["bytes"])[:5]:
+        print(f'{rec["bytes"]/GB:.3f} GB | {rec.get("capture_date","")[:10]} | {rec.get("original_filename","")}')
+    print("Source deletion not measured or performed. Run release-review before considering removal.")
+    return int(bool(invalid))
+
+
+def release_review(root, count, before=None):
+    """Read back a small, largest-first batch of source-matched originals."""
+    items=[]
+    for rec in receipts(root):
+        if not rec.get("sha256") or rec.get("source_sha256")!=rec["sha256"]:
+            continue
+        if before is not None:
+            try:
+                if datetime.fromisoformat(rec["capture_date"]).date()>=before: continue
+            except (KeyError,ValueError,TypeError): continue
+        items.append(rec)
+    items.sort(key=lambda r:(-r["bytes"],r["asset_id"]))
+    total=errors=0
+    successes=[]
+    seen=set()
+    for rec in items:
+        if len(successes)>=count: break
+        if rec["asset_id"] in seen: continue
+        seen.add(rec["asset_id"])
+        print(f'Checking {rec["bytes"]/GB:.3f} GB | {rec.get("original_filename","")}',flush=True)
+        try:
+            path=verify_receipt(root,rec)
+        except (ValueError,OSError,KeyError):
+            errors+=1
+            print("FAILED — not a deletion candidate.",flush=True)
+            continue
+        total+=rec["bytes"]
+        successes.append(rec)
+        print(f'PASS | {rec["bytes"]/GB:.3f} GB | {rec.get("capture_date","")} | {rec["original_filename"]}',flush=True)
+        print(f'  Local file: {path}',flush=True)
+    print(f"Review batch: {len(successes)} freshly rehashed, previously source-matched originals | {total/GB:.2f} GB potential recovery | {errors} failures.")
+    print("Only one local copy checked. No current cloud identity check or deletion performed.")
+    print("Confirm exact source filename, capture date, and content in Personal Library before manual removal. Do not remove partials, unmatched files, or unrelated Recently Deleted items.")
+    return int(bool(errors or not successes))
+
+
 def catalogue(root):
     items = sorted(receipts(root), key=lambda r: (r["capture_date"], r["category"], r["original_filename"]))
     target = root / "Catalogue" / "Archive Catalogue.csv"
@@ -1019,6 +1097,13 @@ def main():
     a.add_argument("--reuse-verified", action="store_true", help="Skip legacy originals matching ID, size and local SHA-256 receipt without re-streaming from iCloud")
     a.add_argument("--category", help="Optional category filter (e.g. Drone)")
     a.add_argument("--cookie-directory", default=str(Path.home() / ".pyicloud"))
+    status=sub.add_parser("status",help="Read receipts and file sizes without reading media or accessing iCloud")
+    status.add_argument("--inventory",help="Optional selection inventory")
+    status.add_argument("--target-gb",type=int,default=500)
+    status.add_argument("--before",type=date.fromisoformat)
+    release=sub.add_parser("release-review",help="Full SHA-256 check of largest source-matched receipts; never deletes")
+    release.add_argument("--count",type=int,default=3)
+    release.add_argument("--before",type=date.fromisoformat)
     sub.add_parser("review",help="Rehash completed files in descending size order and list them for review")
     sub.add_parser("verify", help="Read back all original files and compare recorded SHA-256 values")
     sub.add_parser("index", help="Regenerate the offline CSV and HTML search catalogue")
@@ -1045,6 +1130,13 @@ def main():
                 print(n,r.get("Capture date","")[:10],f"{r['Bytes']/GB:.3f} GB",r["Original filename"])
             print("Preview only. No iCloud connection or writes.")
             return 0
+    if args.command == "status":
+        if args.target_gb<=0: p.error("Choose a positive target.")
+        selected=read_inventory(Path(args.inventory),None,before=args.before,target=args.target_gb) if args.inventory else None
+        return archive_status(root,selected)
+    if args.command == "release-review":
+        if args.count<=0: p.error("Choose a positive count.")
+        return release_review(root,args.count,args.before)
     root.mkdir(exist_ok=True)
     if args.command == "review":
         items=sorted(receipts(root),key=lambda r:-r["bytes"])

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Archive selected iCloud video originals to a mounted drive. No cloud writes."""
 import argparse
+import builtins
 import csv
 import getpass
 import hashlib
@@ -26,17 +27,72 @@ import time
 from datetime import date
 phase = "Starting"
 active_progress = None
+class TerminalOutput:
+    """One-line live status for a TTY; ordinary logs never overwrite history."""
+    def __init__(self):
+        self.lock = threading.RLock()
+        self.live_stream = None
+        self.enabled = True
+        self.prompting = False
+
+    def interactive(self):
+        return (self.enabled and not self.prompting and
+                sys.stdout.isatty() and os.environ.get("TERM") != "dumb")
+
+    def clear(self):
+        if self.live_stream is not None:
+            self.live_stream.write("\r\x1b[2K")
+            self.live_stream.flush()
+            self.live_stream = None
+
+    def live(self, line):
+        with self.lock:
+            if self.prompting:
+                return
+            if not self.interactive():
+                builtins.print(line,flush=True)
+                return
+            self.clear()
+            sys.stdout.write("\r\x1b[2K"+line)
+            sys.stdout.flush()
+            self.live_stream = sys.stdout
+
+    def log(self, *args, **kwargs):
+        with self.lock:
+            self.clear()
+            builtins.print(*args, **kwargs)
+
+    def prompt(self, fn, *args):
+        with self.lock:
+            self.clear()
+            self.prompting = True
+        try:
+            return fn(*args)
+        finally:
+            with self.lock:
+                self.prompting = False
+
+
+terminal = TerminalOutput()
+print = terminal.log
+
+
 def heartbeat():
     last = None
     while True:
         time.sleep(15)
+        if terminal.prompting:
+            continue
         now = phase
         tracker = active_progress
         if tracker is not None:
             tracker.report()
-        else:
-            print(f"  {now}" + (" (waiting for progress)" if last == now else ""), flush=True)
+        elif terminal.interactive():
+            terminal.live(now)
+        elif now != last:
+            print(f"  {now}", flush=True)
         last = now
+
 
 def duration(seconds):
     if seconds is None:
@@ -50,6 +106,47 @@ def bar(done, total, width=24):
     fraction = min(1, max(0, done / total)) if total else 1
     filled = int(fraction * width)
     return "[" + "█"*filled + "░"*(width-filled) + f"] {fraction:.0%}"
+
+
+def live_progress_line(x, columns):
+    """Fit the dashboard on one physical terminal row, even in a narrow window."""
+    width=max(1,columns-1)
+    if x["stage"]=="preflight":
+        total=x["checking_files_total"]
+        if total is None:
+            line="Checking existing copies — locating receipts"
+        elif total==0:
+            line="No existing copies to check"
+        elif x["checking_mode"]=="metadata":
+            kind="Checking metadata" if not x["phase"].startswith("Local SHA-256") else "Checking changed copy"
+            line=f'{kind} {bar(x["checked_files"],total,10)} | {x["checked_files"]}/{total} files'
+        else:
+            a,b=x["checked_bytes"],x["checking_bytes_total"]
+            line=f'Checking existing copies {bar(a,b,10)} | {a/GB:.2f}/{b/GB:.2f} GB | {x["checked_files"]}/{total} files'
+        return line[:width]
+    a,b=x["archived_bytes"],x["selected_bytes"]
+    n=x["current_selection_rank"]
+    item_a,item_b=x["current_item_progress_bytes"],x["current_item_bytes"]
+    speed=f'{x["effective_bytes_per_second"]*8/1e6:.1f}Mb/s' if x["effective_bytes_per_second"] else "speed —"
+    eta="done" if a==b else ("verifying" if not x["estimated_payload_remaining_bytes"] else duration(x["estimated_seconds_remaining"]))
+    label="recorded" if x["quick_reused_files"] else "verified"
+    new=x["newly_verified_bytes"]/GB
+    item=(f' | #{n} {bar(item_a,item_b,10)} {item_a/GB:.2f}/{item_b/GB:.2f}GB' if n is not None else "")
+    base=f'Archive {bar(a,b,10)} {a/GB:.2f}/{b/GB:.2f}GB {label}{item} | +{new:.2f}GB | {speed} | ETA {eta}'
+    short_item=(f' | #{n} {bar(item_a,item_b,5)}' if n is not None else "")
+    compact=f'{bar(a,b,6)} {a/GB:.1f}/{b/GB:.1f}GB{short_item} | +{new:.1f}GB | {speed} | ETA {eta}'
+    tiny_item=(f' | #{n} {item_a/item_b:.0%}' if n is not None and item_b else "")
+    tiny=f'{bar(a,b,5)} {a/GB:.1f}/{b/GB:.0f}GB{tiny_item} | {speed} | ETA {eta}'
+    line=next((v for v in (base,compact,tiny) if len(v)<=width),tiny)
+    # Show the phase when there is room; for a retry/check prioritize that over ETA.
+    phase_text=x["phase"]
+    if phase_text.startswith(("Checking","Local SHA-256","Waiting","Connecting","Locating","Scanning","Comparing")):
+        state=phase_text.split(" ",1)[0]
+        if len(line)+len(state)+3>width:
+            line=f'{bar(a,b,5)} {a/GB:.1f}/{b/GB:.0f}GB{tiny_item} | {state}'
+    if len(line)+3 < width:
+        line += " | "+phase_text
+    return line[:width]
 
 
 class SessionProgress:
@@ -185,6 +282,11 @@ class SessionProgress:
 
     def report(self):
         x = self.snapshot()
+        if terminal.prompting:
+            return
+        if not self.json_progress and terminal.interactive() and x["status"] not in ("Complete","Stopped"):
+            terminal.live(live_progress_line(x,shutil.get_terminal_size((100,24)).columns))
+            return
         if x["stage"] == "preflight":
             label = "Existing-copy check stopped" if x["status"] == "Stopped" else "Checking existing copies on drive"
             total = x["checking_files_total"]
@@ -369,7 +471,7 @@ def connect(username, cookies):
     from pyicloud_ipd.version_size import AssetVersionSize
     print("Connecting using your saved iCloud session...", flush=True)
     api = PyiCloudService("com", username,
-        lambda: getpass.getpass("Apple Account password (local only, if needed): "),
+        lambda: terminal.prompt(getpass.getpass,"Apple Account password (local only, if needed): "),
         cookie_directory=str(cookies), ignore_indexing_state=True)
     if api.requires_2fa or api.requires_2sa:
         raise ArchiveError("Session requires verification. Reauthenticate with icloudpd first.")
@@ -504,12 +606,12 @@ def compare_cloud(asset,api,original,size,digest,progress=None):
 
 def offer(root,drive,rows):
     print("Third copy? 1 Separate physical drive (recommended offline) | 2 Dropbox or Google Drive synced folder (off-site) | Enter Skip")
-    choice=input("> ").strip()
+    choice=terminal.prompt(input,"> ").strip()
     if choice not in ("1","2"):
         return
     if choice=="2":
         print("Check provider quota, local space and upload allowance. This checks local files only. Confirm remote sync separately.")
-    raw=input("Existing destination folder path (blank cancels): ").strip()
+    raw=terminal.prompt(input,"Existing destination folder path (blank cancels): ").strip()
     if not raw: return
     folder=Path(raw).expanduser().resolve(strict=True)
     if not folder.is_dir() or folder.stat().st_dev==drive.stat().st_dev:
@@ -747,7 +849,7 @@ def rolling_review(root,rec):
     print(f"Review only | {rec['original_filename']!r} | {rec['capture_date']} | {rec['bytes']} bytes")
     print(f"Backup: {path}")
     print("Only this drive checked. Deleting in Photos affects synced devices and may be permanent. Confirm identity and an independent copy first. This tool cannot delete.")
-    return input("Enter to continue copying, s to stop, c to continue without prompts: ").strip().lower()
+    return terminal.prompt(input,"Enter to continue copying, s to stop, c to continue without prompts: ").strip().lower()
 
 def largest_first(args,remaining):
     """Buffer metadata only. Never fetch a smaller original ahead of a larger one."""
@@ -867,8 +969,7 @@ def do_archive(args, root, drive):
             progress.report()
             completed += 1
             done_bytes+=row["Bytes"]
-            print(f"Archive recorded {done_bytes/GB:.2f}/{total/GB:.2f} GB ({done_bytes/total:.1%})",flush=True)
-            print(f"Recorded local original: {completed:,}/{len(selected):,}", flush=True)
+            print(f"Completed selection #{rank} | {completed:,}/{len(selected):,} files recorded | {done_bytes/GB:.2f}/{total/GB:.2f} GB",flush=True)
             if args.rolling_review:
                 action=rolling_review(root,rec)
                 if action=="c": args.rolling_review=False
@@ -911,6 +1012,7 @@ def main():
     a.add_argument("--size-order",action="store_true",help="Download largest selected originals first. Default follows iCloud listing.")
     a.add_argument("--rolling-review",action="store_true",help="Pause after each newly verified original for manual Photos review. Never deletes.")
     a.add_argument("--network-retry-hours",type=int,default=0,choices=range(1,25),metavar="HOURS",help="Wait up to HOURS (1–24) during network outages. Default: six retries.")
+    a.add_argument("--plain-progress",action="store_true",help="Use scrolling progress logs instead of the live terminal line.")
     a.add_argument("--json-progress",action="store_true",help="Emit structured progress records for a GUI")
     a.add_argument("--preview",action="store_true")
     a.add_argument("--quick-resume",action="store_true",help="Skip full rehash of eligible existing receipts after identity, file size and recorded mtime checks. Verify before deleting any source.")
@@ -928,6 +1030,7 @@ def main():
     check_drive(drive)
     root = within(drive, Path("iCloud Archive"))
     if args.command=="archive":
+        terminal.enabled = not (args.plain_progress or args.json_progress)
         if args.rolling_review and not args.preview and not sys.stdin.isatty(): p.error("Rolling review requires a terminal")
         print("Transfer order:", "largest first" if args.size_order else "iCloud listing", "| rolling review:",args.rolling_review,"| source deletion: disabled")
         if (args.count if args.count is not None else args.target_gb)<=0: p.error("Choose a positive count or target.")

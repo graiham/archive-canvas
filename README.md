@@ -31,3 +31,5 @@ If iCloud rejects a media request (`PyiCloudAPIResponseException`), or a retryab
 ### Clear startup progress
 
 Before transfer, existing receipt files are checked against their local SHA-256 hashes. The startup progress bar shows only the bytes and files being checked; archive totals, potential recovery and ETA are withheld until that check is complete. The subsequent transfer display shows compact total and current-item progress bars. Structured progress records include a `stage` field: `preflight` contains checking counters only, while `transfer` contains archive totals and estimates.
+
+For unreliable remote connections, optionally add `--network-retry-hours 12` (1–24 hours). This extends recovery for transport failures, including the downloader's `PyiCloudConnectionErrorException` during reconnection, with a maximum five-minute delay between attempts. API refusals still have a limited retry budget; TLS failures, authentication prompts, identity mismatches and drive failures are not deliberately ignored. The retry window resets after a verified file.

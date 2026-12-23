@@ -396,26 +396,40 @@ def transient_errors():
     e = requests.exceptions
     return (Retryable, TimeoutError, ConnectionError, e.Timeout, e.ConnectionError, e.ChunkedEncodingError)
 
-def is_cloud_api_error(exc):
-    # The downloader dependency may not be installed for preview or local tests.
-    # Recognize its specific API failure without catching arbitrary Python errors.
-    return any(c.__name__ == "PyiCloudAPIResponseException"
+def cloud_exception_is(exc, *names):
+    # No dependency import needed for preview, local verify or offline tests.
+    return any(c.__name__ in names
                and c.__module__.split(".")[0] in ("pyicloud_ipd", "pyicloud")
                for c in type(exc).__mro__)
 
 
+def network_error(exc):
+    return ((isinstance(exc, transient_errors()) and not isinstance(exc, Retryable)) or
+            cloud_exception_is(exc, "PyiCloudConnectionErrorException", "PyiCloudConnectionException"))
+
+
 def retryable_error(exc):
-    if requests and isinstance(exc, requests.exceptions.SSLError):
-        return False
-    return isinstance(exc, transient_errors()) or is_cloud_api_error(exc)
+    # Never retry a TLS verification failure, including an explicitly chained error.
+    seen = set()
+    pending = [exc]
+    while pending:
+        cause = pending.pop()
+        if cause is None or id(cause) in seen:
+            continue
+        seen.add(id(cause))
+        if requests and isinstance(cause, requests.exceptions.SSLError):
+            return False
+        pending.extend((cause.__cause__, cause.__context__))
+    return isinstance(exc, Retryable) or network_error(exc) or cloud_exception_is(exc, "PyiCloudAPIResponseException")
 
 
-def retry(operation, drive, completed_count=lambda:0):
-    """Refresh the connection and retry only consecutive failures, never local integrity errors."""
+def retry(operation, drive, completed_count=lambda:0, network_retry_hours=0):
+    """Recover transient failures; optionally wait longer for network-only outages."""
     global phase
     device = drive.stat().st_dev
     attempts = 0
     last_completed = completed_count()
+    first_failure = None
     while True:
         check_drive(drive)
         if drive.stat().st_dev != device:
@@ -429,14 +443,24 @@ def retry(operation, drive, completed_count=lambda:0):
             current_completed = completed_count()
             if current_completed > last_completed:
                 attempts = 0
+                first_failure = None
                 last_completed = current_completed
+            now = time.monotonic()
+            if first_failure is None:
+                first_failure = now
             label = type(exc).__name__
-            if attempts >= 6:
+            # Explicit opt-in extends network recovery, not arbitrary API refusals.
+            extended = bool(network_retry_hours and network_error(exc))
+            remaining_wait = network_retry_hours * 3600 - (now-first_failure)
+            if (extended and remaining_wait <= 0) or (not extended and attempts >= 6):
                 raise ArchiveError(f"Repeated cloud/network failure ({label}). Check connection or iCloud session and rerun.") from None
-            wait = min(300,10*2**attempts)
+            wait = min(300,10*2**min(attempts,5))
+            if extended:
+                wait = min(wait,remaining_wait)
             attempts += 1
-            print(f"{label}: refreshing iCloud connection and asset URLs. Retry {attempts}/6 in {wait}s; completed files and partials kept.",flush=True)
-            phase=f"Waiting {wait}s before retry"
+            limit = f" (up to {network_retry_hours:g}h network recovery)" if extended else "/6"
+            print(f"{label}: refreshing iCloud connection and asset URLs. Retry {attempts}{limit} in {wait:.0f}s; completed files and partials kept.",flush=True)
+            phase=f"Waiting {wait:.0f}s before retry"
             time.sleep(wait)
 
 
@@ -822,7 +846,7 @@ def do_archive(args, root, drive):
     try:
         # Rebuild the listing on a retry, preserving verified receipts and the
         # in-memory remaining set. Do not rehash every completed file again.
-        return retry(transfer_pass,drive,lambda:completed)
+        return retry(transfer_pass,drive,lambda:completed,network_retry_hours=getattr(args,"network_retry_hours",0))
     except KeyboardInterrupt:
         print("\nStopped by user. Completed files and partial data are retained.")
     except ArchiveError as exc:
@@ -852,6 +876,7 @@ def main():
     dates.add_argument("--exclude-last-year",action="store_true")
     a.add_argument("--size-order",action="store_true",help="Download largest selected originals first. Default follows iCloud listing.")
     a.add_argument("--rolling-review",action="store_true",help="Pause after each newly verified original for manual Photos review. Never deletes.")
+    a.add_argument("--network-retry-hours",type=int,default=0,choices=range(1,25),metavar="HOURS",help="Wait up to HOURS (1–24) during network outages. Default: six retries.")
     a.add_argument("--json-progress",action="store_true",help="Emit structured progress records for a GUI")
     a.add_argument("--preview",action="store_true")
     a.add_argument("--reuse-verified", action="store_true", help="Skip legacy originals matching ID, size and local SHA-256 receipt without re-streaming from iCloud")

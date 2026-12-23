@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const html=fs.readFileSync('prototypes/optimise_v2.html','utf8');
 const script=html.split('<script>')[1].split('</script>')[0];
 new Function(script);
-const model=vm.runInNewContext(script.split('// MODEL START')[1].split('// MODEL END')[0].split('\n').slice(1).join('\n')+'\n({defaultAccounts,filesFor,solve,total})');
+const model=vm.runInNewContext(script.split('// MODEL START')[1].split('// MODEL END')[0].split('\n').slice(1).join('\n')+'\n({defaultAccounts,filesFor,solve,total,tierOptions})');
 const accounts=model.defaultAccounts(),base={age:12,util:.7,copies:2,order:'size'};
 function validate(accounts,p,o){
  if(!p)return;
@@ -29,12 +29,20 @@ function validate(accounts,p,o){
  for(let a of accounts.filter(a=>a.kind==='disk'))assert(p.rows.find(x=>x.id===a.id).files.some(f=>f.id===a.id+'-fixed')||a.used===0);
 }
 const p=model.solve(accounts,base);
-assert.equal(p.saving,2000);assert.equal(p.archived,2944);assert.equal(p.saving*12,24000);
+assert.equal(p.saving,1801);assert.equal(p.archived,2944);assert.equal(p.saving*12,21612);
 validate(accounts,p,base);
 for(let age of [0,12,60])for(let util of [.35,.5,.65,.8,.95])for(let copies of [1,2])for(let order of ['size','oldest']){
  const o={age,util,copies,order};validate(accounts,model.solve(accounts,o),o)
 }
-const one=accounts.filter(a=>a.id!=='archive');assert.equal(model.solve(one,base),null);validate(one,model.solve(one,{...base,copies:1}),{...base,copies:1});
+const zero=model.solve(accounts,{...base,goal:0}),mid=model.solve(accounts,{...base,goal:1000}),high=model.solve(accounts,{...base,goal:1800});
+assert(zero.archived+zero.moved<mid.archived+mid.moved);assert(mid.archived+mid.moved<high.archived+high.moved);
+assert.equal(mid.rows.find(a=>a.id==='dropbox').planCap,3000);
+assert.equal(high.rows.find(a=>a.id==='dropbox').planCap,2000);
+const pinned=accounts.map(a=>a.id==='dropbox'?{...a,pin:'3000:1999'}:a);
+const lockedPlan=model.solve(pinned,{...base,goal:1800});assert.equal(lockedPlan.rows.find(a=>a.id==='dropbox').planCap,3000);validate(pinned,lockedPlan,base);
+assert.equal(model.solve(accounts.map(a=>a.id==='icloud'?{...a,pin:'50:99'}:a),base),null);
+assert(model.tierOptions(accounts[0]).some(t=>t.cap===12000&&t.cost===5999));
+const one=accounts.filter(a=>a.id!=='archive');const onePlan=model.solve(one,base);validate(one,onePlan,base);assert(!onePlan||onePlan.archived===0);validate(one,model.solve(one,{...base,copies:1}),{...base,copies:1});
 assert.equal(model.solve(accounts,{...base,util:.01}),null);
 assert.equal(model.solve(accounts.filter(a=>a.kind==='disk'),base),null);
 console.log('Optimise V2: default annual saving, 60 scenario combinations, capacity, protected files, unique originals, copy independence, tier cost and infeasible cases passed.');

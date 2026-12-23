@@ -63,8 +63,10 @@ class SessionProgress:
         self.received = 0
         self.written = 0
         self.verified = {}
+        self.quick_reused = set()
         self.baseline = None
         self.check_total = None
+        self.quick_check = False
         self.check_bytes = 0
         self.checked_bytes = 0
         self.checked_files = 0
@@ -78,8 +80,9 @@ class SessionProgress:
         self.json_progress = json_progress
         self.lock = threading.RLock()
 
-    def start_check(self, rows):
+    def start_check(self, rows, quick=False):
         with self.lock:
+            self.quick_check = quick
             self.check_total = len(rows)
             self.check_bytes = sum(row["Bytes"] for row in rows)
 
@@ -93,9 +96,13 @@ class SessionProgress:
             self.checked_bytes += size
             self.check_offset = 0
 
-    def accept(self, key, source_matched):
+    def accept(self, key, source_matched, metadata_only=False):
         with self.lock:
             self.verified[key] = bool(source_matched)
+            if metadata_only:
+                self.quick_reused.add(key)
+            else:
+                self.quick_reused.discard(key)
             self.partial.pop(key, None)
 
     def prepare(self, partial):
@@ -145,11 +152,13 @@ class SessionProgress:
             if self.baseline is None:
                 # Until all existing copies are checked, archive totals are unknown.
                 return dict(stage="preflight", status=self.status, phase=phase, elapsed_seconds=elapsed,
-                            checking_files_total=self.check_total,
+                            checking_files_total=self.check_total, checking_mode="metadata" if self.quick_check else "sha256",
                             checked_files=self.checked_files, checking_bytes_total=self.check_bytes,
                             checked_bytes=self.checked_bytes+self.check_offset)
             completed = sum(self.sizes[k] for k in self.verified)
-            matched = sum(self.sizes[k] for k,v in self.verified.items() if v)
+            quick_bytes = sum(self.sizes[k] for k in self.quick_reused)
+            matched = sum(self.sizes[k] for k,v in self.verified.items() if v and k not in self.quick_reused)
+            historical_matched = sum(self.sizes[k] for k,v in self.verified.items() if v)
             baseline = self.baseline if self.baseline is not None else set(self.verified)
             reused = sum(self.sizes[k] for k in baseline)
             staged = sum(v for k,v in self.partial.items() if k not in self.verified)
@@ -159,9 +168,12 @@ class SessionProgress:
             eta = remaining/rate if rate and remaining else None
             # A full staged item still needs read-back and a receipt.
             return dict(stage="transfer", status=self.status, phase=phase, elapsed_seconds=elapsed, selected_bytes=self.total,
-                        selected_files=len(self.sizes), verified_bytes=completed,
-                        verified_files=len(self.verified), source_matched_bytes=matched,
-                        reused_verified_bytes=reused, newly_verified_bytes=completed-reused,
+                        selected_files=len(self.sizes), archived_bytes=completed, archived_files=len(self.verified),
+                        verified_bytes=completed-quick_bytes,
+                        verified_files=len(self.verified)-len(self.quick_reused), source_matched_bytes=matched,
+                        historical_source_matched_bytes=historical_matched,
+                        quick_reused_bytes=quick_bytes, quick_reused_files=len(self.quick_reused),
+                        reused_verified_bytes=reused-quick_bytes, newly_verified_bytes=completed-reused,
                         staged_bytes=staged, initial_partial_bytes=self.initial_partial,
                         session_received_bytes=self.received, session_written_bytes=self.written,
                         estimated_payload_remaining_bytes=remaining,
@@ -169,7 +181,7 @@ class SessionProgress:
                         current_selection_rank=self.rank, current_item_bytes=self.sizes.get(self.current,0),
                         current_item_progress_bytes=self.offset,
                         cloud_bytes_removed_by_tool=0,
-                        potential_reclaim_bytes=completed)
+                        potential_reclaim_bytes=completed-quick_bytes, potential_reclaim_after_full_verify_bytes=completed)
 
     def report(self):
         x = self.snapshot()
@@ -180,17 +192,22 @@ class SessionProgress:
                 print(f"  {label} — locating receipts…", flush=True)
             elif total == 0:
                 print("  No existing copies to check.",flush=True)
+            elif x["checking_mode"] == "metadata":
+                print(f'  Quick receipt check {bar(x["checked_files"],total)} | {x["checked_files"]}/{total} files; changed metadata triggers full verification.',flush=True)
             else:
                 a,b = x["checked_bytes"],x["checking_bytes_total"]
                 print(f'  {label} {bar(a,b)} | {a/GB:.2f}/{b/GB:.2f} GB | {x["checked_files"]}/{total} files', flush=True)
         else:
-            done,total = x["verified_bytes"],x["selected_bytes"]
+            done,total = x["archived_bytes"],x["selected_bytes"]
             speed = (f'{x["effective_bytes_per_second"]*8/1e6:.1f} Mbps'
                      if x["effective_bytes_per_second"] else "measuring speed")
             eta = ("complete" if done==total else
                    "verifying" if not x["estimated_payload_remaining_bytes"] else
                    duration(x["estimated_seconds_remaining"]))
-            print(f'  Archive {bar(done,total)} | {done/GB:.2f}/{total/GB:.2f} GB verified | {x["verified_files"]}/{x["selected_files"]} files',flush=True)
+            label = "recorded" if x["quick_reused_files"] else "verified"
+            print(f'  Archive {bar(done,total)} | {done/GB:.2f}/{total/GB:.2f} GB {label} | {x["archived_files"]}/{x["selected_files"]} files',flush=True)
+            if x["quick_reused_files"]:
+                print(f'  Previously archived, metadata only: {x["quick_reused_bytes"]/GB:.2f} GB | Fully checked this run: {x["verified_bytes"]/GB:.2f} GB',flush=True)
             if x["current_selection_rank"] is not None:
                 a,b=x["current_item_progress_bytes"],x["current_item_bytes"]
                 print(f'  Current #{x["current_selection_rank"]} {bar(a,b)} | {a/GB:.3f}/{b/GB:.3f} GB | {x["phase"]}',flush=True)
@@ -198,7 +215,7 @@ class SessionProgress:
                 print(f'  {x["phase"]}',flush=True)
             print(f'  Session +{x["newly_verified_bytes"]/GB:.2f} GB verified | {speed} | ETA ~{eta}', flush=True)
             if x["status"] in ("Complete","Stopped"):
-                print(f'  Reused {x["reused_verified_bytes"]/GB:.2f} GB | Source matched {x["source_matched_bytes"]/GB:.2f} GB | Potential recovery {done/GB:.2f} GB (conditional); iCloud unchanged.',flush=True)
+                print(f'  Reused {x["reused_verified_bytes"]/GB:.2f} GB | Source matched {x["source_matched_bytes"]/GB:.2f} GB | Potential recovery after full verification {done/GB:.2f} GB (conditional); iCloud unchanged.',flush=True)
         if self.json_progress:
             print("PROGRESS_JSON "+json.dumps(x,separators=(",",":")),flush=True)
 
@@ -554,6 +571,7 @@ def archive_one(root, drive, row, asset, api, original_key, progress=None):
         verify_receipt(root,old)
         compare_cloud(asset,api,original,size,old["sha256"],progress)
         old["source_sha256"] = old["sha256"]
+        old["local_mtime_ns"] = final.stat().st_mtime_ns
         write_json(receipt,old)
         return old
     if final.exists():
@@ -647,7 +665,7 @@ def archive_one(root, drive, row, asset, api, original_key, progress=None):
     rec = {**identity, "source_sha256": digest, "sha256": digest, "original_filename": row["Original filename"],
            "capture_date": row.get("Capture date", ""), "category": row["Category"],
            "albums": row.get("Album", ""), "archived_utc": datetime.now(timezone.utc).isoformat(),
-           "schema_version": 1}
+           "local_mtime_ns": final.stat().st_mtime_ns, "schema_version": 1}
     if receipt.exists():
         raise ArchiveError("Receipt already exists; refusing overwrite.")
     write_json(receipt, rec)
@@ -774,7 +792,10 @@ def do_archive(args, root, drive):
     remaining = {}
     completed = local_only = 0
     candidates = [row for row in selected if receipt_path(root,row).exists()]
-    progress.start_check(candidates)
+    quick = getattr(args,"quick_resume",False)
+    progress.start_check(candidates, quick=quick)
+    if quick:
+        print("Quick resume: existing accepted receipts are checked using metadata, not a new content hash. Run verify before any source removal.",flush=True)
     progress.report()
     for row in selected:
         rec_path = receipt_path(root, row)
@@ -782,20 +803,33 @@ def do_archive(args, root, drive):
             rec = read_json(rec_path)
             if rec["bytes"] != row["Bytes"] or rec["asset_id"] != row["Asset ID"]:
                 raise ArchiveError("Existing receipt does not match selected asset.")
-            verify_receipt(root, rec, on_progress=progress.check_position)
+            source_matched = rec.get("source_sha256") == rec["sha256"]
+            legacy_accepted = args.reuse_verified and "source_sha256" not in rec
+            eligible = source_matched or legacy_accepted
+            metadata_only = False
+            path = verify_receipt(root, rec, rehash=False)
+            if not re.fullmatch(r"[0-9a-fA-F]{64}",str(rec.get("sha256",""))):
+                raise ArchiveError("Malformed archive receipt hash.")
+            # Old receipts may lack mtime. Accept size-only in explicit quick mode;
+            # for newer receipts a changed mtime triggers a full rehash instead.
+            recorded_mtime = rec.get("local_mtime_ns")
+            if quick and eligible and (recorded_mtime is None or recorded_mtime == path.stat().st_mtime_ns):
+                metadata_only = True
+            else:
+                verify_receipt(root,rec,on_progress=progress.check_position)
+                # Only cache metadata after a full content check.
+                rec["local_mtime_ns"] = path.stat().st_mtime_ns
+                write_json(rec_path,rec)
             progress.checked(row["Bytes"])
-            if rec.get("source_sha256") == rec["sha256"]:
+            if eligible:
                 completed += 1
-                progress.accept(row["Asset ID"],True)
-            elif args.reuse_verified and "source_sha256" not in rec:
-                local_only += 1
-                completed += 1
-                progress.accept(row["Asset ID"],False)
+                local_only += int(not source_matched)
+                progress.accept(row["Asset ID"],source_matched,metadata_only=metadata_only)
             else:
                 remaining[row["Asset ID"]] = row
         else:
             remaining[row["Asset ID"]] = row
-    print(f"Already archived: {completed:,} ({local_only:,} local receipt only). Remaining: {len(remaining):,}.", flush=True)
+    print(f"Already archived: {completed:,} ({local_only:,} local receipt only; {len(progress.quick_reused):,} metadata-only this run). Remaining: {len(remaining):,}.", flush=True)
     # Check free capacity accounting for tracked partial files.
     required = 0
     partial = {}
@@ -833,8 +867,8 @@ def do_archive(args, root, drive):
             progress.report()
             completed += 1
             done_bytes+=row["Bytes"]
-            print(f"Verified {done_bytes/GB:.2f}/{total/GB:.2f} GB ({done_bytes/total:.1%})",flush=True)
-            print(f"Verified local original: {completed:,}/{len(selected):,}", flush=True)
+            print(f"Archive recorded {done_bytes/GB:.2f}/{total/GB:.2f} GB ({done_bytes/total:.1%})",flush=True)
+            print(f"Recorded local original: {completed:,}/{len(selected):,}", flush=True)
             if args.rolling_review:
                 action=rolling_review(root,rec)
                 if action=="c": args.rolling_review=False
@@ -879,6 +913,7 @@ def main():
     a.add_argument("--network-retry-hours",type=int,default=0,choices=range(1,25),metavar="HOURS",help="Wait up to HOURS (1–24) during network outages. Default: six retries.")
     a.add_argument("--json-progress",action="store_true",help="Emit structured progress records for a GUI")
     a.add_argument("--preview",action="store_true")
+    a.add_argument("--quick-resume",action="store_true",help="Skip full rehash of eligible existing receipts after identity, file size and recorded mtime checks. Verify before deleting any source.")
     a.add_argument("--reuse-verified", action="store_true", help="Skip legacy originals matching ID, size and local SHA-256 receipt without re-streaming from iCloud")
     a.add_argument("--category", help="Optional category filter (e.g. Drone)")
     a.add_argument("--cookie-directory", default=str(Path.home() / ".pyicloud"))

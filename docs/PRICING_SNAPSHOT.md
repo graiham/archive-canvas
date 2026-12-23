@@ -12,3 +12,11 @@ US dollars, monthly billing estimates; not a live quote. Provider eligibility, t
 The existing illustrative Dropbox 6 TB / $30 account is a custom example, not a published consumer plan. Annual pricing is not silently substituted for monthly billing. Provider pages are linked inside each account's plan menu.
 
 The mock marketplace uses illustrative hardware and partner-offer prices, not quotes, confirmed partnerships or active referral links. Hypothetical discounts are excluded from recurring savings. Physical purchases are separate one-time costs; new cloud accounts use their published recurring tier in the plan. Actual files and subscriptions are never changed by this prototype.
+
+## Hardware — Amazon US reported snapshots
+Direct Amazon.com price reads were blocked; these are third-party recorded US listings, not live checkout quotes or our affiliate offers. Links in the marketplace open the exact ASIN and source. 
+- WD Elements portable 4 TB: $195.00, [22 Dec 2026](https://www.eyeontheprice.com/p/B0713WPGLL).
+- Samsung T7 2 TB SSD: $389.99, [22 Dec 2026](https://checkeddealsusa.com/deal/samsung-t7-portable-ssd-2tb-titan-gray-usb-3-2-gen-2-up-to-1-050mb-s-b0874xww23/).
+- Synology DS225+ diskless two-bay: $364.99, [22 Dec 2026](https://www.eyeontheprice.com/p/B0FB7KQLR1).
+- Seagate IronWolf 4 TB internal NAS disk: $200.17, [tracker snapshot](https://pricehistory.app/p/seagate-ironwolf-st4000vn006-4-tb-hard-drive-haOcF7zp), accessed 23 Dec 2026; listing may be stale. Confirm enclosure compatibility before purchase. 
+NAS raw and usable storage are distinguished. One mirror uses the smaller of two drives; a combined pool has no disk redundancy. Neither counts as two independent backup destinations. Electricity, networking and offsite backup costs are not included. No real orders are placed.

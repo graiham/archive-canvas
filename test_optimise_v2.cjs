@@ -1,0 +1,40 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const html=fs.readFileSync('prototypes/optimise_v2.html','utf8');
+const script=html.split('<script>')[1].split('</script>')[0];
+new Function(script);
+const model=vm.runInNewContext(script.split('// MODEL START')[1].split('// MODEL END')[0].split('\n').slice(1).join('\n')+'\n({defaultAccounts,filesFor,solve,total})');
+const accounts=model.defaultAccounts(),base={age:12,util:.7,copies:2,order:'size'};
+function validate(accounts,p,o){
+ if(!p)return;
+ let original=accounts.filter(a=>a.kind==='cloud').flatMap(model.filesFor);
+ let ledger=new Map();
+ for(let a of p.rows){
+  let limit=a.kind==='cloud'?Math.floor(a.planCap*o.util):a.cap;
+  assert(model.total(a.files)<=limit,'capacity exceeded '+a.id);
+  for(let f of a.files){if(!ledger.has(f.id))ledger.set(f.id,[]);ledger.get(f.id).push(a)}
+ }
+ for(let f of original){
+  let locations=ledger.get(f.id);
+  assert(locations?.length,'file lost '+f.id);
+  const cloud=locations.filter(a=>a.kind==='cloud'),disk=locations.filter(a=>a.kind==='disk');
+  assert(cloud.length===1&&disk.length===0||cloud.length===0&&disk.length===o.copies,'bad placement '+f.id);
+  assert.equal(new Set(locations.map(a=>a.id)).size,locations.length);
+  if(f.fixed||f.age<o.age)assert.equal(cloud[0]?.id,f.source);
+ }
+ let uniqueArchive=original.filter(f=>ledger.get(f.id)[0].kind==='disk');
+ assert.equal(model.total(uniqueArchive),p.archived);
+ assert.equal(p.archiveMoves.reduce((s,m)=>s+m.file.size,0),p.archived*o.copies);
+ assert.equal(p.before-p.after,p.saving);
+ assert.equal(p.after,p.rows.reduce((s,a)=>s+a.planCost,0));
+ for(let a of accounts.filter(a=>a.kind==='disk'))assert(p.rows.find(x=>x.id===a.id).files.some(f=>f.id===a.id+'-fixed')||a.used===0);
+}
+const p=model.solve(accounts,base);
+assert.equal(p.saving,2000);assert.equal(p.archived,2944);assert.equal(p.saving*12,24000);
+validate(accounts,p,base);
+for(let age of [0,12,60])for(let util of [.35,.5,.65,.8,.95])for(let copies of [1,2])for(let order of ['size','oldest']){
+ const o={age,util,copies,order};validate(accounts,model.solve(accounts,o),o)
+}
+const one=accounts.filter(a=>a.id!=='archive');assert.equal(model.solve(one,base),null);validate(one,model.solve(one,{...base,copies:1}),{...base,copies:1});
+assert.equal(model.solve(accounts,{...base,util:.01}),null);
+assert.equal(model.solve(accounts.filter(a=>a.kind==='disk'),base),null);
+console.log('Optimise V2: default annual saving, 60 scenario combinations, capacity, protected files, unique originals, copy independence, tier cost and infeasible cases passed.');

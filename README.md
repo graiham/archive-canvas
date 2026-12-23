@@ -62,3 +62,7 @@ Open the local HTML file in a browser, click **Import inventory**, and choose th
 ## Storage savings and durable restoration roadmap
 
 The [Savings & restore prototype](prototypes/storage_plan.html) explores a cost-first onboarding funnel and unified archive catalogue. Inputs and prices are editable examples. It computes capacity-only scenarios and simulates locating/restoring archived items; no real files or subscriptions are changed. Read the [architecture and restore contract](docs/ARCHITECTURE_AND_RESTORE.md) for the provider-neutral locator, catalogue replication, project preservation and longer-term virtual namespace roadmap.
+
+### Visual multi-cloud optimiser (V2)
+
+[Open the interactive prototype](prototypes/optimise_v2.html). Compare storage before/after, click file blocks, add or edit simulated cloud accounts and drives, and preview animated whole-item redistribution with pricing-tier thresholds, savings goals and copy policy. The sample produces $240/year estimated savings with two physical archive copies. All prices and data are synthetic; no accounts are authenticated and nothing is moved, deleted or downgraded. Model tests: `node test_optimise_v2.cjs`.

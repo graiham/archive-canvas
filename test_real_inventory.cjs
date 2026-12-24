@@ -1,0 +1,10 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const src=fs.readFileSync('prototypes/cloud_inventory.html','utf8').split('<script>')[1].split('</script>')[0];
+new Function(src);
+const model=vm.runInNewContext(src.split('function hydrate(s)')[0]+'\n({fromIcloud,safeSnapshot,csvRows,accessClass,ageClass})');
+const data='\uFEFFRank,Original filename,Capture date,Bytes,GB,Cumulative GB,Album,Drone clue,Asset ID\r\n1,"video, ""one"".mov",2014-01-01,123456,0.1,0.1,Drone,yes,id1\r\n2,two.mov,2015-02-01,987,0,0,Drone,no,id1\r\n';
+const s=model.safeSnapshot(model.fromIcloud(data,'test.csv'));
+assert.equal(s.provider,'iCloud Photos');assert.equal(s.dateKind,'capture');assert.equal(s.files[0].path,'video, "one".mov');assert.equal(s.files[0].sizeBytes,123456);assert(s.files[1].duplicateId);assert.equal(model.accessClass(s.files[0]),'unknown');assert.equal(model.accessClass({accessed:'2014-01-01',accessEvidence:'user-event'}),'deep');
+assert.equal(model.accessClass({accessed:'2014-01-01'}),'unknown');
+assert.throws(()=>model.fromIcloud('foo,bar\nx,y','bad.csv'));
+console.log('Real inventory: CSV quoting, size preservation, duplicate IDs and unknown access tested.');

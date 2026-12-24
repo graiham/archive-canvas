@@ -32,20 +32,21 @@ def normalize(items):
     return result
 
 
-def command_json(args, timeout=None):
+def command_json(args, timeout=None, config=None):
     # No shell, no credentials in arguments, never display potentially sensitive stderr.
-    result=subprocess.run(["rclone",*args],capture_output=True,text=True,check=True,timeout=timeout)
+    result=subprocess.run(["rclone",*(["--config",str(config)] if config else []),*args],capture_output=True,text=True,check=True,timeout=timeout)
     return json.loads(result.stdout)
 
 
-def build_snapshot(provider,remote,folder):
+def build_snapshot(provider,remote,folder,config=None):
     target=remote+":"+folder
     print("Scanning file metadata only; large accounts may take several minutes.",flush=True)
-    items=command_json(["lsjson",target,"--recursive","--files-only"])
+    options={"config":config} if config else {}
+    items=command_json(["lsjson",target,"--recursive","--files-only"],**options)
     if not isinstance(items,list):raise ValueError("Unexpected listing")
     quota=None
     try:
-        raw=command_json(["about",remote+":","--json"],timeout=60)
+        raw=command_json(["about",remote+":","--json"],timeout=60,**options)
         quota={k:v for k,v in raw.items() if k in ("total","used","free","trashed","other","objects") and isinstance(v,int) and not isinstance(v,bool) and v>=0}
     except (subprocess.SubprocessError,ValueError,AttributeError):
         print("Provider quota unavailable; file inventory will still be exported.",flush=True)

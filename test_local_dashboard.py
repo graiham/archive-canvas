@@ -7,7 +7,7 @@ import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from local_dashboard import State, make_server, mounted_sources, icloud_inventories, read_icloud_inventory
+from local_dashboard import State, make_server, mounted_sources, icloud_inventories, read_icloud_inventory, release_audit_summaries
 
 
 class LocalDashboardTests(unittest.TestCase):
@@ -54,6 +54,24 @@ class LocalDashboardTests(unittest.TestCase):
             archive.rename(root / "other-directory")
             archive.symlink_to(root / "other-directory",target_is_directory=True)
             self.assertEqual(icloud_inventories(found),{})
+
+    def test_release_audit_aggregates_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); audit=root/"iCloud Archive"/"Catalogue"/"Release Audit"
+            audit.mkdir(parents=True)
+            key="a"*64
+            (audit/"last-review.json").write_text(json.dumps({"schema":"archive-canvas-release-review/v1","count":1,"bytes":42,"copies":1,"time":"2026-01-01T00:00:00Z"}))
+            (audit/(key+".attempt.json")).write_text(json.dumps({"schema":"archive-canvas-release/v1","asset_id":"private-id","bytes":42,"original_filename":"private.mov"}))
+            (audit/(key+".result.json")).write_text(json.dumps({"schema":"archive-canvas-release/v1","asset_id":"private-id","request_accepted":True}))
+            (audit/("b"*64+".attempt.json")).write_text("{}")
+            st=root.stat(); devices={"fixture":{"name":"fixture","path":str(root),"identity":(st.st_dev,st.st_ino)}}
+            result=release_audit_summaries(devices)[0]
+            self.assertEqual(result["accepted"],1)
+            self.assertEqual(result["acceptedBytes"],42)
+            self.assertEqual(result["unknown"],1)
+            self.assertNotIn("private-id",json.dumps(result))
+            self.assertNotIn("private.mov",json.dumps(result))
+            self.assertEqual(result["lastReview"]["count"],1)
 
     def test_http_discovery_scan_and_disconnect(self):
         with tempfile.TemporaryDirectory() as tmp:

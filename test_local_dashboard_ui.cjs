@@ -12,7 +12,7 @@ const snapshot={localDeviceId:'disk',remote:'Fixture drive',provider:'Local fold
 const response=data=>({ok:true,json:async()=>data});
 const ctx=vm.createContext({location:{hostname:'127.0.0.1',protocol:'http:'},document:{createElement:()=>new Element(),querySelector:()=>null},$,fmt:(n)=>String(n),gb:n=>n/1e6+' MB',sources:[{demo:true}],source:0,selected:new Set(),page:0,tabKey:'',hydrate:x=>x,safeSnapshot:x=>x,fromIcloud:(csv,name)=>({provider:'iCloud Photos',files:[{path:csv,sizeBytes:42}],quota:null}),rebuild:()=>{},render:()=>{},setInterval:f=>{tick=f},fetch:async(path,opts)=>{
  if(path==='/api/session')return response({token:'test'});
- if(path==='/api/devices')return response({devices:[device],icloudInventories:entry?[entry]:[],clouds:[{name:'Dropbox',detected:true,url:'https://www.dropbox.com/login'}]});
+ if(path==='/api/devices')return response({devices:[device],icloudInventories:entry?[entry]:[],releaseAudits:[{deviceId:'disk',deviceName:'Fixture drive',lastReview:{count:2,bytes:1000000,copies:1,time:'2026-01-01'},accepted:1,acceptedBytes:500000,unknown:1}],clouds:[{name:'Dropbox',detected:true,url:'https://www.dropbox.com/login'}]});
  if(path==='/api/scan'){assert.equal(opts.headers['X-Archive-Token'],'test');assert.equal(JSON.parse(opts.body).id,'disk');post++;device.status='complete';return response({});}
  if(path==='/api/inventory/disk')return response(snapshot);
  if(path==='/api/icloud-inventory/'+entry?.id){reads++;assert.equal(opts.headers['X-Archive-Token'],'test');return response({...entry,csv:'fixture.mov'});}
@@ -27,6 +27,8 @@ const ctx=vm.createContext({location:{hostname:'127.0.0.1',protocol:'http:'},doc
  assert.equal(post,1);assert.equal(ctx.sources[0].files[0].sizeBytes,16633);
  assert.match($('message').textContent,/imported automatically/);
  assert.equal(reads,0);
+ assert.match($('local-release-cards').children[0].children[1].textContent,/2 originals matched/);
+ assert.match($('local-release-cards').children[0].children[3].textContent,/quota unconfirmed/);
  const card=$('local-icloud-cards').children[0];
  assert.equal(card.children[3].textContent,'Use existing inventory');
  await card.children[3].onclick();await flush();

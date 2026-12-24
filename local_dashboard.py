@@ -6,6 +6,7 @@ import json
 import mimetypes
 import os
 import secrets
+import re
 import stat
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -75,7 +76,7 @@ def mounted_sources(home=None, volumes=None, internal=None):
 MAX_INVENTORY_BYTES = 64 * 1024 * 1024
 
 @contextmanager
-def inventory_directory(device):
+def inventory_directory(device, parts=("iCloud Archive", "Inventory")):
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
     descriptors = []
     try:
@@ -85,7 +86,7 @@ def inventory_directory(device):
         if (st.st_dev, st.st_ino) != tuple(device["identity"]):
             raise OSError("Device changed")
         fd = root
-        for part in ("iCloud Archive", "Inventory"):
+        for part in parts:
             fd = os.open(part, flags, dir_fd=fd)
             descriptors.append(fd)
             if os.fstat(fd).st_dev != st.st_dev:
@@ -152,6 +153,49 @@ def read_icloud_inventory(devices, ident):
         return None
 
 
+def release_audit_summaries(devices):
+    """Historical CLI evidence only: local metadata, no source or media reads."""
+    summaries = []
+    for ident, device in devices.items():
+        try:
+            with inventory_directory(device, ("iCloud Archive", "Catalogue", "Release Audit")) as fd:
+                def read(name):
+                    handle = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+                    with os.fdopen(handle,"rb") as f:
+                        st=os.fstat(f.fileno())
+                        if not stat.S_ISREG(st.st_mode) or st.st_dev != device["identity"][0] or not 0 < st.st_size <= 65536:
+                            raise ValueError("Invalid release entry")
+                        return json.loads(f.read(65537))
+                try:
+                    last=read("last-review.json")
+                    if last.get("schema")!="archive-canvas-release-review/v1" or any(type(last.get(k)) is not int or last[k]<0 for k in ("count","bytes","copies")):
+                        last=None
+                    else:
+                        last={k:last.get(k) for k in ("count","bytes","copies","time","indexing_bypassed")}
+                except (OSError, ValueError, TypeError, AttributeError):
+                    last=None
+                accepted=unknown=attempted=accepted_bytes=0
+                for name in os.listdir(fd):
+                    if not re.fullmatch(r"[0-9a-f]{64}\.attempt\.json",name):
+                        continue
+                    attempted+=1
+                    try:
+                        entry=read(name)
+                        result=read(name.replace(".attempt.json",".result.json"))
+                        if (entry.get("schema")=="archive-canvas-release/v1" and result.get("schema")=="archive-canvas-release/v1"
+                                and result.get("asset_id")==entry.get("asset_id") and result.get("request_accepted") is True
+                                and type(entry.get("bytes")) is int and entry["bytes"]>0):
+                            accepted+=1;accepted_bytes+=entry["bytes"]
+                        else: unknown+=1
+                    except (OSError, ValueError, TypeError, AttributeError):
+                        unknown+=1
+                summaries.append({"deviceId":ident,"deviceName":device["name"],"lastReview":last,
+                                  "attempted":attempted,"accepted":accepted,"acceptedBytes":accepted_bytes,"unknown":unknown})
+        except OSError:
+            continue
+    return summaries
+
+
 class State:
     def __init__(self, discover=mounted_sources, scan=local_snapshot):
         self.discover, self.scan = discover, scan
@@ -174,7 +218,7 @@ class State:
                     devices.append({"id": i, "name": job["name"], "status": "offline"})
         return {"devices": devices, "clouds": clouds, "icloudInventories": [
             {k: v for k, v in info.items() if k != "signature"}
-            for info in icloud_inventories(found).values()]}
+            for info in icloud_inventories(found).values()], "releaseAudits":release_audit_summaries(found)}
 
     def start(self, ident):
         found, _ = self.discover()

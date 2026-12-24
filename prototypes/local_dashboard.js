@@ -3,7 +3,7 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
   (async () => {
     const section = $('local-connections'), cards = $('local-device-cards'), cloud = $('local-cloud-cards');
     const status = $('local-status'), icloud = $('local-icloud-cards'), loaded = new Set(), pending = new Set();
-    const importing = new Set();
+    const importing = new Set(), releaseCards=$('local-release-cards');
     let importError = '';
     let busy = false, session;
     const get = async (path, authenticated=false) => {
@@ -58,7 +58,7 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
           }
         }
         if (changed) {tabKey='';render();}
-        cards.replaceChildren();cloud.replaceChildren();icloud.replaceChildren();
+        cards.replaceChildren();cloud.replaceChildren();icloud.replaceChildren();releaseCards.replaceChildren();
         const scanning = data.devices.some(d=>d.status==='scanning') || pending.size>0;
         for (const d of data.devices) {
           const card=node('div','');card.className='connect-tile';
@@ -95,6 +95,18 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
           card.append(button);icloud.append(card);
         }
         if(importError)icloud.append(node('span',importError));
+        const audits=data.releaseAudits||[];
+        if(!audits.length)releaseCards.append(node('span','No local CLI release report found. No deletion available in this dashboard.'));
+        for(const audit of audits){
+          const card=node('div','');card.className='connect-tile';
+          card.append(node('strong',audit.deviceName));
+          const review=audit.lastReview;
+          if(review)card.append(node('span',review.count+' originals matched · '+amount(review.bytes)+' potential recovery · '+review.copies+' offline copy/copies rehashed'),
+            node('span','Historical check: '+String(review.time).slice(0,16)+(review.indexing_bypassed?' · indexing bypassed':'')+'.'));
+          card.append(node('span',audit.accepted+' provider requests accepted · '+amount(audit.acceptedBytes)+' original bytes (quota unconfirmed)'),
+            node('span',audit.unknown+' unknown or refused requests · investigate before proceeding.'));
+          releaseCards.append(card);
+        }
         for (const c of data.clouds) {
           const card=node('div','');card.className='connect-tile';
           card.append(node('strong',c.name),node('span',c.detected?'Sync folder detected · authorisation needed':'Not detected'));

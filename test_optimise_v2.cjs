@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const html=fs.readFileSync('prototypes/optimise_v2.html','utf8');
 const script=html.split('<script>')[1].split('</script>')[0];
 new Function(script);
-const model=vm.runInNewContext(script.split('// MODEL START')[1].split('// MODEL END')[0].split('\n').slice(1).join('\n')+'\n({defaultAccounts,filesFor,solve,total,tierOptions,nasCapacity,transferEstimate})');
+const model=vm.runInNewContext(script.split('// MODEL START')[1].split('// MODEL END')[0].split('\n').slice(1).join('\n')+'\n({defaultAccounts,filesFor,solve,total,tierOptions,nasCapacity,transferEstimate,objectCost,restoreCost,nasBuildCost,objectCatalog})');
 const accounts=model.defaultAccounts(),base={age:12,util:.7,copies:2,order:'size'};
 function validate(accounts,p,o){
  if(!p)return;
@@ -59,3 +59,20 @@ assert(devicePlan);assert(model.total(devicePlan.rows.find(a=>a.current).files)<
 const originalIds=activated.flatMap(model.filesFor).map(f=>f.id);for(const id of originalIds)assert(devicePlan.rows.some(a=>a.files.some(f=>f.id===id)),id);
 assert(model.transferEstimate(maxSavings,accounts,20,20,80).hours>0);
 assert.equal(model.transferEstimate(maxSavings,accounts,0,20,80),null);
+assert.equal(model.nasBuildCost(36499,[0,0],[4000,4000]),88497);
+assert.equal(model.nasBuildCost(36499,[0,0],[8000,8000]),120497);
+assert.equal(model.nasBuildCost(0,[4000,0],[4000,4000]),25999);
+assert.equal(model.objectCost('glacier',4000),396);
+assert.equal(model.objectCost('wasabi',200),799);
+assert.equal(model.restoreCost('r2',1000,4000),1000);
+assert.equal(model.restoreCost('glacier',1000,4000),9250);
+const offsite={id:'cold',name:'AWS Glacier Deep Archive',kind:'object',provider:'glacier',cap:4000,used:0,fixed:0,cost:0,color:'#638bac'};
+const hybrid=model.solve([...accounts,offsite],{...base,balance:0,archiveCloud:true,archiveTarget:'cold'});
+assert(hybrid&&hybrid.archived>0);
+let remote=hybrid.rows.find(a=>a.id==='cold');
+assert.equal(model.total(remote.files),hybrid.archived);
+assert.equal(remote.planCost,model.objectCost('glacier',hybrid.archived));
+assert.equal(hybrid.after,hybrid.rows.reduce((s,a)=>s+a.planCost,0));
+for(const f of remote.files){assert(!f.fixed&&f.age>=base.age);const local=hybrid.rows.filter(a=>a.kind==='disk'&&a.files.some(x=>x.id===f.id));assert.equal(local.length,1)}
+assert.equal(hybrid.archiveMoves.length,remote.files.length*2);
+console.log('NAS compatible bundle pricing and metered offsite archive copy checks passed.');

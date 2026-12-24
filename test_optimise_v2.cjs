@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const html=fs.readFileSync('prototypes/optimise_v2.html','utf8');
 const script=html.split('<script>')[1].split('</script>')[0];
 new Function(script);
-const model=vm.runInNewContext(script.split('// MODEL START')[1].split('// MODEL END')[0].split('\n').slice(1).join('\n')+'\n({defaultAccounts,filesFor,solve,total,tierOptions,nasCapacity,transferEstimate,objectCost,restoreCost,nasBuildCost,objectCatalog})');
+const model=vm.runInNewContext(script.split('// MODEL START')[1].split('// MODEL END')[0].split('\n').slice(1).join('\n')+'\n({defaultAccounts,filesFor,solve,total,tierOptions,nasCapacity,transferEstimate,objectCost,restoreCost,nasBuildCost,objectCatalog,heat})');
 const accounts=model.defaultAccounts(),base={age:12,util:.7,copies:2,order:'size'};
 function validate(accounts,p,o){
  if(!p)return;
@@ -76,3 +76,27 @@ assert.equal(hybrid.after,hybrid.rows.reduce((s,a)=>s+a.planCost,0));
 for(const f of remote.files){assert(!f.fixed&&f.age>=base.age);const local=hybrid.rows.filter(a=>a.kind==='disk'&&a.files.some(x=>x.id===f.id));assert.equal(local.length,1)}
 assert.equal(hybrid.archiveMoves.length,remote.files.length*2);
 console.log('NAS compatible bundle pricing and metered offsite archive copy checks passed.');
+
+const heatAccounts=[...accounts,offsite];
+const optsHeat={...base,order:'heat',balance:0,archiveCloud:true,archiveTarget:'cold'};
+const scenarios=[[1,0,0],[.30,.25,.45],[0,0,1],[0,1,0],[.2,.2,.6]];
+let heatPlans=scenarios.map(weights=>model.solve(heatAccounts,{...optsHeat,weights,copies:weights[1]===1?3:2}));
+for(let i=0;i<heatPlans.length;i++){
+ const p=heatPlans[i];assert(p,'heat plan missing');let expected=scenarios[i][1]===1?3:2;
+ for(const a of p.rows)assert(model.total(a.files)<=(a.kind==='cloud'?Math.floor(a.planCap*base.util):a.cap));
+ for(const f of accounts.filter(a=>a.kind==='cloud').flatMap(model.filesFor)){
+  let locations=p.rows.filter(a=>a.files.some(x=>x.id===f.id));
+  assert(locations.length,'lost heat item');
+  let online=locations.some(a=>a.kind==='cloud');
+  if(!online){assert(['cold','deep'].includes(model.heat(f)));assert.equal(locations.length,expected);assert.equal(locations.filter(a=>a.kind==='object').length,1)}
+  if(f.fixed||f.age<base.age||['hot','unknown'].includes(model.heat(f)))assert.equal(locations[0].id,f.source);
+ }
+ assert.equal(p.after,p.rows.reduce((n,a)=>n+a.planCost,0));
+}
+assert(heatPlans[2].archived<=heatPlans[0].archived);
+assert(heatPlans[0].saving>=heatPlans[2].saving);
+assert.equal(model.heat({age:100,accessMonths:0,accessCount:4}),'hot');
+assert.equal(model.heat({age:100,accessMonths:null}),'unknown');
+const remoteOnly=model.solve(heatAccounts,{...optsHeat,copies:1,weights:[1,0,0]});
+assert(remoteOnly&&remoteOnly.archiveMoves.every(m=>m.to==='cold'));
+console.log('Triangle heat policy: five weight positions, three-copy protection, cloud-only override, meaningful access and missing history passed.');

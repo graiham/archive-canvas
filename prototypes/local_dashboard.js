@@ -2,10 +2,12 @@
 if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
   (async () => {
     const section = $('local-connections'), cards = $('local-device-cards'), cloud = $('local-cloud-cards');
-    const status = $('local-status'), loaded = new Set(), pending = new Set();
+    const status = $('local-status'), icloud = $('local-icloud-cards'), loaded = new Set(), pending = new Set();
+    const importing = new Set();
+    let importError = '';
     let busy = false, session;
-    const get = async path => {
-      const r = await fetch(path, {cache:'no-store'});
+    const get = async (path, authenticated=false) => {
+      const r = await fetch(path, {cache:'no-store', ...(authenticated?{headers:{'X-Archive-Token':session.token}}:{})});
       if (!r.ok) throw Error('Local service unavailable');
       return r.json();
     };
@@ -20,6 +22,29 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
       selected.clear();page=0;tabKey='';rebuild(false);
       $('message').textContent='Local scan imported automatically. No data uploaded.';
     }
+    async function importIcloud(entry) {
+      if (importing.has(entry.id)) return;
+      importing.add(entry.id); importError='';
+      try {
+        const result=await get('/api/icloud-inventory/'+encodeURIComponent(entry.id),true);
+        if(result.id!==entry.id || result.deviceId!==entry.deviceId)throw Error('Inventory changed');
+        const item=hydrate(safeSnapshot({...fromIcloud(result.csv,result.name),
+          localIcloudId:result.id,localIcloudDeviceId:result.deviceId,
+          remote:'Video inventory · '+result.deviceName,inventoryModified:result.modified}));
+        if(sources.every(s=>s.demo))sources=[];
+        // A newer scan replaces the discovered snapshot from that same drive,
+        // never a manually imported or other-drive inventory.
+        const index=sources.findIndex(s=>s.localIcloudDeviceId===item.localIcloudDeviceId);
+        source=index<0?sources.push(item)-1:index;
+        if(index>=0)sources[index]=item;
+        selected.clear();page=0;tabKey='';rebuild(false);
+        $('message').textContent='Existing iCloud video inventory imported locally. No cloud connection or deletion.';
+      } catch {
+        importError='Could not import the detected inventory. It may be invalid or the drive may have changed.';
+      } finally {
+        importing.delete(entry.id);refresh();
+      }
+    }
     async function refresh() {
       if (busy) return;
       busy=true;
@@ -33,7 +58,7 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
           }
         }
         if (changed) {tabKey='';render();}
-        cards.replaceChildren();cloud.replaceChildren();
+        cards.replaceChildren();cloud.replaceChildren();icloud.replaceChildren();
         const scanning = data.devices.some(d=>d.status==='scanning') || pending.size>0;
         for (const d of data.devices) {
           const card=node('div','');card.className='connect-tile';
@@ -57,6 +82,19 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
           }
           if(d.status==='failed')card.append(node('span','Scan failed or device removed.'));
         }
+        const inventories=data.icloudInventories||[];
+        if(!inventories.length)icloud.append(node('span','No existing video inventory detected on connected drives.'));
+        for(const entry of inventories){
+          const card=node('div','');card.className='connect-tile';
+          card.append(node('strong',entry.deviceName),node('span',entry.name),
+            node('span','File saved '+entry.modified.slice(0,10)+' · videos only'));
+          const imported=sources.some(s=>s.localIcloudId===entry.id);
+          const button=node('button',imported?'Imported':importing.has(entry.id)?'Importing…':'Use existing inventory');
+          button.disabled=imported||importing.has(entry.id);
+          button.onclick=()=>{button.disabled=true;return importIcloud(entry);};
+          card.append(button);icloud.append(card);
+        }
+        if(importError)icloud.append(node('span',importError));
         for (const c of data.clouds) {
           const card=node('div','');card.className='connect-tile';
           card.append(node('strong',c.name),node('span',c.detected?'Sync folder detected · authorisation needed':'Not detected'));

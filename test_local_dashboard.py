@@ -7,7 +7,7 @@ import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from local_dashboard import State, make_server, mounted_sources
+from local_dashboard import State, make_server, mounted_sources, icloud_inventories, read_icloud_inventory
 
 
 class LocalDashboardTests(unittest.TestCase):
@@ -25,6 +25,35 @@ class LocalDashboardTests(unittest.TestCase):
             self.assertEqual({d["path"] for d in found.values()}, {str(disk), str(ext)})
             self.assertTrue(next(c for c in cloud if c["name"] == "Dropbox")["detected"])
             self.assertFalse(next(c for c in cloud if c["name"] == "Google Drive")["detected"])
+
+    def test_icloud_inventory_discovery_and_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / "iCloud Archive" / "Inventory"
+            archive.mkdir(parents=True)
+            older = archive / "video-inventory-old.csv"
+            newer = archive / "video-inventory-new.csv"
+            older.write_text("old")
+            newer.write_text("Original filename,Capture date,Bytes,Asset ID\nfixture.mov,2014-01-01,42,asset1\n")
+            os.utime(older, (1, 1))
+            (archive / "unrelated.csv").write_text("unrelated")
+            (archive / "video-inventory-symlink.csv").symlink_to(newer)
+            st = root.stat()
+            device = {"id":"fixture", "name":"Test disk", "path":str(root), "identity":(st.st_dev, st.st_ino)}
+            found = {"fixture":device}
+            entries = icloud_inventories(found)
+            self.assertEqual(len(entries),1)
+            ident, entry = next(iter(entries.items()))
+            self.assertEqual(entry["name"],newer.name)
+            self.assertNotIn("csv",entry)
+            self.assertEqual(read_icloud_inventory(found,ident)["csv"],newer.read_text())
+            self.assertIsNone(read_icloud_inventory({},ident))
+            self.assertIsNone(read_icloud_inventory(found,"../../unrelated.csv"))
+            newer.write_text("changed")
+            self.assertIsNone(read_icloud_inventory(found,ident))
+            archive.rename(root / "other-directory")
+            archive.symlink_to(root / "other-directory",target_is_directory=True)
+            self.assertEqual(icloud_inventories(found),{})
 
     def test_http_discovery_scan_and_disconnect(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -67,7 +96,19 @@ class LocalDashboardTests(unittest.TestCase):
                 self.assertEqual(snap["files"][0]["sizeBytes"],5)
                 self.assertEqual(snap["localDeviceId"],"fixture")
                 self.assertEqual((root / "synthetic.bin").read_bytes(),b"12345")
+                inventory_dir=root/"iCloud Archive"/"Inventory";inventory_dir.mkdir(parents=True)
+                (inventory_dir/"video-inventory-fixture.csv").write_text("Original filename,Capture date,Bytes,Asset ID\nfixture.mov,2014-01-01,42,asset1\n")
+                _, data=request("GET","/api/devices")
+                entry=json.loads(data)["icloudInventories"][0]
+                self.assertNotIn("csv",entry)
+                endpoint="/api/icloud-inventory/"+entry["id"]
+                self.assertEqual(request("GET",endpoint)[0],403)
+                status, raw=request("GET",endpoint,headers=auth)
+                self.assertEqual(status,200)
+                self.assertIn("fixture.mov",json.loads(raw)["csv"])
+                self.assertEqual(request("GET","/api/icloud-inventory/unknown",headers=auth)[0],404)
                 discovered.clear()
+                self.assertEqual(request("GET",endpoint,headers=auth)[0],404)
                 _, data=request("GET","/api/devices")
                 self.assertEqual(json.loads(data)["devices"][0]["status"],"offline")
                 self.assertEqual(request("GET","/api/inventory/fixture")[0],404)

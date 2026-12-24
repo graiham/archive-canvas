@@ -6,6 +6,9 @@ import json
 import mimetypes
 import os
 import secrets
+import stat
+from contextlib import contextmanager
+from datetime import datetime, timezone
 import shutil
 import sys
 import threading
@@ -68,6 +71,87 @@ def mounted_sources(home=None, volumes=None, internal=None):
     return found, [{"name": p, "detected": p in clues, "url": url} for p, url in PROVIDERS.items()]
 
 
+# Only the known archive layout is eligible. No arbitrary file browsing endpoint.
+MAX_INVENTORY_BYTES = 64 * 1024 * 1024
+
+@contextmanager
+def inventory_directory(device):
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    descriptors = []
+    try:
+        root = os.open(device["path"], flags)
+        descriptors.append(root)
+        st = os.fstat(root)
+        if (st.st_dev, st.st_ino) != tuple(device["identity"]):
+            raise OSError("Device changed")
+        fd = root
+        for part in ("iCloud Archive", "Inventory"):
+            fd = os.open(part, flags, dir_fd=fd)
+            descriptors.append(fd)
+            if os.fstat(fd).st_dev != st.st_dev:
+                raise OSError("Inventory is on another volume")
+        yield fd
+    finally:
+        for fd in reversed(descriptors):
+            os.close(fd)
+
+
+def file_signature(st):
+    return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+
+
+def icloud_inventories(devices):
+    """Find newest matching inventory per mounted device; list metadata only."""
+    found = {}
+    for ident, device in devices.items():
+        try:
+            with inventory_directory(device) as fd:
+                latest = None
+                for name in os.listdir(fd):
+                    if not (name.startswith("video-inventory-") and name.endswith(".csv")):
+                        continue
+                    try:
+                        st = os.stat(name, dir_fd=fd, follow_symlinks=False)
+                    except OSError:
+                        continue
+                    if not stat.S_ISREG(st.st_mode) or st.st_dev != device["identity"][0] or not 0 < st.st_size <= MAX_INVENTORY_BYTES:
+                        continue
+                    if latest is None or (st.st_mtime_ns, name) > (latest[1].st_mtime_ns, latest[0]):
+                        latest = name, st
+                if latest is None:
+                    continue
+                name, st = latest
+                key = hashlib.sha256(repr((ident, name, file_signature(st))).encode()).hexdigest()[:32]
+                found[key] = {"id": key, "deviceId": ident, "deviceName": device["name"],
+                              "name": name, "bytes": st.st_size,
+                              "modified": datetime.fromtimestamp(st.st_mtime, timezone.utc).isoformat(),
+                              "signature": file_signature(st)}
+        except (OSError, OverflowError, ValueError):
+            continue
+    return found
+
+
+def read_icloud_inventory(devices, ident):
+    inventory = icloud_inventories(devices).get(ident)
+    if inventory is None:
+        return None
+    device = devices[inventory["deviceId"]]
+    try:
+        with inventory_directory(device) as directory:
+            fd = os.open(inventory["name"], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+            with os.fdopen(fd, "rb") as handle:
+                before = os.fstat(handle.fileno())
+                if not stat.S_ISREG(before.st_mode) or file_signature(before) != inventory["signature"]:
+                    return None
+                data = handle.read(MAX_INVENTORY_BYTES + 1)
+                if len(data) != before.st_size or file_signature(os.fstat(handle.fileno())) != inventory["signature"]:
+                    return None
+        return {"id": ident, "deviceId": inventory["deviceId"], "deviceName": inventory["deviceName"],
+                "name": inventory["name"], "modified": inventory["modified"], "csv": data.decode("utf-8-sig")}
+    except (OSError, UnicodeError, ValueError):
+        return None
+
+
 class State:
     def __init__(self, discover=mounted_sources, scan=local_snapshot):
         self.discover, self.scan = discover, scan
@@ -88,7 +172,9 @@ class State:
             for i, job in self.jobs.items():
                 if i not in found:
                     devices.append({"id": i, "name": job["name"], "status": "offline"})
-        return {"devices": devices, "clouds": clouds}
+        return {"devices": devices, "clouds": clouds, "icloudInventories": [
+            {k: v for k, v in info.items() if k != "signature"}
+            for info in icloud_inventories(found).values()]}
 
     def start(self, ident):
         found, _ = self.discover()
@@ -155,6 +241,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(200, {"token": self.server.state.token})
         if path == "/api/devices":
             return self.json(200, self.server.state.devices())
+        if path.startswith("/api/icloud-inventory/"):
+            if not secrets.compare_digest(self.headers.get("X-Archive-Token", ""), self.server.state.token):
+                return self.json(403, {"error": "Local session required"})
+            devices, _ = self.server.state.discover()
+            result = read_icloud_inventory(devices, path.split("/")[-1])
+            return self.json(200, result) if result else self.json(404, {"error": "Inventory unavailable or changed"})
         if path.startswith("/api/inventory/"):
             snapshot = self.server.state.snapshot(path.split("/")[-1])
             return self.json(200, snapshot) if snapshot else self.json(404, {"error": "Inventory unavailable"})

@@ -82,3 +82,10 @@ Download/extract the development branch ZIP, then double-click **Open Archive Ca
 Tests: `python -m unittest test_local_dashboard test_connect_storage test_cloud_inventory`; `node test_local_dashboard_ui.cjs`. Optional headless browser integration: `node test_local_dashboard_browser.cjs` with Playwright and installed Chromium (or CHROMIUM_PATH).
 
 The local dashboard also automatically detects the newest `video-inventory-*.csv` under `iCloud Archive/Inventory` on each discovered mounted volume. Choose **Use existing inventory** to open the existing video scan directly, without scanning the drive, selecting a file, or exporting/importing a JSON. The inventory is a historical video-only source listing, not a live account scan, backup receipt, verification or storage-recovery measurement. It does not prove a current iCloud session. A newer detected inventory replaces the prior detected snapshot for that drive (manual imports remain independent).
+
+### iCloud original reconciliation (read-only)
+Before enabling any future source removal, the CLI can now match a fixed largest-first batch of previously source-matched receipts against the current Personal Library video listing:
+```bash
+python archive_canvas.py --drive "/Volumes/Example" release-preflight --username "your-apple-account" --count 10 --before 2025-12-22
+```
+It rehashes the local originals, requires their historical source hash and Apple original-resource checksum, checks the exact asset ID, current original size and checksum, filename and capture date, rejects duplicates, unavailable metadata, changed or missing records, and never substitutes smaller files for a blocked selection. It performs metadata listing only, not another cloud video download. No file is deleted or written. A match is not a complete Photos asset preservation guarantee: edits, alternate resources, albums and independent backups need separate verification. The listing may be incomplete. Live Apple authentication and provider behaviour have not been tested by this development run.

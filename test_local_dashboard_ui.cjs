@@ -1,0 +1,32 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const flush=()=>new Promise(r=>setImmediate(r));
+class Element {
+ constructor(){this.children=[];this.hidden=true;this.textContent='';}
+ append(...items){this.children.push(...items)}
+ replaceChildren(...items){this.children=items}
+}
+const elements=new Map(), $=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id)};
+let device={id:'disk',name:'Fixture drive',quota:{used:1000000,total:2000000},status:'ready'},tick,post=0;
+const snapshot={localDeviceId:'disk',remote:'Fixture drive',provider:'Local folder / drive',quota:{free:1000000},files:[{path:'example.mov',sizeBytes:16633}]};
+const response=data=>({ok:true,json:async()=>data});
+const ctx=vm.createContext({location:{hostname:'127.0.0.1',protocol:'http:'},document:{createElement:()=>new Element(),querySelector:()=>null},$,fmt:(n)=>String(n),gb:n=>n/1e6+' MB',sources:[{demo:true}],source:0,selected:new Set(),page:0,tabKey:'',hydrate:x=>x,safeSnapshot:x=>x,rebuild:()=>{},render:()=>{},setInterval:f=>{tick=f},fetch:async(path,opts)=>{
+ if(path==='/api/session')return response({token:'test'});
+ if(path==='/api/devices')return response({devices:[device],clouds:[{name:'Dropbox',detected:true,url:'https://www.dropbox.com/login'}]});
+ if(path==='/api/scan'){assert.equal(opts.headers['X-Archive-Token'],'test');assert.equal(JSON.parse(opts.body).id,'disk');post++;device.status='complete';return response({});}
+ if(path==='/api/inventory/disk')return response(snapshot);
+ throw Error(path);
+}});
+(async()=>{
+ vm.runInContext(fs.readFileSync('prototypes/local_dashboard.js','utf8'),ctx);
+ await flush();assert.equal($('local-connections').hidden,false);
+ const cards=$('local-device-cards');assert.equal(cards.children[0].children[0].textContent,'Fixture drive');
+ assert.match(cards.children[0].children[1].textContent,/1 MB used/);
+ await cards.children[0].children[2].onclick();await flush();
+ assert.equal(post,1);assert.equal(ctx.sources[0].files[0].sizeBytes,16633);
+ assert.match($('message').textContent,/imported automatically/);
+ device={id:'disk',name:'Fixture drive',status:'offline'};
+ await tick();assert.equal(ctx.sources[0].quota,null);assert.match(ctx.sources[0].remote,/offline/);
+ let requests=0;const hosted=vm.createContext({location:{hostname:'example.test',protocol:'https:'},fetch:()=>{requests++}});
+ vm.runInContext(fs.readFileSync('prototypes/local_dashboard.js','utf8'),hosted);assert.equal(requests,0);
+ console.log('Local UI contract: discovery, scan, auto import, offline capacity invalidation, no hosted requests passed.');
+})().catch(e=>{console.error(e);process.exitCode=1});

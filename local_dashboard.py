@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Local-only discovery and read-only inventory dashboard. No upload or transfer."""
+import argparse
+import hashlib
+import json
+import mimetypes
+import os
+import secrets
+import shutil
+import sys
+import threading
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from connect_storage import local_snapshot
+
+BASE = Path(__file__).resolve().parent / "prototypes"
+STATIC = {"cloud_inventory.html", "real_archive_plan.js", "local_dashboard.js"}
+PROVIDERS = {"Dropbox": "https://www.dropbox.com/login",
+             "Google Drive": "https://drive.google.com/",
+             "OneDrive": "https://onedrive.live.com/",
+             "iCloud Drive": "https://www.icloud.com/iclouddrive/"}
+
+
+def mounted_sources(home=None, volumes=None, internal=None):
+    """Metadata only. Never enumerate file contents or follow symlinked mounts."""
+    home = Path.home() if home is None else Path(home)
+    volumes = Path("/Volumes") if volumes is None else Path(volumes)
+    internal = Path("/System/Volumes/Data" if sys.platform == "darwin" else "/") if internal is None else Path(internal)
+    candidates = [(internal, "This Mac" if sys.platform == "darwin" else "This device")]
+    try:
+        candidates += [(p, p.name) for p in sorted(volumes.iterdir())
+                       if not p.is_symlink() and p.is_mount()]
+    except OSError:
+        pass
+    found, identities = {}, set()
+    for path, label in candidates:
+        try:
+            if path.is_symlink() or not path.is_dir():
+                continue
+            st = path.stat()
+            ident = (st.st_dev, st.st_ino)
+            if ident in identities:
+                continue
+            usage = shutil.disk_usage(path)
+            ident_key = hashlib.sha256(repr((str(path), ident)).encode()).hexdigest()[:24]
+            identities.add(ident)
+            found[ident_key] = {"id": ident_key, "name": label, "path": str(path),
+                                "quota": usage._asdict(), "identity": ident}
+        except OSError:
+            continue
+    # Cloud availability clues only, not proof of authenticated access.
+    clues = set()
+    for p in (home / "Dropbox", home / "Google Drive", home / "OneDrive"):
+        if p.is_dir():
+            clues.add(p.name)
+    try:
+        for p in (home / "Library/CloudStorage").iterdir():
+            for provider, prefix in (("Dropbox", "dropbox"), ("Google Drive", "googledrive"), ("OneDrive", "onedrive")):
+                if p.name.lower().startswith(prefix) and p.is_dir():
+                    clues.add(provider)
+    except OSError:
+        pass
+    if (home / "Library/Mobile Documents/com~apple~CloudDocs").is_dir():
+        clues.add("iCloud Drive")
+    return found, [{"name": p, "detected": p in clues, "url": url} for p, url in PROVIDERS.items()]
+
+
+class State:
+    def __init__(self, discover=mounted_sources, scan=local_snapshot):
+        self.discover, self.scan = discover, scan
+        self.token = secrets.token_urlsafe(32)
+        self.lock = threading.Lock()
+        self.jobs = {}
+
+    def devices(self):
+        found, clouds = self.discover()
+        with self.lock:
+            for i, job in self.jobs.items():
+                if i not in found and job["status"] == "complete":
+                    job["status"] = "failed"
+                    job.pop("snapshot", None)
+            devices = [{**{k:v for k,v in d.items() if k != "identity"},
+                        "status": self.jobs.get(i, {}).get("status", "ready")}
+                       for i,d in found.items()]
+            for i, job in self.jobs.items():
+                if i not in found:
+                    devices.append({"id": i, "name": job["name"], "status": "offline"})
+        return {"devices": devices, "clouds": clouds}
+
+    def start(self, ident):
+        found, _ = self.discover()
+        if ident not in found:
+            return False
+        device = found[ident]
+        with self.lock:
+            if any(j["status"] == "scanning" for j in self.jobs.values()):
+                return False
+            self.jobs[ident] = {"status": "scanning", "name": device["name"]}
+        threading.Thread(target=self._scan, args=(ident, device), daemon=True).start()
+        return True
+
+    def _scan(self, ident, device):
+        try:
+            snapshot = self.scan(device["path"])
+            found, _ = self.discover()
+            if ident not in found or found[ident]["identity"] != device["identity"]:
+                raise OSError("Device disconnected or replaced")
+            snapshot["localDeviceId"] = ident
+            snapshot["remote"] = device["name"]
+            job = {"status": "complete", "snapshot": snapshot, "name": device["name"]}
+        except Exception:
+            job = {"status": "failed", "name": device["name"]}
+        with self.lock:
+            self.jobs[ident] = job
+
+    def snapshot(self, ident):
+        found, _ = self.discover()
+        with self.lock:
+            job = self.jobs.get(ident, {})
+            if ident in found and job.get("status") == "complete":
+                return job["snapshot"]
+        return None
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass  # No filenames or local inventory in server logs.
+
+    def send_data(self, status, payload, kind):
+        self.send_response(status)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def json(self, status, obj):
+        self.send_data(status, json.dumps(obj).encode(), "application/json; charset=utf-8")
+
+    def valid_host(self):
+        return self.headers.get("Host") == "127.0.0.1:" + str(self.server.server_port)
+
+    def do_GET(self):
+        if not self.valid_host():
+            return self.json(403, {"error": "Local host only"})
+        path = urlsplit(self.path).path
+        if path == "/api/session":
+            return self.json(200, {"token": self.server.state.token})
+        if path == "/api/devices":
+            return self.json(200, self.server.state.devices())
+        if path.startswith("/api/inventory/"):
+            snapshot = self.server.state.snapshot(path.split("/")[-1])
+            return self.json(200, snapshot) if snapshot else self.json(404, {"error": "Inventory unavailable"})
+        name = path.lstrip("/") or "cloud_inventory.html"
+        if name not in STATIC:
+            return self.json(404, {"error": "Not found"})
+        return self.send_data(200, (BASE / name).read_bytes(), mimetypes.guess_type(name)[0] or "text/plain")
+
+    def do_POST(self):
+        if (not self.valid_host() or self.headers.get("Origin") != "http://" + self.headers.get("Host", "")
+                or not secrets.compare_digest(self.headers.get("X-Archive-Token", ""), self.server.state.token)):
+            return self.json(403, {"error": "Local session required"})
+        if self.path != "/api/scan" or self.headers.get("Content-Type") != "application/json":
+            return self.json(404, {"error": "Not found"})
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 1024:
+                raise ValueError()
+            ident = json.loads(self.rfile.read(length))["id"]
+            if not isinstance(ident, str):
+                raise ValueError()
+        except (ValueError, KeyError, TypeError):
+            return self.json(400, {"error": "Invalid device"})
+        if self.server.state.start(ident):
+            return self.json(202, {"status": "scanning"})
+        return self.json(409, {"error": "Device unavailable or another scan in progress"})
+
+
+def make_server(state=None):
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.state = state or State()
+    return server
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--no-browser", action="store_true")
+    args = parser.parse_args()
+    with make_server() as server:
+        url = f"http://127.0.0.1:{server.server_port}/"
+        print("Archive Canvas local dashboard:", url, flush=True)
+        print("Drive capacity discovery is automatic. File scans require one click. Ctrl+C to close.", flush=True)
+        if not args.no_browser:
+            webbrowser.open(url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    main()

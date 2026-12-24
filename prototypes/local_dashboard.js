@@ -1,0 +1,79 @@
+/* Local dashboard adapter. No network requests on the hosted preview. */
+if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
+  (async () => {
+    const section = $('local-connections'), cards = $('local-device-cards'), cloud = $('local-cloud-cards');
+    const status = $('local-status'), loaded = new Set(), pending = new Set();
+    let busy = false, session;
+    const get = async path => {
+      const r = await fetch(path, {cache:'no-store'});
+      if (!r.ok) throw Error('Local service unavailable');
+      return r.json();
+    };
+    const node = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el; };
+    const amount = n => n >= 1e12 ? fmt(n/1e12,2)+' TB' : gb(n);
+    function upsert(snapshot) {
+      const item = hydrate(safeSnapshot(snapshot));
+      if (sources.every(s => s.demo)) sources=[];
+      const index = sources.findIndex(s=>s.localDeviceId===item.localDeviceId);
+      source = index < 0 ? sources.push(item)-1 : index;
+      if (index >= 0) sources[index]=item;
+      selected.clear();page=0;tabKey='';rebuild(false);
+      $('message').textContent='Local scan imported automatically. No data uploaded.';
+    }
+    async function refresh() {
+      if (busy) return;
+      busy=true;
+      try {
+        const data = await get('/api/devices');
+        const available = new Set(data.devices.filter(d=>d.status!=='offline').map(d=>d.id));
+        let changed = false;
+        for (const s of sources) {
+          if (s.localDeviceId && !available.has(s.localDeviceId) && !s.localOffline) {
+            s.quota=null;s.localOffline=true;s.remote+=' (offline)';loaded.delete(s.localDeviceId);changed=true;
+          }
+        }
+        if (changed) {tabKey='';render();}
+        cards.replaceChildren();cloud.replaceChildren();
+        const scanning = data.devices.some(d=>d.status==='scanning') || pending.size>0;
+        for (const d of data.devices) {
+          const card=node('div','');card.className='connect-tile';
+          card.append(node('strong',d.name));
+          card.append(node('span',d.status==='offline'?'Disconnected':amount(d.quota.used)+' used / '+amount(d.quota.total)));
+          if(d.status==='offline') { card.append(node('span','Last inventory is not live capacity.'));cards.append(card);continue; }
+          const button=node('button',d.status==='scanning'?'Scanning…':d.status==='complete'?'Rescan':d.status==='failed'?'Retry scan':'Scan files');
+          button.disabled=scanning;
+          button.onclick=async()=>{
+            button.disabled=true;pending.add(d.id);loaded.delete(d.id);
+            try {
+              const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json','X-Archive-Token':session.token},body:JSON.stringify({id:d.id})});
+              if(!r.ok)throw Error();
+              status.textContent='Reading metadata…';
+            } catch {status.textContent='Unable to start scan. Try again.';}
+            finally {pending.delete(d.id);refresh();}
+          };
+          card.append(button);cards.append(card);
+          if(d.status==='complete' && !loaded.has(d.id)){
+            upsert(await get('/api/inventory/'+encodeURIComponent(d.id)));loaded.add(d.id);
+          }
+          if(d.status==='failed')card.append(node('span','Scan failed or device removed.'));
+        }
+        for (const c of data.clouds) {
+          const card=node('div','');card.className='connect-tile';
+          card.append(node('strong',c.name),node('span',c.detected?'Sync folder detected · authorisation needed':'Not detected'));
+          const link=node('a','Open provider');link.href=c.url;link.target='_blank';link.rel='noopener noreferrer';card.append(link);cloud.append(card);
+        }
+        status.textContent=scanning?'Scanning file metadata — leave this window open.':'Drive discovery active · capacity is live; file listings are snapshots.';
+      } catch {status.textContent='Local service disconnected. Restart Archive Canvas to refresh.';}
+      finally {busy=false;}
+    }
+    try {
+      session=await get('/api/session');
+      section.hidden=false;
+      // The optimiser remains a separate simulated prototype, not a live local route.
+      const nav=document.querySelector('.nav');
+      if(nav)nav.hidden=true;
+      await refresh();
+      setInterval(refresh,3000);
+    } catch {section.hidden=true;}
+  })();
+}

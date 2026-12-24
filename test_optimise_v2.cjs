@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const html=fs.readFileSync('prototypes/optimise_v2.html','utf8');
 const script=html.split('<script>')[1].split('</script>')[0];
 new Function(script);
-const model=vm.runInNewContext(script.split('// MODEL START')[1].split('// MODEL END')[0].split('\n').slice(1).join('\n')+'\n({defaultAccounts,filesFor,solve,total,tierOptions,nasCapacity,transferEstimate,objectCost,restoreCost,nasBuildCost,objectCatalog,heat,portfolioCandidates,pickPortfolio})');
+const model=vm.runInNewContext(script.split('// MODEL START')[1].split('// MODEL END')[0].split('\n').slice(1).join('\n')+'\n({defaultAccounts,filesFor,solve,total,tierOptions,nasCapacity,transferEstimate,objectCost,restoreCost,nasBuildCost,objectCatalog,heat,portfolioCandidates,pickPortfolio,netCost,setupCost})');
 const accounts=model.defaultAccounts(),base={age:12,util:.7,copies:2,order:'size'};
 function validate(accounts,p,o){
  if(!p)return;
@@ -112,6 +112,7 @@ assert.equal(safePlan.copies,3);
 assert(!local.accounts.some(a=>a.autoSuggested));
 assert(optimal.accounts.some(a=>a.provider==='glacier'));
 for(const p of portfolio){
+ if(p.route==='hold'){assert(p.unmet.length);assert.equal(model.netCost(p,1),0);continue}
  const ledger=new Map();
  for(const a of p.rows){
   assert(model.total(a.files)<=(a.kind==='cloud'?Math.floor(a.planCap*.7):a.cap),'portfolio capacity');
@@ -129,8 +130,19 @@ for(const p of portfolio){
 }
 const noDisks=model.portfolioCandidates(accounts.filter(a=>a.kind!=='disk'),{age:12,util:.7,order:'heat'});
 const buyLocal=model.pickPortfolio(noDisks,[1,0,0],3,'saving'),buyHybrid=model.pickPortfolio(noDisks,[.3,.25,.45],3,'recommended');
-assert.equal(buyLocal.hardware,39000);assert.equal(buyHybrid.hardware,19500);
-assert(buyHybrid.saving*36-buyHybrid.hardware>buyLocal.saving*36-buyLocal.hardware);
+const short=model.pickPortfolio(noDisks,[1,0,0],1,'saving');
+const long=model.pickPortfolio(noDisks,[1,0,0],5,'saving');
+const zeroCapex=model.pickPortfolio(noDisks,[1,0,0],1,'saving',{noHardware:true});
+const single=model.pickPortfolio(noDisks,[1,0,0],1,'saving',{allowSingle:true,noHardware:true});
+console.log('No existing disks:',...[short,buyLocal,long,zeroCapex,single].map(p=>[p.route,p.hardware,p.saving,model.netCost(p,1),model.netCost(p,5)]));
+assert.equal(short.hardware,0);assert.equal(zeroCapex.hardware,0);
+assert(model.netCost(short,1)>=0);
+assert(model.netCost(long,5)>=model.netCost(short,5));
+assert(!short.archived||short.copies>=2);
+assert(single.archived&&single.copies===1&&single.route==='remote');
+assert(model.netCost(single,1)>model.netCost(short,1));
+assert(noDisks.some(p=>p.route==='cloudpair'&&p.archived&&p.archiveMoves.every(m=>m.to==='auto-glacier'||m.to==='auto-b2')));
+for(const y of [1,3,5]){const best=model.pickPortfolio(noDisks,[1,0,0],y,'saving');assert.equal(model.netCost(best,y),Math.max(...noDisks.filter(p=>!p.archived||p.copies>=2).map(p=>model.netCost(p,y))))}
 const noGoogle=model.portfolioCandidates(accounts.filter(a=>a.provider!=='gdrive'),{age:12,util:.7,order:'heat'});assert(noGoogle.some(p=>p.accounts.some(a=>a.id==='auto-google')));
 const mac=accounts.find(a=>a.current),macFiles=model.filesFor(mac);assert(model.total(macFiles.filter(f=>model.heat(f)==='hot'))>200);
 const macOn=accounts.map(a=>a.current?{...a,enabled:true}:a);assert(model.portfolioCandidates(macOn,{age:12,util:.7,order:'heat'}).some(p=>model.total(p.rows.find(a=>a.current).files)<=750));

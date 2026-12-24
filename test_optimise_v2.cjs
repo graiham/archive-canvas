@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const html=fs.readFileSync('prototypes/optimise_v2.html','utf8');
 const script=html.split('<script>')[1].split('</script>')[0];
 new Function(script);
-const model=vm.runInNewContext(script.split('// MODEL START')[1].split('// MODEL END')[0].split('\n').slice(1).join('\n')+'\n({defaultAccounts,filesFor,solve,total,tierOptions,nasCapacity,transferEstimate,objectCost,restoreCost,nasBuildCost,objectCatalog,heat})');
+const model=vm.runInNewContext(script.split('// MODEL START')[1].split('// MODEL END')[0].split('\n').slice(1).join('\n')+'\n({defaultAccounts,filesFor,solve,total,tierOptions,nasCapacity,transferEstimate,objectCost,restoreCost,nasBuildCost,objectCatalog,heat,portfolioCandidates,pickPortfolio})');
 const accounts=model.defaultAccounts(),base={age:12,util:.7,copies:2,order:'size'};
 function validate(accounts,p,o){
  if(!p)return;
@@ -100,3 +100,38 @@ assert.equal(model.heat({age:100,accessMonths:null}),'unknown');
 const remoteOnly=model.solve(heatAccounts,{...optsHeat,copies:1,weights:[1,0,0]});
 assert(remoteOnly&&remoteOnly.archiveMoves.every(m=>m.to==='cold'));
 console.log('Triangle heat policy: five weight positions, three-copy protection, cloud-only override, meaningful access and missing history passed.');
+
+const portfolio=model.portfolioCandidates(accounts,{age:12,util:.7,order:'heat'});
+assert(portfolio.length>100);
+const local=model.pickPortfolio(portfolio,[1,0,0],3,'saving'),optimal=model.pickPortfolio(portfolio,[.3,.25,.45],3,'recommended'),onlinePlan=model.pickPortfolio(portfolio,[.15,0,.85],3,'speed'),safePlan=model.pickPortfolio(portfolio,[0,1,0],3,'safe');
+assert(local.saving>optimal.saving&&optimal.saving>onlinePlan.saving);
+assert.equal(local.offsite,false);assert(optimal.offsite);
+assert(onlinePlan.online>optimal.online);
+assert.equal(onlinePlan.rows.find(a=>a.id==='gdrive').planCap,5000);
+assert.equal(safePlan.copies,3);
+assert(!local.accounts.some(a=>a.autoSuggested));
+assert(optimal.accounts.some(a=>a.provider==='glacier'));
+for(const p of portfolio){
+ const ledger=new Map();
+ for(const a of p.rows){
+  assert(model.total(a.files)<=(a.kind==='cloud'?Math.floor(a.planCap*.7):a.cap),'portfolio capacity');
+  for(const f of a.files){if(!ledger.has(f.id))ledger.set(f.id,[]);ledger.get(f.id).push(a)}
+ }
+ for(const f of accounts.filter(a=>a.kind==='cloud').flatMap(model.filesFor)){
+  let loc=ledger.get(f.id);assert(loc?.length);
+  assert.equal(new Set(loc.map(a=>a.id)).size,loc.length);
+  if(loc.some(a=>a.kind==='cloud'))assert.equal(loc.length,1);
+  else {assert.equal(loc.length,p.copies);assert(['cold','deep'].includes(model.heat(f)))}
+ }
+ assert.equal(p.after,p.rows.reduce((n,a)=>n+a.planCost,0));
+ assert.equal(p.hardware,p.accounts.filter(a=>a.kind==='disk').reduce((n,a)=>n+(a.acquisition||0),0));
+ assert(p.accounts.filter(a=>a.autoSuggested).every(a=>p.moves.concat(p.archiveMoves).some(m=>m.to===a.id)));
+}
+const noDisks=model.portfolioCandidates(accounts.filter(a=>a.kind!=='disk'),{age:12,util:.7,order:'heat'});
+const buyLocal=model.pickPortfolio(noDisks,[1,0,0],3,'saving'),buyHybrid=model.pickPortfolio(noDisks,[.3,.25,.45],3,'recommended');
+assert.equal(buyLocal.hardware,39000);assert.equal(buyHybrid.hardware,19500);
+assert(buyHybrid.saving*36-buyHybrid.hardware>buyLocal.saving*36-buyLocal.hardware);
+const noGoogle=model.portfolioCandidates(accounts.filter(a=>a.provider!=='gdrive'),{age:12,util:.7,order:'heat'});assert(noGoogle.some(p=>p.accounts.some(a=>a.id==='auto-google')));
+const mac=accounts.find(a=>a.current),macFiles=model.filesFor(mac);assert(model.total(macFiles.filter(f=>model.heat(f)==='hot'))>200);
+const macOn=accounts.map(a=>a.current?{...a,enabled:true}:a);assert(model.portfolioCandidates(macOn,{age:12,util:.7,order:'heat'}).some(p=>model.total(p.rows.find(a=>a.current).files)<=750));
+console.log('Portfolio: local, optimal, accessible, three-copy, new Google, purchase trade-off, per-file conservation and active Mac heat checks passed.');

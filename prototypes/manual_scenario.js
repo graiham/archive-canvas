@@ -14,7 +14,7 @@
  function blankRow(provider,id){
   if(!Object.hasOwn(providers,provider))throw new Error('Choose a storage type.');
   return {id,provider,name:providers[provider],enabled:true,capacity:'',used:'',bill:'',period:'monthly',
-   alternative:false,altCapacity:'',altBill:'',altPeriod:'monthly',upfront:'',choice:'auto'};
+   alternative:false,altCapacity:'',altBill:'',altPeriod:'monthly',upfront:'',choice:'auto',relocatable:'',receive:false};
  }
  // Convert decimal user input directly to bounded integer units. Reject blanks,
  // exponent notation and excessive precision instead of silently rounding.
@@ -40,6 +40,8 @@
   const cap=units(row.capacity,3,'Capacity (GB)',errors,{positive:true});
   const used=units(row.used,3,'Used (GB)',errors);
   const current=annual(units(row.bill,places,'Current bill',errors),row.period,errors,'Billing period');
+  const relocatable=units(row.relocatable,3,'Potentially relocatable (GB)',errors,{optional:true});
+  if(used!==null&&relocatable!==null&&relocatable>used)errors.push('Relocation allowance cannot exceed reported usage.');
   if(cap!==null&&used!==null&&used>cap)errors.push('Used space is greater than capacity.');
   let alt=null,selected=false,status='No alternative entered.';
   if(row.alternative===true){
@@ -62,7 +64,7 @@
   if(errors.length)return {id:row.id,status:'incomplete',errors,provenance:'manual',included:true,cap,used};
   return {id:row.id,provenance:'manual',included:true,errors,status,cap,used,currentAnnual:current,
    proposedCap:selected?alt.cap:cap,proposedAnnual:selected?alt.annual:current,upfront:selected?alt.upfront:0,
-   alternative:alt,selected};
+   alternative:alt,selected,relocatable,receive:row.receive===true,proposedUsed:used};
  }
  function evaluate(rows,{currency='GBP',region='',years=1,headroom=80}={}){
   if(typeof region!=='string'||region.length>60||!Object.hasOwn(currencies,currency)||![1,3,5].includes(years)||!Number.isInteger(headroom)||headroom<50||headroom>100)
@@ -73,14 +75,61 @@
   const active=results.filter(r=>r.included),complete=active.length>0&&active.every(r=>!r.errors.length);
   // An invalid included row must never silently disappear from the savings total.
   if(!complete)return {currency,region:region.trim(),places,years,headroom,rows:results,complete:false,totals:null,provenance:'manual'};
-  const sum=key=>active.reduce((s,r)=>s+r[key],0);
+  return {currency,region:region.trim(),places,years,headroom,rows:results,complete:true,provenance:'manual',totals:totalsFor(results)};
+ }
+ function totalsFor(results){
+  const active=results.filter(r=>r.included),sum=key=>active.reduce((s,r)=>s+r[key],0);
   const currentAnnual=sum('currentAnnual'),proposedAnnual=sum('proposedAnnual'),upfront=sum('upfront');
   const annualSaving=currentAnnual-proposedAnnual;
-  return {currency,region:region.trim(),places,years,headroom,rows:results,complete:true,provenance:'manual',totals:{
+  return {
    count:active.length,reportedUsed:sum('used'),currentAnnual,proposedAnnual,upfront,annualSaving,
    selected:active.filter(r=>r.selected).length,net:Object.fromEntries([1,3,5].map(y=>[y,annualSaving*y-upfront])),
    breakEvenMonths:annualSaving>0?upfront*12/annualSaving:null
-  }};
+  };
  }
- return {currencies,providers,maxRows,blankRow,evaluate};
+ // Enumerate bounded, single-source/single-destination capacity what-ifs.
+ // Nothing here represents identified files, backup copies or a runnable plan.
+ // Source data stays reported in the original baseline; proposed balances are
+ // merely hypothetical. Minimum relief to fit the entered alternative is used.
+ function compareRelocations(rows,options={}){
+  const baseline=evaluate(rows,options),candidates=[];
+  if(!baseline.complete)return {baseline,candidates};
+  const {years,headroom}=baseline,inputs=new Map(rows.map(r=>[r.id,r]));
+  const active=baseline.rows.filter(r=>r.included);
+  const limit=cap=>Math.floor(cap*headroom/100);
+  for(const source of active){
+   const alt=source.alternative,input=inputs.get(source.id);
+   if(!alt||alt.fits||input.choice==='keep'||!source.relocatable)continue;
+   const amount=source.used-limit(alt.cap);
+   if(amount<=0||amount>source.relocatable)continue;
+   for(const destination of active){
+    if(source.id===destination.id||!destination.receive)continue;
+    const destInput=inputs.get(destination.id);
+    const current={key:'current',cap:destination.cap,annual:destination.currentAnnual,upfront:0,selected:false};
+    const other=destination.alternative&&{key:'alternative',cap:destination.alternative.cap,annual:destination.alternative.annual,upfront:destination.alternative.upfront,selected:true};
+    // Respect pinned/forced comparison choices; auto mode can compare both
+    // entered destination tiers, including an upgrade whose price was supplied.
+    const tiers=destInput.choice==='keep'||!other?[current]:
+     destInput.choice==='alternative'?[destination.selected?other:current]:[current,other];
+    for(const tier of tiers){
+     if(destination.used+amount>limit(tier.cap))continue;
+     const projected=baseline.rows.map(r=>r.id===source.id?{
+      ...r,selected:true,proposedUsed:r.used-amount,proposedCap:alt.cap,proposedAnnual:alt.annual,upfront:alt.upfront,
+      status:'Hypothetical source: lower tier after reported usage is reassigned.'
+     }:r.id===destination.id?{
+      ...r,selected:tier.selected,proposedUsed:r.used+amount,proposedCap:tier.cap,proposedAnnual:tier.annual,upfront:tier.upfront,
+      status:'Hypothetical destination: includes the reassigned amount.'
+     }:r);
+     const totals=totalsFor(projected),delta=totals.net[years]-baseline.totals.net[years];
+     const id=JSON.stringify([source.id,destination.id,tier.key]);
+     candidates.push({id,source:source.id,destination:destination.id,amount,destinationTier:tier.key,
+      incrementalNet:delta,scenario:{...baseline,rows:projected,totals,relocation:{source:source.id,destination:destination.id,amount,provenance:'manual-what-if',executable:false}}});
+    }
+   }
+  }
+  candidates.sort((a,b)=>b.incrementalNet-a.incrementalNet||a.amount-b.amount||a.id.localeCompare(b.id));
+  return {baseline,candidates};
+ }
+
+ return {currencies,providers,maxRows,blankRow,evaluate,compareRelocations};
 });

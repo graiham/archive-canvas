@@ -56,6 +56,7 @@ assert(!/\b(fetch\(|localStorage\.|sessionStorage\.|XMLHttpRequest\b)/.test(scri
 class Element{
  constructor(type='text'){this.type=type;this.value='';this.textContent='';this.style={};this.children=[];this.listeners={};this._classes=new Set();this.classList={toggle:(k,on)=>on?this._classes.add(k):this._classes.delete(k)}}
  append(...items){this.children.push(...items)}
+ replaceChildren(...items){this.children=items;this.value=items[0]?.value??''}
  addEventListener(k,fn){this.listeners[k]=fn}
  fire(k='input'){this.listeners[k]?.()}
  focus(){this.focused=true}
@@ -63,8 +64,8 @@ class Element{
 }
 function card(){
  const c=new Element(),fields=new Map(),roles=new Map();
- for(const key of ['enabled','name','capacity','used','bill','period','alternative','altCapacity','altBill','altPeriod','upfront','choice']){
-  const e=new Element(['enabled','alternative'].includes(key)?'checkbox':'text');e.dataset={field:key};fields.set(key,e);
+ for(const key of ['enabled','name','capacity','used','bill','period','alternative','altCapacity','altBill','altPeriod','upfront','choice','relocatable','receive']){
+  const e=new Element(['enabled','alternative','receive'].includes(key)?'checkbox':'text');e.dataset={field:key};fields.set(key,e);
  }
  for(const role of ['provider','remove','currentFill','currentAmount','proposedFill','proposedAmount','target','alternativeFields','status','alternativeCost'])roles.set(role,new Element());
  const currencies=[new Element(),new Element(),new Element()];
@@ -99,3 +100,30 @@ set('enabled',false);assert.equal($('netTotal').textContent,'—');
 set('used','800');set('enabled',true);assert.equal($('netTotal').textContent,money(152));
 first.role('remove').onclick();assert.equal($('currency').disabled,false);assert.equal($('empty').hidden,false);assert.equal($('netTotal').textContent,'—');
 console.log('Manual estimate UI: fresh state, valid edits, current/proposed capacity, horizon, invalidation, exclusion, removal and currency lock passed (mock DOM).');
+// Cross-storage UI: selection previews two affected cylinders and never
+// changes the baseline. Changing an input can invalidate the selection.
+$('provider').value='icloud';$('add').onclick();
+const src=$('workspace').children.at(-1);
+$('provider').value='disk';$('add').onclick();
+const dst=$('workspace').children.at(-1);
+function edit(c,key,value){const e=c.field(key);if(e.type==='checkbox')e.checked=value;else e.value=value;e.fire()}
+for(const [key,value] of Object.entries({capacity:'2000',used:'1200',bill:'10',alternative:true,altCapacity:'1000',altBill:'3',relocatable:'500'}))edit(src,key,value);
+for(const [key,value] of Object.entries({capacity:'4000',used:'1000',bill:'0',receive:true}))edit(dst,key,value);
+$('horizon').value='1';$('horizon').fire();
+assert.equal($('whatIf').hidden,false);
+assert.equal($('relocation').children.length,2);
+assert.equal($('relocation').value,'');
+assert.equal($('netTotal').textContent,money(0));
+$('relocation').value=$('relocation').children[1].value;$('relocation').fire();
+assert.equal($('netTotal').textContent,money(84));
+assert.equal(src.role('currentFill').style.height,'60%');
+assert.equal(src.role('proposedFill').style.height,'80%');
+assert.equal(dst.role('currentFill').style.height,'25%');
+assert.equal(dst.role('proposedFill').style.height,'35%');
+assert.match($('estimateStatus').textContent,/Hypothetical reassignment only/);
+edit(dst,'receive',false);
+assert.equal($('relocation').value,'');
+assert.equal($('netTotal').textContent,money(0));
+assert.match($('relocationStatus').textContent,/Reverted to no relocation/);
+assert.equal(src.role('proposedFill').style.height,'60%');
+console.log('Manual relocation UI: explicit selection, projected fills, unchanged baseline and opt-out invalidation passed (mock DOM).');

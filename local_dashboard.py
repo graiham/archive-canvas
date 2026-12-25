@@ -21,7 +21,9 @@ from urllib.parse import urlsplit
 from connect_storage import local_snapshot
 
 BASE = Path(__file__).resolve().parent / "prototypes"
-STATIC = {"cloud_inventory.html", "real_archive_plan.js", "local_dashboard.js"}
+STATIC = {"optimise_v2.html", "manual_storage.html", "manual_scenario.js",
+          "archive_canvas_v2.html", "storage_plan.html", "cloud_inventory.html",
+          "real_archive_plan.js", "local_dashboard.js"}
 PROVIDERS = {"Dropbox": "https://www.dropbox.com/login",
              "Google Drive": "https://drive.google.com/",
              "OneDrive": "https://onedrive.live.com/",
@@ -283,18 +285,19 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/api/session":
             return self.json(200, {"token": self.server.state.token})
+        if (path == "/api/devices" or path.startswith(("/api/inventory/", "/api/icloud-inventory/"))) and not secrets.compare_digest(
+                self.headers.get("X-Archive-Token", ""), self.server.state.token):
+            return self.json(403, {"error": "Local session required"})
         if path == "/api/devices":
             return self.json(200, self.server.state.devices())
         if path.startswith("/api/icloud-inventory/"):
-            if not secrets.compare_digest(self.headers.get("X-Archive-Token", ""), self.server.state.token):
-                return self.json(403, {"error": "Local session required"})
             devices, _ = self.server.state.discover()
             result = read_icloud_inventory(devices, path.split("/")[-1])
             return self.json(200, result) if result else self.json(404, {"error": "Inventory unavailable or changed"})
         if path.startswith("/api/inventory/"):
             snapshot = self.server.state.snapshot(path.split("/")[-1])
             return self.json(200, snapshot) if snapshot else self.json(404, {"error": "Inventory unavailable"})
-        name = path.lstrip("/") or "cloud_inventory.html"
+        name = path.lstrip("/") or "optimise_v2.html"
         if name not in STATIC:
             return self.json(404, {"error": "Not found"})
         return self.send_data(200, (BASE / name).read_bytes(), mimetypes.guess_type(name)[0] or "text/plain")
@@ -332,7 +335,7 @@ def main():
     with make_server() as server:
         url = f"http://127.0.0.1:{server.server_port}/"
         print("Archive Canvas local dashboard:", url, flush=True)
-        print("Drive capacity discovery is automatic. File scans require one click. Ctrl+C to close.", flush=True)
+        print("Demo and manual estimates need no permissions. Choose Connected audit to opt in to local discovery. Ctrl+C to close.", flush=True)
         if not args.no_browser:
             webbrowser.open(url)
         try:

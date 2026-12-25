@@ -80,7 +80,11 @@ class LocalDashboardTests(unittest.TestCase):
             st = root.stat()
             device = {"id":"fixture", "name":"Test disk", "path":str(root), "quota":{"total":100,"used":5,"free":95}, "identity":(st.st_dev, st.st_ino)}
             discovered = {"fixture":device}
-            state = State(discover=lambda: (dict(discovered), []))
+            calls = []
+            def discover():
+                calls.append("discover")
+                return dict(discovered), []
+            state = State(discover=discover)
             server = make_server(state)
             thread = threading.Thread(target=server.serve_forever, daemon=True); thread.start()
             origin = f"http://127.0.0.1:{server.server_port}"
@@ -92,21 +96,34 @@ class LocalDashboardTests(unittest.TestCase):
                 conn.close()
                 return status, body
             try:
-                self.assertEqual(request("GET","/")[0],200)
-                self.assertEqual(request("GET","/local_dashboard.js")[0],200)
+                status, body = request("GET","/")
+                self.assertEqual(status,200)
+                self.assertIn(b"Start with my storage",body)
+                self.assertEqual(body,request("GET","/optimise_v2.html")[1])
+                for page in ("manual_storage.html","manual_scenario.js","cloud_inventory.html",
+                             "local_dashboard.js","real_archive_plan.js","storage_plan.html","archive_canvas_v2.html"):
+                    status, body = request("GET","/"+page)
+                    self.assertEqual(status,200,page)
+                    self.assertNotIn(state.token.encode(),body)
                 self.assertEqual(request("GET","/../connect_storage.py")[0],404)
+                self.assertEqual(request("GET","/README.md")[0],404)
                 self.assertEqual(request("GET","/api/devices",headers={"Host":"evil.example"})[0],403)
-                self.assertEqual(request("GET","/api/inventory/fixture")[0],404)
-                _, data = request("GET","/api/devices")
-                self.assertEqual(json.loads(data)["devices"][0]["status"],"ready")
+                self.assertEqual(request("GET","/api/devices")[0],403)
+                self.assertEqual(request("GET","/api/inventory/fixture")[0],403)
+                self.assertEqual(request("GET","/api/icloud-inventory/fixture")[0],403)
+                self.assertEqual(calls,[])
                 _, data = request("GET","/api/session")
                 auth = {"Origin":origin,"X-Archive-Token":json.loads(data)["token"],"Content-Type":"application/json"}
+                self.assertEqual(calls,[])
+                self.assertEqual(request("GET","/api/inventory/fixture",headers=auth)[0],404)
+                _, data = request("GET","/api/devices",headers=auth)
+                self.assertEqual(json.loads(data)["devices"][0]["status"],"ready")
                 self.assertEqual(request("POST","/api/scan",'{"id":"fixture"}',dict(auth,Origin="https://evil.example"))[0],403)
                 self.assertEqual(request("POST","/api/scan",'{"id":"fixture"}',dict(auth,**{"X-Archive-Token":"wrong"}))[0],403)
                 self.assertEqual(request("POST","/api/scan",'{"id":"/"}',auth)[0],409)
                 self.assertEqual(request("POST","/api/scan",'{"id":"fixture"}',auth)[0],202)
                 for _ in range(100):
-                    status, raw = request("GET","/api/inventory/fixture")
+                    status, raw = request("GET","/api/inventory/fixture",headers=auth)
                     if status==200: break
                     time.sleep(.02)
                 self.assertEqual(status,200)
@@ -116,7 +133,7 @@ class LocalDashboardTests(unittest.TestCase):
                 self.assertEqual((root / "synthetic.bin").read_bytes(),b"12345")
                 inventory_dir=root/"iCloud Archive"/"Inventory";inventory_dir.mkdir(parents=True)
                 (inventory_dir/"video-inventory-fixture.csv").write_text("Original filename,Capture date,Bytes,Asset ID\nfixture.mov,2014-01-01,42,asset1\n")
-                _, data=request("GET","/api/devices")
+                _, data=request("GET","/api/devices",headers=auth)
                 entry=json.loads(data)["icloudInventories"][0]
                 self.assertNotIn("csv",entry)
                 endpoint="/api/icloud-inventory/"+entry["id"]
@@ -127,11 +144,11 @@ class LocalDashboardTests(unittest.TestCase):
                 self.assertEqual(request("GET","/api/icloud-inventory/unknown",headers=auth)[0],404)
                 discovered.clear()
                 self.assertEqual(request("GET",endpoint,headers=auth)[0],404)
-                _, data=request("GET","/api/devices")
+                _, data=request("GET","/api/devices",headers=auth)
                 self.assertEqual(json.loads(data)["devices"][0]["status"],"offline")
-                self.assertEqual(request("GET","/api/inventory/fixture")[0],404)
+                self.assertEqual(request("GET","/api/inventory/fixture",headers=auth)[0],404)
                 discovered["fixture"]=device
-                self.assertEqual(request("GET","/api/inventory/fixture")[0],404)
+                self.assertEqual(request("GET","/api/inventory/fixture",headers=auth)[0],404)
             finally:
                 server.shutdown();server.server_close();thread.join()
 

@@ -6,6 +6,7 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
     const importing = new Set(), releaseCards=$('local-release-cards');
     let importError = '';
     let busy = false, session;
+    const discoverButton=$('local-discover');
     const get = async (path, authenticated=false) => {
       const r = await fetch(path, {cache:'no-store', ...(authenticated?{headers:{'X-Archive-Token':session.token}}:{})});
       if (!r.ok) throw Error('Local service unavailable');
@@ -49,7 +50,7 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
       if (busy) return;
       busy=true;
       try {
-        const data = await get('/api/devices');
+        const data = await get('/api/devices',true);
         const available = new Set(data.devices.filter(d=>d.status!=='offline').map(d=>d.id));
         let changed = false;
         for (const s of sources) {
@@ -78,7 +79,7 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
           };
           card.append(button);cards.append(card);
           if(d.status==='complete' && !loaded.has(d.id)){
-            upsert(await get('/api/inventory/'+encodeURIComponent(d.id)));loaded.add(d.id);
+            upsert(await get('/api/inventory/'+encodeURIComponent(d.id),true));loaded.add(d.id);
           }
           if(d.status==='failed')card.append(node('span','Scan failed or device removed.'));
         }
@@ -116,14 +117,27 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
       } catch {status.textContent='Local service disconnected. Restart Archive Canvas to refresh.';}
       finally {busy=false;}
     }
-    try {
-      session=await get('/api/session');
-      section.hidden=false;
-      // The optimiser remains a separate simulated prototype, not a live local route.
-      const nav=document.querySelector('.nav');
-      if(nav)nav.hidden=true;
-      await refresh();
-      setInterval(refresh,3000);
-    } catch {section.hidden=true;}
+    section.hidden=false;
+    // The extracted desktop bundle already contains the CLI helper.
+    // Do not offer a hosted-only ZIP through the static allowlist.
+    $('helper-download').hidden=true;
+    $('helper-hosted-setup').hidden=true;
+    $('helper-local').hidden=false;
+    $('helper-local-setup').hidden=false;
+    status.textContent='Discovery is off.';
+    discoverButton.onclick=async()=>{
+      if(discoverButton.disabled)return;
+      discoverButton.disabled=true;
+      status.textContent='Starting local discovery…';
+      try {
+        session=await get('/api/session');
+        await refresh();
+        setInterval(refresh,3000);
+        discoverButton.hidden=true;
+      } catch {
+        discoverButton.disabled=false;
+        status.textContent='Local service unavailable. Restart Archive Canvas and try again.';
+      }
+    };
   })();
 }

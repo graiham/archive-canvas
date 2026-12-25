@@ -6,11 +6,13 @@ class Element {
  replaceChildren(...items){this.children=items}
 }
 const elements=new Map(), $=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id)};
-let device={id:'disk',name:'Fixture drive',quota:{used:1000000,total:2000000},status:'ready'},tick,post=0,reads=0;
+let device={id:'disk',name:'Fixture drive',quota:{used:1000000,total:2000000},status:'ready'},tick,post=0,reads=0,requests=[];
 let entry={id:'icloud1',deviceId:'disk',deviceName:'Fixture drive',name:'video-inventory-fixture.csv',modified:'2026-01-01T00:00:00Z'};
 const snapshot={localDeviceId:'disk',remote:'Fixture drive',provider:'Local folder / drive',quota:{free:1000000},files:[{path:'example.mov',sizeBytes:16633}]};
 const response=data=>({ok:true,json:async()=>data});
 const ctx=vm.createContext({location:{hostname:'127.0.0.1',protocol:'http:'},document:{createElement:()=>new Element(),querySelector:()=>null},$,fmt:(n)=>String(n),gb:n=>n/1e6+' MB',sources:[{demo:true}],source:0,selected:new Set(),page:0,tabKey:'',hydrate:x=>x,safeSnapshot:x=>x,fromIcloud:(csv,name)=>({provider:'iCloud Photos',files:[{path:csv,sizeBytes:42}],quota:null}),rebuild:()=>{},render:()=>{},setInterval:f=>{tick=f},fetch:async(path,opts)=>{
+ requests.push(path);
+ if(path!=='/api/session')assert.equal(opts.headers['X-Archive-Token'],'test');
  if(path==='/api/session')return response({token:'test'});
  if(path==='/api/devices')return response({devices:[device],icloudInventories:entry?[entry]:[],releaseAudits:[{deviceId:'disk',deviceName:'Fixture drive',lastReview:{count:2,bytes:1000000,copies:1,time:'2026-01-01'},accepted:1,acceptedBytes:500000,unknown:1}],clouds:[{name:'Dropbox',detected:true,url:'https://www.dropbox.com/login'}]});
  if(path==='/api/scan'){assert.equal(opts.headers['X-Archive-Token'],'test');assert.equal(JSON.parse(opts.body).id,'disk');post++;device.status='complete';return response({});}
@@ -21,6 +23,12 @@ const ctx=vm.createContext({location:{hostname:'127.0.0.1',protocol:'http:'},doc
 (async()=>{
  vm.runInContext(fs.readFileSync('prototypes/local_dashboard.js','utf8'),ctx);
  await flush();assert.equal($('local-connections').hidden,false);
+ assert.deepEqual(requests,[]);assert.equal(tick,undefined);
+ assert.equal($('local-status').textContent,'Discovery is off.');
+ await $('local-discover').onclick();await flush();
+ assert.deepEqual(requests,['/api/session','/api/devices']);
+ assert.equal(post,0);assert.equal(reads,0);
+ assert.equal(typeof tick,'function');
  const cards=$('local-device-cards');assert.equal(cards.children[0].children[0].textContent,'Fixture drive');
  assert.match(cards.children[0].children[1].textContent,/1 MB used/);
  await cards.children[0].children[2].onclick();await flush();
@@ -45,7 +53,7 @@ const ctx=vm.createContext({location:{hostname:'127.0.0.1',protocol:'http:'},doc
  entry=null;
  device={id:'disk',name:'Fixture drive',status:'offline'};
  await tick();assert.equal(ctx.sources[0].quota,null);assert.match(ctx.sources[0].remote,/offline/);
- let requests=0;const hosted=vm.createContext({location:{hostname:'example.test',protocol:'https:'},fetch:()=>{requests++}});
- vm.runInContext(fs.readFileSync('prototypes/local_dashboard.js','utf8'),hosted);assert.equal(requests,0);
- console.log('Local UI contract: discovery, scan, auto import, detected iCloud import and replacement, offline capacity invalidation, no hosted requests passed.');
+ let hostedRequests=0;const hosted=vm.createContext({location:{hostname:'example.test',protocol:'https:'},fetch:()=>{hostedRequests++}});
+ vm.runInContext(fs.readFileSync('prototypes/local_dashboard.js','utf8'),hosted);assert.equal(hostedRequests,0);
+ console.log('Local UI contract: opt-in discovery, authenticated scan, auto import, detected iCloud import and replacement, offline capacity invalidation, no hosted requests passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

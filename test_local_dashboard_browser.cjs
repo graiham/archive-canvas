@@ -25,7 +25,16 @@ server.serve_forever()
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
   const page=await browser.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  const apiRequests=[];page.on('request',r=>{if(r.url().includes('/api/'))apiRequests.push(r.url())});
   await page.goto(url);
+  await page.getByRole('button',{name:'Start with my storage'}).waitFor();
+  assert.deepEqual(apiRequests,[]);
+  await page.goto(url+'manual_storage.html');
+  assert.deepEqual(apiRequests,[]);
+  await page.getByRole('link',{name:'Connected audit'}).click();
+  await page.getByRole('button',{name:'Discover devices'}).waitFor();
+  assert.deepEqual(apiRequests,[]);
+  await page.getByRole('button',{name:'Discover devices'}).click();
   await page.getByText('Fixture drive',{exact:true}).waitFor();
   assert.match(await page.locator('#local-device-cards').innerText(),/1 MB used \/ 2 MB/);
   assert.match(await page.locator('#local-cloud-cards').innerText(),/Sync folder detected/);
@@ -38,6 +47,6 @@ server.serve_forever()
   assert.match(await page.locator('#source-label').innerText(),/offline/);
   assert.match(await page.locator('#quota-text').innerText(),/unavailable/);
   assert.deepEqual(errors,[]);
-  console.log('Browser: automatic drive and cloud clue discovery, one-click scan, tiny size, auto import, offline invalidation passed.');
+  console.log('Browser: demo-first, manual estimate, opt-in drive and cloud clue discovery, one-click scan, tiny size, auto import, offline invalidation passed.');
  } finally {if(browser)await browser.close();py.kill();fs.rmSync(root,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1});

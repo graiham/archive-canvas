@@ -80,13 +80,42 @@ $('storageTemplate').content={firstElementChild:{cloneNode:()=>card()}};
 const ctx=vm.createContext({ManualScenario:M,document:{getElementById:$},Option:function(label,value){this.label=label;this.value=value},Intl});
 vm.runInContext(script,ctx);
 assert.equal($('netTotal').textContent,'—');
-$('add').onclick();
+assert.equal($('provider').value,'device');
+$('provider').value='icloud';$('next').onclick();
+assert.equal($('chooseStep').hidden,true);assert.equal($('detailsStep').hidden,false);
+assert.match($('draftTitle').textContent,/iCloud/);
+assert($('draftCapacity').focused);assert($('currency').disabled);
+$('add').onclick();assert.match($('draftError').textContent,/Capacity/);
+assert.equal($('workspace').children.length,0);assert.equal($('netTotal').textContent,'—');
+$('draftCapacity').value='2000';$('draftUsed').value='2001';$('draftBill').value='9.99';
+$('add').onclick();assert.match($('draftError').textContent,/greater than capacity/);
+assert.equal($('workspace').children.length,0);
+$('draftUsed').value='800';$('draftName').value='Personal iCloud';$('add').onclick();
 const first=$('workspace').children[0];
-assert($('currency').disabled);assert.equal($('empty').hidden,true);assert(first.field('capacity').focused);
-assert.equal($('before').textContent,'—');
+assert.equal(first.field('name').value,'Personal iCloud');
+assert($('currency').disabled);assert.equal($('empty').hidden,true);
+assert.equal($('detailsStep').hidden,true);assert.equal($('chooseStep').hidden,false);
+assert.equal($('provider').value,'device');assert.equal($('review').hidden,false);
+assert.equal($('draftCapacity').value,'');
+assert.equal(first.field('capacity').value,'2000');
+assert.equal(first.field('used').value,'800');
+assert.equal(first.field('bill').value,'9.99');
 function set(key,value){const el=first.field(key);if(el.type==='checkbox')el.checked=value;else el.value=value;el.fire()}
 set('capacity','2000');set('used','800');set('bill','9.99');
 const money=n=>new Intl.NumberFormat(undefined,{style:'currency',currency:'GBP'}).format(n);
+assert.equal($('before').textContent,money(9.99));
+// A draft is not part of the scenario, and cancelling it leaves saved rows.
+$('provider').value='gdrive';$('next').onclick();
+assert.equal($('review').hidden,true);assert.match($('setupProgress').textContent,/Draft is not included/);
+$('draftCapacity').value='500';$('draftUsed').value='200';$('draftBill').value='8';
+assert.equal($('before').textContent,money(9.99)); // even a valid draft is not committed
+$('review').onclick();assert.equal($('detailsStep').hidden,false);
+$('draftUsed').value='';$('add').onclick();
+assert.equal($('before').textContent,money(9.99));assert.equal($('workspace').children.length,1);
+$('cancelDraft').onclick();assert.equal($('detailsStep').hidden,true);assert.equal($('draftCapacity').value,'');
+assert.equal($('review').hidden,false);assert.equal($('before').textContent,money(9.99));
+$('review').onclick();assert.equal($('setup').hidden,true);assert.equal($('openSetup').hidden,false);assert($('estimateSummary').focused);
+$('openSetup').onclick();assert.equal($('setup').hidden,false);assert.equal($('openSetup').hidden,true);
 assert.equal($('before').textContent,money(9.99));
 $('region').value='UK';$('region').fire();assert.match($('estimateStatus').textContent,/GBP · UK/);
 assert.equal(first.role('currentFill').style.height,'40%');
@@ -99,13 +128,23 @@ set('used','2001');assert.equal($('netTotal').textContent,'—');
 set('enabled',false);assert.equal($('netTotal').textContent,'—');
 set('used','800');set('enabled',true);assert.equal($('netTotal').textContent,money(152));
 first.role('remove').onclick();assert.equal($('currency').disabled,false);assert.equal($('empty').hidden,false);assert.equal($('netTotal').textContent,'—');
+$('currency').value='JPY';$('currency').fire();assert.equal($('draftBill').step,1);
+$('provider').value='nas';$('next').onclick();assert.equal($('draftCurrency').textContent,'JPY');
+$('draftCapacity').value='4000';$('draftUsed').value='1000';$('draftBill').value='0.01';$('add').onclick();
+assert.match($('draftError').textContent,/whole number/);
+$('cancelDraft').onclick();assert.equal($('currency').disabled,false);
+$('currency').value='GBP';$('currency').fire();assert.equal($('draftBill').step,0.01);
+console.log('Guided setup: explicit provider, draft validation, preserved totals, cancel/review/reopen, currency precision and no automatic additions passed (mock DOM).');
 console.log('Manual estimate UI: fresh state, valid edits, current/proposed capacity, horizon, invalidation, exclusion, removal and currency lock passed (mock DOM).');
 // Cross-storage UI: selection previews two affected cylinders and never
 // changes the baseline. Changing an input can invalidate the selection.
-$('provider').value='icloud';$('add').onclick();
-const src=$('workspace').children.at(-1);
-$('provider').value='disk';$('add').onclick();
-const dst=$('workspace').children.at(-1);
+function guidedAdd(provider,capacity,used,bill,period='monthly'){
+ $('provider').value=provider;$('next').onclick();
+ $('draftCapacity').value=capacity;$('draftUsed').value=used;$('draftBill').value=bill;$('draftPeriod').value=period;
+ $('add').onclick();return $('workspace').children.at(-1);
+}
+const src=guidedAdd('icloud','2000','1200','10');
+const dst=guidedAdd('disk','4000','1000','0');
 function edit(c,key,value){const e=c.field(key);if(e.type==='checkbox')e.checked=value;else e.value=value;e.fire()}
 for(const [key,value] of Object.entries({capacity:'2000',used:'1200',bill:'10',alternative:true,altCapacity:'1000',altBill:'3',relocatable:'500'}))edit(src,key,value);
 for(const [key,value] of Object.entries({capacity:'4000',used:'1000',bill:'0',receive:true}))edit(dst,key,value);
@@ -127,3 +166,21 @@ assert.equal($('netTotal').textContent,money(0));
 assert.match($('relocationStatus').textContent,/Reverted to no relocation/);
 assert.equal(src.role('proposedFill').style.height,'60%');
 console.log('Manual relocation UI: explicit selection, projected fills, unchanged baseline and opt-out invalidation passed (mock DOM).');
+
+const same=guidedAdd('icloud','500','100','120','annual');
+assert.equal(same.role('provider').textContent,'iCloud');
+assert.equal(same.field('period').value,'annual');assert.equal($('before').textContent,money(20));
+assert.equal($('provider').value,'device');
+$('provider').value='nas';$('next').onclick();$('draftName').value='Test NAS';$('draftCapacity').value='8000';
+same.role('remove').onclick();src.role('remove').onclick();dst.role('remove').onclick();
+assert.equal($('setup').hidden,false);assert.equal($('detailsStep').hidden,false);
+assert.equal($('draftCapacity').value,'8000');assert.equal($('draftName').value,'Test NAS');
+assert.equal($('currency').disabled,true);assert.equal($('netTotal').textContent,'—');
+$('cancelDraft').onclick();assert.equal($('currency').disabled,false);assert.equal($('review').hidden,true);
+// At capacity, no additional draft can be created.
+for(let i=0;i<M.maxRows;i++)guidedAdd('disk','100','0','0');
+assert.equal($('next').disabled,true);
+assert.equal($('add').disabled,true);assert.equal($('openSetup').disabled,true);
+assert.match($('setupProgress').textContent,/Maximum reached/);
+const n=$('workspace').children.length;$('next').onclick();$('add').onclick();assert.equal($('workspace').children.length,n);
+console.log('Guided setup: multiple accounts, annual billing, removal during draft and bounded entry count passed.');

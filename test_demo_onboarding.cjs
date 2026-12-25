@@ -10,7 +10,7 @@ assert.ok(body.includes('startDemo();'));
 for(const id of ['demoControl','demoStatus','demoCursor','startStorage','startDialog'])
  assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
 assert.match(html, /Interactive demo · sample data/);
-assert.match(html, /href="storage_plan\.html">Estimate from capacity and bills/);
+assert.match(html, /href="manual_storage\.html">Estimate from capacity and bills/);
 assert.match(html, /href="cloud_inventory\.html">Connect or import an inventory/);
 assert.match(html, /@media\(prefers-reduced-motion:reduce\)/);
 

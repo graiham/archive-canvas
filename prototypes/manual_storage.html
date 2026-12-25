@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archive Canvas — My storage estimate</title>
+<style>
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#22343b;background:#f5f5f1;--ink:#22343b;--muted:#65767a;--line:#dfe5e1;--teal:#217d80;--dark:#163d40;--mint:#a8d9ca;--coral:#df8b79;--violet:#a493cb;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}a{color:var(--teal)}button,input,select{border:1px solid #bfcac6;border-radius:8px;background:#fff;padding:9px 10px;min-width:0}button{cursor:pointer;font-weight:650}button:disabled{cursor:not-allowed;opacity:.55}button.primary{background:var(--dark);color:white;border-color:var(--dark)}:focus-visible{outline:2px solid var(--teal);outline-offset:2px}header{padding:15px max(18px,calc((100vw - 1300px)/2));background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;justify-content:space-between}header strong{font-size:19px;letter-spacing:-.04em}header nav{display:flex;gap:14px;font-size:13px}main{max-width:1300px;margin:auto;padding:24px 20px 60px}h1{font-size:clamp(28px,4vw,46px);line-height:1.12;margin:10px 0;letter-spacing:-.045em}h2{font-size:19px;margin:0}p{margin:7px 0;line-height:1.45}.muted{color:var(--muted);font-size:13px}.mode{color:var(--teal);font-size:12px;font-weight:700}.settings,.panel,.storage{background:white;border:1px solid var(--line);border-radius:14px;padding:17px}.settings{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:19px 0 12px}.field{display:grid;gap:5px;min-width:0}.field label,.field span{font-size:12px;font-weight:600;color:var(--muted)}.settings .field{flex:1;min-width:130px}.settings .add{display:flex;flex:2;min-width:245px;align-items:end;gap:8px}.settings .add .field{flex:1}.small{font-size:12px}.summary{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:12px;margin:12px 0}.summary article{background:white;border:1px solid var(--line);border-radius:12px;padding:16px}.summary article.hero{background:var(--dark);color:white}.summary article p{color:var(--muted);font-size:12px;margin:0}.summary article.hero p{color:#d3e9e4}.summary strong{display:block;font-size:clamp(21px,3.4vw,32px);letter-spacing:-.045em;margin-top:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.summary strong.negative{color:#aa4f3d}.summary article.hero strong.negative{color:#f6b5a6}.workspace{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:12px}.storage{display:grid;gap:14px;align-content:start}.storage.excluded{background:#f3f4f1}.card-top{display:flex;gap:8px;align-items:center;justify-content:space-between}.card-top strong{font-size:13px;color:var(--teal)}.card-top button{font-size:12px;padding:6px 8px}.card-top label{margin-left:auto;font-size:12px;display:flex;gap:5px;align-items:center}.card-top input,.alternative-toggle input{accent-color:var(--teal)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chart{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:center;padding:10px 0 5px;align-items:end}.chart>div{min-width:0}.cylinder{height:120px;border:1.5px solid #bdcbc6;border-radius:50%/12%;background:#eef2ef;position:relative;overflow:hidden;margin:7px auto 8px;width:min(80%,124px)}.cylinder .fill{position:absolute;bottom:0;left:0;right:0;height:0;background:var(--mint);transition:height .2s}.cylinder .line{position:absolute;left:0;right:0;border-top:1px dashed #547e78}.cylinder.proposed .fill{background:var(--violet)}.chart-label{font-size:12px;color:var(--muted)}.chart-value{font-size:14px;font-weight:700;overflow-wrap:anywhere}.alternative-toggle{font-size:13px;display:flex;align-items:center;gap:6px;padding-top:10px;border-top:1px solid var(--line)}.alt-fields{display:grid;gap:9px}.status{font-size:12px;line-height:1.4;color:var(--muted);margin:0;min-height:32px}.status.error{color:#a34d37}.alternative-cost{font-size:12px;color:var(--teal);margin:0}.empty{text-align:center;padding:35px;background:white;border:1px dashed #b7c7c2;border-radius:12px}.empty h2{margin:0 0 6px}.net{display:flex;flex-wrap:wrap;gap:10px 24px;margin:14px 0;color:var(--muted);font-size:13px}.net strong{color:var(--ink);margin-left:4px}.privacy{max-width:850px;margin-top:19px;font-size:12px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:700px){header{gap:8px;padding:12px}header nav{gap:9px;font-size:12px}header strong{font-size:16px}main{padding:16px 12px 35px}.summary{grid-template-columns:1fr 1fr}.settings{padding:12px;gap:10px}.settings .add{min-width:100%;flex-basis:100%}.storage{padding:14px}.chart{gap:10px}.cylinder{height:100px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header><strong>Archive Canvas</strong><nav><a href="optimise_v2.html">Sample demo</a><a href="cloud_inventory.html">Connected audit</a></nav></header>
+<main>
+<span class="mode">My storage · manual estimate</span>
+<h1>See what your storage really costs.</h1>
+<p class="muted">Add your devices and accounts one at a time. Enter the capacity, usage and bill you know. Compare alternative tiers without moving any data.</p>
+<section class="settings" aria-label="Scenario settings">
+<div class="field"><label for="currency">Currency (one per scenario)</label><select id="currency"></select></div>
+<div class="field"><label for="region">Billing region (optional)</label><input id="region" placeholder="e.g. UK" maxlength="60" autocomplete="off"></div>
+<div class="field"><label for="horizon">Cost horizon</label><select id="horizon"><option value="1">1 year</option><option value="3">3 years</option><option value="5">5 years</option></select></div>
+<div class="field"><label for="headroom">Alternative max fill <strong id="headroomLabel">80%</strong></label><input id="headroom" type="range" min="50" max="100" step="5" value="80"></div>
+<div class="add"><div class="field"><label for="provider">Add storage</label><select id="provider"></select></div><button type="button" class="primary" id="add">+ Add</button></div>
+</section>
+<p class="muted small" id="currencyHint">Choose the currency used on your bills before adding storage. No exchange rates applied.</p>
+<section class="summary" aria-label="Cost comparison">
+<article class="hero"><p>Net saving over <span id="yearsLabel">1 year</span></p><strong id="netTotal">—</strong></article>
+<article><p>Current average monthly bill</p><strong id="before">—</strong></article>
+<article><p>Proposed average monthly bill</p><strong id="after">—</strong></article>
+<article><p>Additional one-time costs</p><strong id="upfront">—</strong></article>
+</section>
+<div class="net" aria-label="Net savings by horizon"><span>Same scenario:</span><span>1 year <strong id="net1">—</strong></span><span>3 years <strong id="net3">—</strong></span><span>5 years <strong id="net5">—</strong></span><span>Break-even <strong id="breakEven">—</strong></span></div>
+<p id="estimateStatus" class="muted" role="status">Add your first storage location to get started.</p>
+<div class="empty" id="empty"><h2>No storage added</h2><p class="muted">Start with your computer, cloud subscription or a drive you own. The sample is not part of this estimate.</p></div>
+<section class="workspace" id="workspace" aria-label="Your entered storage"></section>
+<p class="privacy">Manual inputs stay on this page in memory. No account access, scans, file names, purchases or plan changes. This comparison assumes your reported used space remains on each location; it cannot identify movable files, independent backups, or actual free space. Tier availability, taxes, bandwidth, retrieval costs and new hardware requirements are not checked. Usage across locations may include duplicate copies. Refreshing or leaving this page discards the estimate.</p>
+</main>
+<template id="storageTemplate">
+<article class="storage">
+<div class="card-top"><strong data-role="provider"></strong><label><input type="checkbox" data-field="enabled" checked> Include</label><button type="button" data-role="remove">Remove</button></div>
+<label class="field"><span>Name (optional)</span><input data-field="name" maxlength="80" autocomplete="off"></label>
+<div class="chart">
+<div><div class="chart-label">Current</div><div class="cylinder" aria-hidden="true"><div class="fill" data-role="currentFill"></div></div><div class="chart-value" data-role="currentAmount">—</div></div>
+<div><div class="chart-label">Proposed</div><div class="cylinder proposed" aria-hidden="true"><div class="fill" data-role="proposedFill"></div><div class="line" data-role="target"></div></div><div class="chart-value" data-role="proposedAmount">—</div></div>
+</div>
+<div class="pair"><label class="field"><span>Total capacity (GB)</span><input type="number" min="0.001" step="0.001" data-field="capacity" placeholder="e.g. 2000"></label><label class="field"><span>Reported used (GB)</span><input type="number" min="0" step="0.001" data-field="used" placeholder="e.g. 900"></label></div>
+<div class="pair"><label class="field"><span>Current bill (<span data-role="currency"></span>)</span><input type="number" min="0" step="0.01" data-field="bill" placeholder="0 if free"></label><label class="field"><span>Billed</span><select data-field="period"><option value="monthly">Monthly</option><option value="annual">Annually</option></select></label></div>
+<label class="alternative-toggle"><input type="checkbox" data-field="alternative"> Compare another tier or capacity expansion</label>
+<div class="alt-fields" data-role="alternativeFields" hidden>
+<div class="pair"><label class="field"><span>Alternative capacity (GB)</span><input data-field="altCapacity" type="number" min="0" step="0.001"></label><label class="field"><span>Alternative bill (<span data-role="currency"></span>)</span><input data-field="altBill" type="number" min="0" step="0.01"></label></div>
+<div class="pair"><label class="field"><span>Billed</span><select data-field="altPeriod"><option value="monthly">Monthly</option><option value="annual">Annually</option></select></label><label class="field"><span>Extra one-time cost (<span data-role="currency"></span>)</span><input data-field="upfront" type="number" min="0" step="0.01" placeholder="0 if none"></label></div>
+<label class="field"><span>Comparison mode</span><select data-field="choice"><option value="auto">Lowest cost over horizon</option><option value="keep">Keep current</option><option value="alternative">Try alternative if it fits</option></select></label>
+<p class="alternative-cost" data-role="alternativeCost"></p>
+</div>
+<p class="status" data-role="status"></p>
+</article>
+</template>
+<script src="manual_scenario.js"></script>
+<script>
+'use strict';
+const M=ManualScenario,$=id=>document.getElementById(id),rows=[],cards=new Map();
+let nextId=0;
+for(const code of Object.keys(M.currencies))$('currency').append(new Option(code,code));
+$('currency').value='GBP';
+for(const [key,name] of Object.entries(M.providers))$('provider').append(new Option(name,key));
+const settings=()=>({currency:$('currency').value,region:$('region').value,years:Number($('horizon').value),headroom:Number($('headroom').value)});
+const money=(amount,scenario)=>new Intl.NumberFormat(undefined,{style:'currency',currency:scenario.currency}).format(amount/10**scenario.places);
+const size=n=>n>=1e6?(n/1e6).toLocaleString(undefined,{maximumFractionDigits:2})+' TB':(n/1000).toLocaleString(undefined,{maximumFractionDigits:3})+' GB';
+const query=(card,role)=>card.querySelector('[data-role="'+role+'"]');
+function addStorage(){
+ if(rows.length>=M.maxRows)return;
+ const row=M.blankRow($('provider').value,'manual-'+(++nextId)),card=$('storageTemplate').content.firstElementChild.cloneNode(true);
+ rows.push(row);cards.set(row.id,card);
+ query(card,'provider').textContent=M.providers[row.provider];
+ for(const el of card.querySelectorAll('[data-field]')){
+  const key=el.dataset.field;
+  if(el.type==='checkbox')el.checked=row[key];else el.value=row[key];
+  const onEdit=()=>{row[key]=el.type==='checkbox'?el.checked:el.value;update()};
+  el.addEventListener('input',onEdit);el.addEventListener('change',onEdit);
+ }
+ for(const el of card.querySelectorAll('[data-role="currency"]'))el.textContent=$('currency').value;
+ for(const key of ['bill','altBill','upfront'])card.querySelector('[data-field="'+key+'"]').step=10**(-M.currencies[$('currency').value]);
+ query(card,'remove').onclick=()=>{rows.splice(rows.indexOf(row),1);cards.delete(row.id);card.remove();update();$('add').focus()};
+ $('workspace').append(card);update();card.querySelector('[data-field="capacity"]').focus();
+}
+function update(){
+ const s=M.evaluate(rows,settings()),t=s.totals;
+ $('empty').hidden=rows.length>0;$('currency').disabled=rows.length>0;$('add').disabled=rows.length>=M.maxRows;
+ $('currencyHint').textContent=rows.length?'Currency is fixed while storage entries exist; no implicit conversion.':'Choose the currency used on your bills before adding storage. No exchange rates applied.';
+ $('headroomLabel').textContent=s.headroom+'%';$('yearsLabel').textContent=s.years+' year'+(s.years===1?'':'s');
+ for(const r of s.rows){
+  const card=cards.get(r.id),row=rows.find(x=>x.id===r.id);
+  card.classList.toggle('excluded',!r.included);
+  query(card,'alternativeFields').hidden=!row.alternative;
+  query(card,'target').style.bottom=s.headroom+'%';
+  const usage=(cap,used,fill,value)=>{
+   query(card,fill).style.height=(cap>0&&used!==null&&used!==undefined?Math.min(100,used/cap*100):0)+'%';
+   query(card,value).textContent=Number.isFinite(cap)&&Number.isFinite(used)?size(used)+' / '+size(cap):'—';
+  };
+  usage(r.cap,r.used,'currentFill','currentAmount');usage(r.proposedCap,r.used,'proposedFill','proposedAmount');
+  const status=query(card,'status');status.classList.toggle('error',r.errors.length>0);
+  status.textContent=!r.included?'Excluded from both current and proposed bills.':r.errors.length?r.errors.join(' '):r.status;
+  const alt=query(card,'alternativeCost');
+  alt.textContent=r.alternative?'Entered alternative: '+money(r.alternative.annual/12,s)+'/mo average · '+money(r.alternative.upfront,s)+' upfront · '+money(r.alternative.net,s)+' net saving over '+s.years+' year(s).'+(!r.alternative.fits?' Not feasible at this fill limit.':''):'';
+ }
+ const figures={netTotal:t?.net[s.years],before:t?.currentAnnual/12,after:t?.proposedAnnual/12,upfront:t?.upfront,net1:t?.net[1],net3:t?.net[3],net5:t?.net[5]};
+ for(const [id,value] of Object.entries(figures)){$(id).textContent=t?money(value,s):'—';$(id).classList.toggle('negative',!!t&&value<0)}
+ $('breakEven').textContent=!t?'—':t.breakEvenMonths===null?'No payback':t.breakEvenMonths===0?'Immediate':t.breakEvenMonths.toLocaleString(undefined,{maximumFractionDigits:1})+' months';
+ $('estimateStatus').textContent=t?s.currency+(s.region?' · '+s.region:'')+' · '+t.count+' included · '+size(t.reportedUsed)+' reported usage · '+t.selected+' tier comparison'+(t.selected===1?'':'s')+' selected. No files or bills changed.':rows.some(r=>r.enabled)?'Complete or exclude every included storage entry to see a total.':'Add or include a storage location to see your estimate.';
+}
+$('add').onclick=addStorage;
+for(const id of ['currency','region','horizon','headroom'])$(id).addEventListener('input',update);
+update();
+</script></body></html>

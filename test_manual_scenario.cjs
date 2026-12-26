@@ -55,19 +55,20 @@ assert.match(html,/No account access, scans/);
 assert(!/\b(fetch\(|localStorage\.|sessionStorage\.|XMLHttpRequest\b)/.test(script));
 class Element{
  constructor(type='text'){this.type=type;this.value='';this.textContent='';this.style={};this.children=[];this.listeners={};this._classes=new Set();this.classList={toggle:(k,on)=>on?this._classes.add(k):this._classes.delete(k)}}
- append(...items){this.children.push(...items)}
+ append(...items){for(const item of items)if(item instanceof Element)item.parent=this;this.children.push(...items)}
  replaceChildren(...items){this.children=items;this.value=items[0]?.value??''}
  addEventListener(k,fn){this.listeners[k]=fn}
  fire(k='input'){this.listeners[k]?.()}
  focus(){this.focused=true}
- remove(){this.removed=true}
+ remove(){this.removed=true;if(this.parent)this.parent.children=this.parent.children.filter(c=>c!==this)}
 }
-function card(){
+function card(isProspective=false){
  const c=new Element(),fields=new Map(),roles=new Map();
- for(const key of ['enabled','name','capacity','used','bill','period','alternative','altCapacity','altBill','altPeriod','upfront','choice','relocatable','receive']){
+ const keys=isProspective?['enabled','name','capacity','bill','period','upfront']:['enabled','name','capacity','used','bill','period','alternative','altCapacity','altBill','altPeriod','upfront','choice','relocatable','receive'];
+ for(const key of keys){
   const e=new Element(['enabled','alternative','receive'].includes(key)?'checkbox':'text');e.dataset={field:key};fields.set(key,e);
  }
- for(const role of ['provider','remove','currentFill','currentAmount','proposedFill','proposedAmount','target','alternativeFields','status','alternativeCost'])roles.set(role,new Element());
+ for(const role of (isProspective?['provider','remove','proposedFill','proposedAmount','target','status','quoteCost']:['provider','remove','currentFill','currentAmount','proposedFill','proposedAmount','target','alternativeFields','status','alternativeCost']))roles.set(role,new Element());
  const currencies=[new Element(),new Element(),new Element()];
  c.querySelector=s=>{const m=/\[data-(role|field)="([^"]+)"\]/.exec(s);return m[1]==='role'?roles.get(m[2]):fields.get(m[2])};
  c.querySelectorAll=s=>s==='[data-field]'?[...fields.values()]:currencies;
@@ -77,9 +78,11 @@ function card(){
 const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)};
 $('provider').value='icloud';$('horizon').value='1';$('headroom').value='80';
 $('storageTemplate').content={firstElementChild:{cloneNode:()=>card()}};
+$('prospectiveTemplate').content={firstElementChild:{cloneNode:()=>card(true)}};
 const ctx=vm.createContext({ManualScenario:M,document:{getElementById:$},Option:function(label,value){this.label=label;this.value=value},Intl});
 vm.runInContext(script,ctx);
 assert.equal($('netTotal').textContent,'—');
+assert.equal($('prospectivePanel').hidden,true);assert.equal($('addProspective').disabled,true);
 assert.equal($('provider').value,'device');
 $('provider').value='icloud';$('next').onclick();
 assert.equal($('chooseStep').hidden,true);assert.equal($('detailsStep').hidden,false);
@@ -177,6 +180,76 @@ assert.equal($('setup').hidden,false);assert.equal($('detailsStep').hidden,false
 assert.equal($('draftCapacity').value,'8000');assert.equal($('draftName').value,'Test NAS');
 assert.equal($('currency').disabled,true);assert.equal($('netTotal').textContent,'—');
 $('cancelDraft').onclick();assert.equal($('currency').disabled,false);assert.equal($('review').hidden,true);
+// Proposed storage UI: no purchase is assumed, even if the quote is valid.
+// A single owned source is sufficient for the optional comparison.
+const newSource=guidedAdd('icloud','2000','1200','10');
+for(const [key,value] of Object.entries({alternative:true,altCapacity:'1000',altBill:'3',relocatable:'500'}))edit(newSource,key,value);
+assert.equal($('prospectivePanel').hidden,false);assert.equal($('whatIf').hidden,true);
+$('prospectiveProvider').value='disk';$('addProspective').onclick();
+const proposal=$('prospectiveWorkspace').children[0];
+assert.equal(proposal.field('enabled').checked,false);
+assert.equal($('workspace').children.length,1);
+assert.equal($('whatIf').hidden,false);
+assert.equal(proposal.role('proposedAmount').textContent,'Not selected');
+assert.equal($('before').textContent,money(10));assert.equal($('netTotal').textContent,money(0));
+edit(proposal,'enabled',true);assert.match(proposal.role('status').textContent,/New capacity/);
+assert(proposal.role('status')._classes.has('error'));
+assert.equal($('relocation').children.length,1);
+assert.equal($('netTotal').textContent,money(0));
+for(const [key,value] of Object.entries({name:'New drive',capacity:'500',bill:'2',period:'monthly',upfront:'100'}))edit(proposal,key,value);
+assert.equal($('relocation').children.length,2);
+assert.equal($('relocation').value,'');
+assert.match($('relocation').children[0].label,/No relocation or new storage/);
+assert.match($('relocation').children[1].label,/New drive.*new storage/);
+assert.match(proposal.role('quoteCost').textContent,/500 GB/);
+assert.match(proposal.role('status').textContent,/Feasible capacity-only/);
+assert.equal($('netTotal').textContent,money(0));
+assert.equal(proposal.role('proposedFill').style.height,'0%');
+$('relocation').value=$('relocation').children[1].value;$('relocation').fire();
+assert.equal($('before').textContent,money(10));
+assert.equal($('after').textContent,money(5));
+assert.equal($('upfront').textContent,money(100));
+assert.equal($('net1').textContent,money(-40));assert.equal($('net3').textContent,money(80));assert.equal($('net5').textContent,money(200));
+assert.equal($('breakEven').textContent,'20 months');
+assert.equal(proposal.role('proposedFill').style.height,'80%');
+assert.equal(proposal.role('proposedAmount').textContent,'400 GB / 500 GB');
+assert(proposal._classes.has('selected'));
+assert.match(proposal.role('status').textContent,/not owned, bought or provisioned/);
+assert.match($('estimateStatus').textContent,/not-owned storage option/);
+assert.match($('noPurchaseStatus').textContent,/Best modeled no-new-storage choice/);
+assert.equal(newSource.role('currentFill').style.height,'60%');
+assert.equal(newSource.role('proposedFill').style.height,'80%');
+$('horizon').value='3';$('horizon').fire();
+assert.equal($('netTotal').textContent,money(80));assert(proposal._classes.has('selected'));
+edit(proposal,'capacity','499.999');
+assert.equal($('relocation').value,'');assert.equal($('netTotal').textContent,money(0));
+assert.equal(proposal.role('proposedAmount').textContent,'Not selected');assert(!proposal._classes.has('selected'));
+assert.match($('relocationStatus').textContent,/Reverted to no relocation or new storage/);
+edit(proposal,'capacity','500');assert.equal($('relocation').value,'');
+$('relocation').value=$('relocation').children[1].value;$('relocation').fire();
+edit(proposal,'enabled',false);assert.equal($('relocation').value,'');
+edit(proposal,'enabled',true);assert.equal($('relocation').value,'');
+const ownedDestination=guidedAdd('disk','4000','1000','0');
+edit(ownedDestination,'receive',true);
+assert.equal($('relocation').children.length,3);
+assert($('noPurchaseStatus').textContent.includes(money(252)));
+$('relocation').value=$('relocation').children.find(o=>o.label.includes('new storage')&&o.value).value;$('relocation').fire();
+assert.equal($('netTotal').textContent,money(80));
+proposal.role('remove').onclick();assert.equal($('relocation').value,'');assert.equal($('upfront').textContent,money(0));
+assert.equal($('prospectiveWorkspace').children.length,0);
+// An unpurchased alternative retains its currency even if all holdings are removed.
+$('addProspective').onclick();const remaining=$('prospectiveWorkspace').children[0];
+newSource.role('remove').onclick();ownedDestination.role('remove').onclick();
+assert.equal($('prospectivePanel').hidden,false);assert.equal($('addProspective').disabled,true);assert.equal($('currency').disabled,true);
+assert.equal($('netTotal').textContent,'—');
+remaining.role('remove').onclick();assert.equal($('prospectivePanel').hidden,true);assert.equal($('currency').disabled,false);
+// The capped list always retains the top no-purchase and new-storage alternative.
+for(const flag of [true,false]){
+ const choices=Array.from({length:13},(_,i)=>({id:'x'+i,requiresNewStorage:i===12?!flag:flag}));
+ const shown=vm.runInContext('visibleChoices',ctx)(choices);
+ assert.equal(shown.length,12);assert.equal(shown[0].id,'x0');assert(shown.some(c=>c.id==='x12'));
+}
+console.log('Prospective UI: separate not-owned cards, opt-in, invalid estimates, no-purchase baseline, explicit projected selection, purchase economics, live invalidation, removal, currency lock and bounded comparative choices passed.');
 // At capacity, no additional draft can be created.
 for(let i=0;i<M.maxRows;i++)guidedAdd('disk','100','0','0');
 assert.equal($('next').disabled,true);
@@ -184,3 +257,12 @@ assert.equal($('add').disabled,true);assert.equal($('openSetup').disabled,true);
 assert.match($('setupProgress').textContent,/Maximum reached/);
 const n=$('workspace').children.length;$('next').onclick();$('add').onclick();assert.equal($('workspace').children.length,n);
 console.log('Guided setup: multiple accounts, annual billing, removal during draft and bounded entry count passed.');
+
+// Proposal count is capped independently of owned location count.
+for(let i=0;i<M.maxProspective;i++)$('addProspective').onclick();
+assert.equal($('addProspective').disabled,true);
+assert.equal($('prospectiveWorkspace').children.length,M.maxProspective);
+$('addProspective').onclick();assert.equal($('prospectiveWorkspace').children.length,M.maxProspective);
+$('prospectiveWorkspace').children[0].role('remove').onclick();
+assert.equal($('addProspective').disabled,false);
+console.log('Prospective UI: separate 12-option cap and removal/re-enable passed.');

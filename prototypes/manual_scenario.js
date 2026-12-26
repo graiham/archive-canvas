@@ -179,5 +179,32 @@
   return {baseline,candidates,prospects};
  }
 
- return {currencies,providers,prospectiveProviders,maxRows,maxProspective,blankRow,blankProspective,evaluate,compareRelocations};
+ // A fixed scenario is evaluated over all three horizons. The chosen horizon
+ // determines the best modeled no-new-location comparator; do not silently
+ // switch plans in the other columns. Keeping everything is always a valid
+ // financial reference, even if a user forces a more expensive alternative.
+ function costComparison(comparison,selectedId=''){
+  const {baseline,candidates}=comparison;
+  if(!baseline.totals)return null;
+  const years=baseline.years,currentAnnual=baseline.totals.currentAnnual,horizons=[1,3,5];
+  const describe=(kind,annual,upfront,candidateId='')=>{
+   const recurringSaving=currentAnnual-annual;
+   const total=Object.fromEntries(horizons.map(y=>[y,annual*y+upfront]));
+   return {kind,candidateId,annual,upfront,total,net:Object.fromEntries(horizons.map(y=>[y,currentAnnual*y-total[y]])),
+    breakEvenMonths:recurringSaving>0?upfront*12/recurringSaving:null};
+  };
+  const current=describe('current',currentAnnual,0);
+  const noRelocation=describe('baseline',baseline.totals.proposedAnnual,baseline.totals.upfront);
+  const forCandidate=c=>describe('relocation',c.scenario.totals.proposedAnnual,c.scenario.totals.upfront,c.id);
+  const selected=candidates.find(c=>c.id===selectedId);
+  const bestOwned=candidates.find(c=>!c.requiresNewStorage);
+  let withoutNewStorage=current;
+  for(const choice of [noRelocation,...(bestOwned?[forCandidate(bestOwned)]:[])]){
+   if(choice.net[years]>withoutNewStorage.net[years])withoutNewStorage=choice;
+  }
+  return {years,current,withoutNewStorage,selected:selected?forCandidate(selected):noRelocation,
+   currentOverTarget:baseline.rows.filter(r=>r.included&&r.used*100>r.cap*baseline.headroom).length};
+ }
+
+ return {currencies,providers,prospectiveProviders,maxRows,maxProspective,blankRow,blankProspective,evaluate,compareRelocations,costComparison};
 });

@@ -858,6 +858,131 @@ def release_review(root, count, before=None):
     return int(bool(errors or not successes))
 
 
+def cloud_release_preflight(root, drive, username, cookies, count, before):
+    """Read-only reconciliation of the exact archived original IDs in Personal Library.
+
+    A successful result is not permission to remove the asset. In particular,
+    receipts cover an original video resource, not all Photos edits/metadata.
+    No provider mutation methods are called.
+    """
+    global phase
+    check_drive(drive)
+    mount_stat = drive.stat()
+    device = (mount_stat.st_dev, mount_stat.st_ino)
+    def check_mount():
+        check_drive(drive)
+        current = drive.stat()
+        if (current.st_dev, current.st_ino) != device:
+            raise ArchiveError("Archive drive changed during preflight.")
+    candidates = []
+    all_ids = set()
+    for rec in receipts(root):
+        ident = rec.get("asset_id")
+        if not isinstance(ident, str) or not ident:
+            continue
+        if ident in all_ids:
+            raise ArchiveError("Duplicate archive receipt ID; resolve before preflight.")
+        all_ids.add(ident)
+        digest = rec.get("sha256")
+        checksum = rec.get("apple_resource_checksum")
+        size = rec.get("bytes")
+        if (not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                or rec.get("source_sha256") != digest or not isinstance(checksum, str) or not checksum
+                or type(size) is not int or size <= 0):
+            continue
+        try:
+            captured = datetime.fromisoformat(rec["capture_date"])
+            if captured.tzinfo is None or captured.date() >= before:
+                continue
+        except (ValueError, KeyError, TypeError):
+            continue
+        candidates.append(rec)
+    candidates.sort(key=lambda r: (-r["bytes"], r["asset_id"]))
+    chosen = candidates[:count]
+    if not chosen:
+        print("No eligible original receipts. No cloud changes.")
+        return 1
+    print(f"Frozen preview: {len(chosen)} of {count} requested videos; {sum(r['bytes'] for r in chosen)/GB:.2f} GB.")
+    locally_ok = {}
+    local_signatures = {}
+    def signature(path):
+        st = path.stat()
+        return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+    for rec in chosen:
+        check_mount()
+        phase = "Rehashing archived original"
+        try:
+            path = verify_receipt(root, rec, rehash=False)
+            saved = signature(path)
+            verify_receipt(root, rec)
+            if signature(path) != saved:
+                raise ValueError("Original changed during rehash.")
+            local_signatures[rec["asset_id"]] = saved
+        except (OSError, ValueError, KeyError):
+            print(f"BLOCKED | local hash/size mismatch | {rec.get('original_filename', '')!r}")
+            continue
+        locally_ok[rec["asset_id"]] = rec
+    if not locally_ok:
+        print("No local originals passed. No cloud changes.")
+        return 1
+    phase = "Matching IDs in iCloud Personal Library"
+    _, videos, movie, original_key = connect(username, cookies)
+    matches = {}
+    for n, asset in enumerate(videos, 1):
+        if n % 500 == 0:
+            check_mount()
+            print(f"Scanned {n:,} cloud records; matching original identities only.", flush=True)
+        ident = str(asset.id)
+        rec = locally_ok.get(ident)
+        if rec is None:
+            continue
+        if ident in matches:
+            matches[ident] = "duplicate cloud ID"
+            continue
+        try:
+            original = asset.versions.get(original_key)
+            captured = datetime.fromisoformat(rec["capture_date"])
+            current = asset.created
+            if asset.item_type != movie:
+                reason = "not a video"
+            elif not asset.has_asset_date or current.tzinfo is None or current.date() >= before or current != captured:
+                reason = "capture date changed or protected"
+            elif str(asset.filename) != rec.get("original_filename"):
+                reason = "filename changed"
+            elif (original is None or int(original.size) != rec["bytes"]
+                  or str(original.checksum or "") != rec["apple_resource_checksum"]):
+                reason = "original resource size or checksum changed"
+            else:
+                reason = ""
+        except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
+            reason = "cloud original metadata unavailable"
+        matches[ident] = reason
+    check_mount()
+    total = matched = 0
+    for rec in chosen:
+        ident = rec["asset_id"]
+        reason = "local verification failed" if ident not in locally_ok else matches.get(ident, "not seen in current listing")
+        if reason:
+            print(f"BLOCKED | {reason} | {rec.get('original_filename', '')!r}")
+            continue
+        # Recheck the local file metadata and mount after network activity.
+        try:
+            check_mount()
+            path = verify_receipt(root, rec, rehash=False)
+            if signature(path) != local_signatures[ident]:
+                raise ValueError("Original changed after rehash.")
+        except (OSError, ValueError, KeyError):
+            print(f"BLOCKED | local file disappeared or changed metadata | {rec.get('original_filename', '')!r}")
+            continue
+        matched += 1
+        total += rec["bytes"]
+        print(f"MATCH | {rec['bytes']/GB:.3f} GB | {rec['original_filename']!r}")
+    print(f"Cloud preflight: {matched}/{len(chosen)} original identities matched; {total/GB:.2f} GB potential recovery; {len(chosen)-matched} blocked.")
+    print("Read-only: original resource metadata matched, not a new cloud content hash. Indexing can be incomplete.")
+    print("Only one local copy checked; Photos edits, additional resources, and library metadata are not verified. No removal authorised or performed.")
+    return int(matched != count)
+
+
 def catalogue(root):
     items = sorted(receipts(root), key=lambda r: (r["capture_date"], r["category"], r["original_filename"]))
     target = root / "Catalogue" / "Archive Catalogue.csv"
@@ -1104,6 +1229,11 @@ def main():
     release=sub.add_parser("release-review",help="Full SHA-256 check of largest source-matched receipts; never deletes")
     release.add_argument("--count",type=int,default=3)
     release.add_argument("--before",type=date.fromisoformat)
+    preflight=sub.add_parser("release-preflight",help="Match rehashed local original receipts against current iCloud IDs; read-only")
+    preflight.add_argument("--username",required=True)
+    preflight.add_argument("--cookie-directory",default=str(Path.home()/".pyicloud"))
+    preflight.add_argument("--count",type=int,default=10)
+    preflight.add_argument("--before",required=True,type=date.fromisoformat)
     sub.add_parser("review",help="Rehash completed files in descending size order and list them for review")
     sub.add_parser("verify", help="Read back all original files and compare recorded SHA-256 values")
     sub.add_parser("index", help="Regenerate the offline CSV and HTML search catalogue")
@@ -1137,6 +1267,9 @@ def main():
     if args.command == "release-review":
         if args.count<=0: p.error("Choose a positive count.")
         return release_review(root,args.count,args.before)
+    if args.command == "release-preflight":
+        if args.count<=0: p.error("Choose a positive count.")
+        return cloud_release_preflight(root,drive,args.username,Path(args.cookie_directory),args.count,args.before)
     root.mkdir(exist_ok=True)
     if args.command == "review":
         items=sorted(receipts(root),key=lambda r:-r["bytes"])

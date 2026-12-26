@@ -10,7 +10,12 @@
   device:'Computer / device',icloud:'iCloud',gdrive:'Google Drive',dropbox:'Dropbox',onedrive:'OneDrive',
   othercloud:'Other cloud',disk:'External drive',nas:'NAS'
  });
- const maxRows=24;
+ const maxRows=24,maxProspective=12;
+ const prospectiveProviders=Object.freeze(Object.fromEntries(Object.entries(providers).filter(([key])=>key!=='device')));
+ function blankProspective(provider,id){
+  if(!Object.hasOwn(prospectiveProviders,provider))throw new Error('Choose a new storage type.');
+  return {id,provider,name:prospectiveProviders[provider],enabled:false,capacity:'',bill:'',period:'monthly',upfront:''};
+ }
  function blankRow(provider,id){
   if(!Object.hasOwn(providers,provider))throw new Error('Choose a storage type.');
   return {id,provider,name:providers[provider],enabled:true,capacity:'',used:'',bill:'',period:'monthly',
@@ -33,6 +38,27 @@
  function annual(bill,period,errors,field){
   if(period!=='monthly'&&period!=='annual'){errors.push(field+': choose monthly or annual.');return null}
   return bill===null?null:bill*(period==='monthly'?12:1);
+ }
+ // Prospective locations are not holdings. Their costs must be explicitly
+ // entered, including zero upfront/recurring cost when applicable. Invalid
+ // proposals are reported separately and cannot invalidate the owned baseline.
+ function evaluateProspective(entries,rows,options){
+  if(!Array.isArray(entries)||entries.length>maxProspective)throw new Error('Invalid prospective storage list.');
+  const ids=new Set(rows.map(r=>r.id));
+  return entries.map(entry=>{
+   if(!entry||typeof entry.id!=='string'||!entry.id.trim()||entry.id.length>80||ids.has(entry.id))
+    throw new Error('Prospective storage must have a distinct ID.');
+   ids.add(entry.id);
+   const errors=[],result={id:entry.id,provider:entry.provider,name:entry.name,provenance:'manual-prospective',status:'excluded',errors};
+   if(entry.enabled!==true)return result;
+   if(!Object.hasOwn(prospectiveProviders,entry.provider))errors.push('Choose a new storage type.');
+   if(typeof entry.name!=='string'||entry.name.length>80)errors.push('Enter a name of up to 80 characters.');
+   const cap=units(entry.capacity,3,'New capacity (GB)',errors,{positive:true});
+   const cost=annual(units(entry.bill,options.places,'New recurring bill',errors),entry.period,errors,'Billing period');
+   const upfront=units(entry.upfront,options.places,'New one-time cost',errors);
+   if(errors.length)return {...result,status:'incomplete'};
+   return {...result,status:'ready',cap,annual:cost,upfront};
+  });
  }
  function evaluateRow(row,options){
   const {places,years,headroom}=options,errors=[];
@@ -82,7 +108,7 @@
   const currentAnnual=sum('currentAnnual'),proposedAnnual=sum('proposedAnnual'),upfront=sum('upfront');
   const annualSaving=currentAnnual-proposedAnnual;
   return {
-   count:active.length,reportedUsed:sum('used'),currentAnnual,proposedAnnual,upfront,annualSaving,
+   count:active.filter(r=>!r.prospective).length,prospectiveCount:active.filter(r=>r.prospective).length,reportedUsed:sum('used'),currentAnnual,proposedAnnual,upfront,annualSaving,
    selected:active.filter(r=>r.selected).length,net:Object.fromEntries([1,3,5].map(y=>[y,annualSaving*y-upfront])),
    breakEvenMonths:annualSaving>0?upfront*12/annualSaving:null
   };
@@ -91,12 +117,26 @@
  // Nothing here represents identified files, backup copies or a runnable plan.
  // Source data stays reported in the original baseline; proposed balances are
  // merely hypothetical. Minimum relief to fit the entered alternative is used.
- function compareRelocations(rows,options={}){
+ function compareRelocations(rows,options={},prospectiveEntries=[]){
   const baseline=evaluate(rows,options),candidates=[];
-  if(!baseline.complete)return {baseline,candidates};
+  const prospects=evaluateProspective(prospectiveEntries,rows,baseline);
+  if(!baseline.complete)return {baseline,candidates,prospects};
   const {years,headroom}=baseline,inputs=new Map(rows.map(r=>[r.id,r]));
   const active=baseline.rows.filter(r=>r.included);
   const limit=cap=>Math.floor(cap*headroom/100);
+  function projectSource(r,source,amount){
+   const alt=source.alternative;
+   return {...r,selected:true,proposedUsed:r.used-amount,proposedCap:alt.cap,proposedAnnual:alt.annual,upfront:alt.upfront,
+    status:'Hypothetical source: lower tier after reported usage is reassigned.'};
+  }
+  function addCandidate(source,destination,amount,tier,projected,requiresNewStorage=false){
+   const totals=totalsFor(projected),delta=totals.net[years]-baseline.totals.net[years];
+   const id=JSON.stringify([source.id,destination.id,tier]);
+   candidates.push({id,source:source.id,destination:destination.id,amount,destinationTier:tier,requiresNewStorage,
+    incrementalNet:delta,scenario:{...baseline,rows:projected,totals,
+     relocation:{source:source.id,destination:destination.id,amount,provenance:'manual-what-if',executable:false,requiresNewStorage}}});
+  }
+
   for(const source of active){
    const alt=source.alternative,input=inputs.get(source.id);
    if(!alt||alt.fits||input.choice==='keep'||!source.relocatable)continue;
@@ -113,23 +153,31 @@
      destInput.choice==='alternative'?[destination.selected?other:current]:[current,other];
     for(const tier of tiers){
      if(destination.used+amount>limit(tier.cap))continue;
-     const projected=baseline.rows.map(r=>r.id===source.id?{
-      ...r,selected:true,proposedUsed:r.used-amount,proposedCap:alt.cap,proposedAnnual:alt.annual,upfront:alt.upfront,
-      status:'Hypothetical source: lower tier after reported usage is reassigned.'
-     }:r.id===destination.id?{
+     const projected=baseline.rows.map(r=>r.id===source.id?projectSource(r,source,amount):r.id===destination.id?{
       ...r,selected:tier.selected,proposedUsed:r.used+amount,proposedCap:tier.cap,proposedAnnual:tier.annual,upfront:tier.upfront,
       status:'Hypothetical destination: includes the reassigned amount.'
      }:r);
-     const totals=totalsFor(projected),delta=totals.net[years]-baseline.totals.net[years];
-     const id=JSON.stringify([source.id,destination.id,tier.key]);
-     candidates.push({id,source:source.id,destination:destination.id,amount,destinationTier:tier.key,
-      incrementalNet:delta,scenario:{...baseline,rows:projected,totals,relocation:{source:source.id,destination:destination.id,amount,provenance:'manual-what-if',executable:false}}});
+     addCandidate(source,destination,amount,tier.key,projected);
     }
+   }
+   // Each new-storage scenario is an independent, explicitly enabled
+   // alternative, never a purchased item or part of the baseline holdings.
+   for(const destination of prospects){
+    if(destination.status!=='ready'||amount>limit(destination.cap))continue;
+    const projected=baseline.rows.map(r=>r.id===source.id?projectSource(r,source,amount):r);
+    projected.push({
+     id:destination.id,provider:destination.provider,name:destination.name,prospective:true,
+     provenance:'manual-prospective',included:true,errors:[],cap:0,used:0,currentAnnual:0,receive:true,
+     proposedCap:destination.cap,proposedUsed:amount,proposedAnnual:destination.annual,
+     upfront:destination.upfront,selected:true,alternative:null,
+     status:'Hypothetical new storage: not owned or provisioned.'
+    });
+    addCandidate(source,destination,amount,'prospective',projected,true);
    }
   }
   candidates.sort((a,b)=>b.incrementalNet-a.incrementalNet||a.amount-b.amount||a.id.localeCompare(b.id));
-  return {baseline,candidates};
+  return {baseline,candidates,prospects};
  }
 
- return {currencies,providers,maxRows,blankRow,evaluate,compareRelocations};
+ return {currencies,providers,prospectiveProviders,maxRows,maxProspective,blankRow,blankProspective,evaluate,compareRelocations};
 });

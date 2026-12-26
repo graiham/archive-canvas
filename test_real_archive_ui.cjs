@@ -44,5 +44,12 @@ const data=[
  get('plan-independent').checked=true;get('plan-preview').onclick();
  assert.match(get('plan-result').textContent,/2 files fit/);
  assert.match(get('plan-result').textContent,/Single archive copy only/);
+ // The adapter's offline marker and cleared quota must also invalidate
+ // any displayed destination plan and disable that destination.
+ vm.runInContext("sources[0].localOffline=true;sources[0].quota=null;sources[0].remote+=' (offline snapshot)';tabKey='';render()",context);
+ assert.equal(get('plan-visual').children.length,0);
+ assert.equal(get('plan-dest1').children.find(x=>x.value==='0').disabled,true);
+ assert.match(get('plan-dest1').children.find(x=>x.value==='0').textContent,/capacity unknown/);
+ assert.equal(get('plan-independent').checked,false);
  console.log('DOM contract smoke: import, real source selection, recent-file protection, two destinations, explicit consent, capacity shortfall, invalidation and single-copy preview passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

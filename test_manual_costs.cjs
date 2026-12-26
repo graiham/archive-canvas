@@ -64,3 +64,35 @@ for(const d of [c.current,c.withoutNewStorage,c.selected])for(const y of [1,3,5]
  assert.equal(d.total[y]+d.net[y],c.current.total[y]);
 }
 console.log('Manual cost comparison: no-action, no-new-location ranking, forced alternatives, fixed horizons, signed totals, payback, target exceedance, annual/JPY and large integer bounds passed.');
+
+// Global no-action is a distinct projection, not the baseline tier scenario.
+for(const comparison of [r,forced,unused,year3,many,yen,huge]){
+ const before=JSON.stringify(comparison),base=comparison.baseline;
+ const kept=M.keepCurrentScenario(base);
+ assert(kept.keepCurrent);assert.equal(kept.relocation,undefined);
+ assert.equal(kept.rows.length,base.rows.length);
+ for(const row of kept.rows.filter(x=>x.included)){
+  assert.equal(row.proposedCap,row.cap);assert.equal(row.proposedUsed,row.used);
+  assert.equal(row.proposedAnnual,row.currentAnnual);assert.equal(row.upfront,0);
+  assert.equal(row.selected,false);assert(!row.prospective);
+ }
+ assert.equal(kept.totals.proposedAnnual,base.totals.currentAnnual);
+ assert.equal(kept.totals.reportedUsed,base.totals.reportedUsed);
+ assert.equal(kept.totals.upfront,0);assert.equal(kept.totals.selected,0);
+ assert.equal(kept.totals.prospectiveCount,0);assert.equal(kept.totals.breakEvenMonths,null);
+ assert.deepEqual(kept.totals.net,{1:0,3:0,5:0});
+ const chosen=comparison.candidates[0]?.id;
+ const paused=M.costComparison(comparison,chosen,true),normal=M.costComparison(comparison,chosen);
+ assert.deepEqual(paused.selected,paused.current);
+ assert.deepEqual(paused.withoutNewStorage,normal.withoutNewStorage);
+ assert.equal(paused.currentOverTarget,normal.currentOverTarget);
+ assert.equal(JSON.stringify(comparison),before);
+}
+const excluded=compare([source({used:'600'}),owned({enabled:false,bill:''})]);
+assert.equal(M.keepCurrentScenario(excluded.baseline).rows[1].included,false);
+for(const invalid of [compare([]),compare([source({bill:''})]),compare([source({altBill:''}),owned()])]){
+ const kept=M.keepCurrentScenario(invalid.baseline);
+ assert.equal(kept.complete,false);assert.equal(kept.totals,null);
+ assert.equal(M.costComparison(invalid,'',true),null);
+}
+console.log('Global keep-current projection: forced and automatic tiers, owned/new relocation, unchanged inputs and alternatives, zero upfront/net, JPY, invalid/excluded rows and safe bounds passed.');

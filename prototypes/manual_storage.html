@@ -38,6 +38,10 @@
 <div class="setup-actions"><button type="button" class="primary" id="add">Add to estimate</button><button type="button" id="cancelDraft">Discard entry</button></div>
 </div>
 </section>
+<section class="panel" aria-label="Comparison preview" id="previewMode" hidden>
+<label style="display:flex;align-items:center;gap:8px;font-weight:650"><input type="checkbox" id="keepCurrent" aria-describedby="previewModeStatus" style="accent-color:var(--teal)"> Keep current storage (preview)</label>
+<p class="muted small" id="previewModeStatus" role="status">Compare your estimate against making no changes, without discarding your entered options.</p>
+</section>
 <section class="summary" id="estimateSummary" aria-label="Cost comparison" tabindex="-1">
 <article class="hero"><p>Net saving over <span id="yearsLabel">1 year</span></p><strong id="netTotal">—</strong></article>
 <article><p>Current average monthly bill</p><strong id="before">—</strong></article>
@@ -248,28 +252,34 @@ function renderCostComparison(costs,comparison,displayName){
 }
 function update(){
  const comparison=M.compareRelocations(rows,settings(),prospective),base=comparison.baseline,choices=visibleChoices(comparison.candidates);
- const select=$('relocation'),previous=select.value;
+ const select=$('relocation'),previous=select.value,keepControl=$('keepCurrent');
+ const anyIncluded=rows.some(r=>r.enabled);
+ $('previewMode').hidden=!anyIncluded;keepControl.disabled=!anyIncluded;
+ if(!anyIncluded)keepControl.checked=false;
+ const keep=keepControl.checked===true;
  const displayName=id=>{
   const r=rows.find(x=>x.id===id),p=prospective.find(x=>x.id===id);
   if(r)return (r.name.trim()||M.providers[r.provider])+' (#'+(rows.indexOf(r)+1)+')';
   return p?(p.name.trim()||M.prospectiveProviders[p.provider])+' (new · #'+(prospective.indexOf(p)+1)+')':id;
  };
- const candidate=choices.find(c=>c.id===previous);
+ const candidate=choices.find(c=>c.id===previous),activeCandidate=keep?null:candidate;
  select.replaceChildren(new Option('No relocation or new storage · '+(base.totals?money(base.totals.net[base.years],base)+' net':'—'),''),...choices.map(c=>
   new Option(displayName(c.source)+' → '+displayName(c.destination)+' · '+size(c.amount)+' · '+money(c.scenario.totals.net[base.years],base)+' net'+(c.requiresNewStorage?' (new storage)':c.destinationTier==='alternative'?' (alternate destination tier)':''),c.id)));
  select.value=candidate?.id||'';
  $('whatIf').hidden=rows.filter(r=>r.enabled).length<2&&!(rows.some(r=>r.enabled)&&prospective.length);
- select.disabled=!choices.length;
- $('relocationStatus').textContent=candidate?size(candidate.amount)+' hypothetical reassignment · '+money(candidate.incrementalNet,base)+' incremental net saving vs no relocation or new storage. '+(candidate.requiresNewStorage?'Includes a hypothetical new location.':''):
+ select.disabled=keep||!choices.length;
+ $('previewModeStatus').textContent=keep?'No changes proposed. Entered options stay editable; uncheck to return to the estimate (prior reassignment only if still available).':
+  'Compare your estimate against making no changes, without discarding your entered options.';
+ $('relocationStatus').textContent=keep?(previous&&!candidate?'Prior reassignment is no longer available; returning to the estimate will use no relocation.':candidate?'Prior reassignment retained while previewing no changes.':'No reassignment in this preview.'):candidate?size(candidate.amount)+' hypothetical reassignment · '+money(candidate.incrementalNet,base)+' incremental net saving vs no relocation or new storage. '+(candidate.requiresNewStorage?'Includes a hypothetical new location.':''):
   previous?'The selected comparison no longer fits or is outside the displayed list. Reverted to no relocation or new storage.':
   choices.length?comparison.candidates.length+' feasible entered-capacity comparisons; showing up to 12 including the top available owned and new-storage choices. Select one to preview.':
   'Enter a source alternative tier and a potentially relocatable amount; allow an owned destination or compare a new-storage option.';
- const costs=M.costComparison(comparison,candidate?.id||'');
+ const costs=M.costComparison(comparison,candidate?.id||'',keep);
  const noPurchase=costs?.withoutNewStorage.net[base.years]??null;
  renderCostComparison(costs,comparison,displayName);
  $('noPurchaseStatus').textContent=noPurchase===null?'':'Best modeled no-new-storage choice: '+money(noPurchase,base)+' net over '+base.years+' year(s).'+
-  (candidate?.requiresNewStorage?' Selected new-storage scenario is '+money(candidate.scenario.totals.net[base.years]-noPurchase,base)+' relative to that choice.':'');
- const s=candidate?.scenario||base,t=s.totals;
+  (activeCandidate?.requiresNewStorage?' Selected new-storage scenario is '+money(activeCandidate.scenario.totals.net[base.years]-noPurchase,base)+' relative to that choice.':'');
+ const s=keep?M.keepCurrentScenario(base):candidate?.scenario||base,t=s.totals;
  $('empty').hidden=rows.length>0;$('currency').disabled=rows.length>0||prospective.length>0||!!draftProvider;
  $('prospectivePanel').hidden=!rows.length&&!prospective.length;
  $('addProspective').disabled=!rows.length||prospective.length>=M.maxProspective;
@@ -307,12 +317,12 @@ function update(){
   const status=query(card,'status');status.classList.toggle('error',p.errors.length>0);
   status.textContent=p.status==='excluded'?'Not included in comparisons.':p.status==='incomplete'?p.errors.join(' '):
    projected?'Selected hypothetical destination; not owned, bought or provisioned.':
-   comparison.candidates.some(c=>c.requiresNewStorage&&c.destination===p.id)?'Feasible capacity-only option. Select it above to compare.':'No feasible source reassignment with current entered assumptions.';
+   comparison.candidates.some(c=>c.requiresNewStorage&&c.destination===p.id)?(keep?'Feasible capacity-only option; uncheck Keep current storage to compare.':'Feasible capacity-only option. Select it above to compare.'):'No feasible source reassignment with current entered assumptions.';
  }
  const figures={netTotal:t?.net[s.years],before:t?.currentAnnual/12,after:t?.proposedAnnual/12,upfront:t?.upfront,net1:t?.net[1],net3:t?.net[3],net5:t?.net[5]};
  for(const [id,value] of Object.entries(figures)){$(id).textContent=t?money(value,s):'—';$(id).classList.toggle('negative',!!t&&value<0)}
- $('breakEven').textContent=!t?'—':t.breakEvenMonths===null?'No payback':t.breakEvenMonths===0?'Immediate':t.breakEvenMonths.toLocaleString(undefined,{maximumFractionDigits:1})+' months';
- $('estimateStatus').textContent=t?s.currency+(s.region?' · '+s.region:'')+' · '+t.count+' included · '+size(t.reportedUsed)+' reported usage · '+t.selected+' comparison'+(t.selected===1?'':'s')+' selected. '+(t.prospectiveCount?'Includes '+t.prospectiveCount+' not-owned storage option. ':'')+(s.relocation?'Hypothetical reassignment only. ':'')+'No files or bills changed.':rows.some(r=>r.enabled)?'Complete or exclude every included storage entry to see a total.':'Add or include a storage location to see your estimate.';
+ $('breakEven').textContent=!t?'—':keep?'Not applicable':t.breakEvenMonths===null?'No payback':t.breakEvenMonths===0?'Immediate':t.breakEvenMonths.toLocaleString(undefined,{maximumFractionDigits:1})+' months';
+ $('estimateStatus').textContent=t?s.currency+(s.region?' · '+s.region:'')+' · '+t.count+' included · '+size(t.reportedUsed)+' reported usage · '+t.selected+' comparison'+(t.selected===1?'':'s')+' selected. '+(keep?'Keep current preview: no changes proposed. ':'')+(t.prospectiveCount?'Includes '+t.prospectiveCount+' not-owned storage option. ':'')+(s.relocation?'Hypothetical reassignment only. ':'')+'No files or bills changed.':rows.some(r=>r.enabled)?'Complete or exclude every included storage entry to see a total.':'Add or include a storage location to see your estimate.';
 }
 $('addProspective').onclick=addProspective;
 $('next').onclick=startDraft;
@@ -327,6 +337,6 @@ $('openSetup').onclick=()=>{
 };
 for(const id of Object.values(draftFields))$(id).addEventListener('input',()=>{$('draftError').textContent=''});
 
-for(const id of ['currency','region','horizon','headroom','relocation'])$(id).addEventListener('input',update);
+for(const id of ['currency','region','horizon','headroom','relocation','keepCurrent'])$(id).addEventListener('input',update);
 resetDraft();update();
 </script></body></html>

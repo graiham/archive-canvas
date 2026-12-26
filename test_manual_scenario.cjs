@@ -82,6 +82,7 @@ $('prospectiveTemplate').content={firstElementChild:{cloneNode:()=>card(true)}};
 const ctx=vm.createContext({ManualScenario:M,document:{getElementById:$},Option:function(label,value){this.label=label;this.value=value},Intl});
 vm.runInContext(script,ctx);
 assert.equal($('netTotal').textContent,'—');
+assert.equal($('previewMode').hidden,true);assert.equal($('keepCurrent').disabled,true);
 assert.equal($('costComparison').hidden,true);assert.equal($('currentCost1').textContent,'—');
 assert.equal($('prospectivePanel').hidden,true);assert.equal($('addProspective').disabled,true);
 assert.equal($('provider').value,'device');
@@ -130,6 +131,31 @@ assert.equal($('netTotal').textContent,money(0));
 $('horizon').value='3';$('horizon').fire();
 assert.equal($('netTotal').textContent,money(152));
 assert.equal(first.role('proposedFill').style.height,'80%');
+// The global switch overrides even a forced local alternative, keeping inputs
+// and the best modeled alternatives available for comparison.
+set('choice','alternative');
+function keepPreview(value){$('keepCurrent').checked=value;$('keepCurrent').fire()}
+assert.equal($('previewMode').hidden,false);
+keepPreview(true);
+assert.equal(first.role('proposedFill').style.height,'40%');
+assert.equal(first.role('currentAmount').textContent,first.role('proposedAmount').textContent);
+assert.equal(first.field('altCapacity').value,'1000');assert.equal(first.field('choice').value,'alternative');
+assert.equal($('before').textContent,$('after').textContent);
+assert.equal($('upfront').textContent,money(0));assert.equal($('netTotal').textContent,money(0));
+for(const y of [1,3,5]){
+ assert.equal($('net'+y).textContent,money(0));
+ assert.equal($('selectedCost'+y).textContent,$('currentCost'+y).textContent);
+}
+assert.match($('estimateStatus').textContent,/Keep current preview/);
+assert.equal($('selectedPayback').textContent,'Baseline');assert.equal($('breakEven').textContent,'Not applicable');
+assert.equal($('selectedCostRoute').textContent,'No changes');
+assert.equal($('ownedSaving3').textContent,'+'+money(152)+' saved');
+set('altBill','');assert.equal($('netTotal').textContent,'—');assert.equal($('costComparison').hidden,true);
+set('altBill','2.99');assert.equal($('netTotal').textContent,money(0));
+keepPreview(false);
+assert.equal(first.role('proposedFill').style.height,'80%');assert.equal($('netTotal').textContent,money(152));
+set('choice','auto');
+
 set('used','2001');assert.equal($('netTotal').textContent,'—');
 set('enabled',false);assert.equal($('netTotal').textContent,'—');
 set('used','800');set('enabled',true);assert.equal($('netTotal').textContent,money(152));
@@ -241,6 +267,25 @@ $('horizon').value='3';$('horizon').fire();
 assert.equal($('netTotal').textContent,money(80));assert(proposal._classes.has('selected'));
 assert.equal($('selectedCost1').textContent,money(160));assert.equal($('selectedCost3').textContent,money(280));
 assert.match($('costHorizon').textContent,/3 year/);
+const chosenBeforeKeep=$('relocation').value;
+keepPreview(true);
+assert.equal($('relocation').disabled,true);assert.equal($('relocation').value,chosenBeforeKeep);
+assert.equal(newSource.role('proposedFill').style.height,'60%');
+assert.equal(proposal.role('proposedAmount').textContent,'Not selected');assert(!proposal._classes.has('selected'));
+assert.equal(proposal.field('upfront').value,'100');assert.equal($('netTotal').textContent,money(0));
+assert.equal($('selectedCost3').textContent,money(360));assert.equal($('upfront').textContent,money(0));
+assert.match($('relocationStatus').textContent,/Prior reassignment retained/);
+assert(!$('noPurchaseStatus').textContent.includes('Selected new-storage'));
+keepPreview(false);
+assert.equal($('relocation').disabled,false);assert.equal($('relocation').value,chosenBeforeKeep);
+assert.equal(proposal.role('proposedFill').style.height,'80%');assert.equal($('netTotal').textContent,money(80));
+keepPreview(true);edit(proposal,'capacity','499.999');
+assert.equal($('relocation').value,'');assert.match($('relocationStatus').textContent,/no longer available/);
+edit(proposal,'capacity','500');keepPreview(false);
+assert.equal($('relocation').value,'');assert.equal($('netTotal').textContent,money(0));
+// Restore explicitly for the existing invalidation tests.
+$('relocation').value=chosenBeforeKeep;$('relocation').fire();
+
 edit(proposal,'capacity','499.999');
 assert.equal($('relocation').value,'');assert.equal($('netTotal').textContent,money(0));
 assert.equal(proposal.role('proposedAmount').textContent,'Not selected');assert(!proposal._classes.has('selected'));
@@ -264,7 +309,9 @@ proposal.role('remove').onclick();assert.equal($('relocation').value,'');assert.
 assert.equal($('prospectiveWorkspace').children.length,0);
 // An unpurchased alternative retains its currency even if all holdings are removed.
 $('addProspective').onclick();const remaining=$('prospectiveWorkspace').children[0];
+keepPreview(true);
 newSource.role('remove').onclick();ownedDestination.role('remove').onclick();
+assert.equal($('previewMode').hidden,true);assert.equal($('keepCurrent').checked,false);
 assert.equal($('prospectivePanel').hidden,false);assert.equal($('addProspective').disabled,true);assert.equal($('currency').disabled,true);
 assert.equal($('netTotal').textContent,'—');assert.equal($('costComparison').hidden,true);assert.equal($('selectedCost3').textContent,'—');
 remaining.role('remove').onclick();assert.equal($('prospectivePanel').hidden,true);assert.equal($('currency').disabled,false);
@@ -291,3 +338,5 @@ $('addProspective').onclick();assert.equal($('prospectiveWorkspace').children.le
 $('prospectiveWorkspace').children[0].role('remove').onclick();
 assert.equal($('addProspective').disabled,false);
 console.log('Prospective UI: separate 12-option cap and removal/re-enable passed.');
+
+console.log('Global keep-current UI: forced tier and new-storage overrides, zero costs and matching cylinders, reversible selection, invalidation, incomplete inputs and reset on empty passed (mock DOM).');

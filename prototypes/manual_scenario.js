@@ -179,11 +179,21 @@
   return {baseline,candidates,prospects};
  }
 
+ // A global no-action preview is separate from per-row tier choices and
+ // relocation candidates. Never mutate the baseline or entered options.
+ function keepCurrentScenario(baseline){
+  const rows=baseline.rows.map(r=>!r.included||r.errors.length?r:{
+   ...r,selected:false,proposedUsed:r.used,proposedCap:r.cap,
+   proposedAnnual:r.currentAnnual,upfront:0,status:'Keeping current storage in this preview.'
+  });
+  return {...baseline,rows,keepCurrent:true,totals:baseline.complete?totalsFor(rows):null};
+ }
+
  // A fixed scenario is evaluated over all three horizons. The chosen horizon
  // determines the best modeled no-new-location comparator; do not silently
  // switch plans in the other columns. Keeping everything is always a valid
  // financial reference, even if a user forces a more expensive alternative.
- function costComparison(comparison,selectedId=''){
+ function costComparison(comparison,selectedId='',keepCurrent=false){
   const {baseline,candidates}=comparison;
   if(!baseline.totals)return null;
   const years=baseline.years,currentAnnual=baseline.totals.currentAnnual,horizons=[1,3,5];
@@ -202,9 +212,9 @@
   for(const choice of [noRelocation,...(bestOwned?[forCandidate(bestOwned)]:[])]){
    if(choice.net[years]>withoutNewStorage.net[years])withoutNewStorage=choice;
   }
-  return {years,current,withoutNewStorage,selected:selected?forCandidate(selected):noRelocation,
+  return {years,current,withoutNewStorage,selected:keepCurrent?current:selected?forCandidate(selected):noRelocation,
    currentOverTarget:baseline.rows.filter(r=>r.included&&r.used*100>r.cap*baseline.headroom).length};
  }
 
- return {currencies,providers,prospectiveProviders,maxRows,maxProspective,blankRow,blankProspective,evaluate,compareRelocations,costComparison};
+ return {currencies,providers,prospectiveProviders,maxRows,maxProspective,blankRow,blankProspective,evaluate,compareRelocations,keepCurrentScenario,costComparison};
 });

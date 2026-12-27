@@ -17,7 +17,16 @@ PROVIDERS = {
     "3": ("OneDrive", "onedrive", ["access_scopes", "Files.Read Files.Read.All offline_access User.Read"]),
 }
 
-def local_snapshot(folder):
+class ScanCancelled(RuntimeError):
+    """Cooperative cancellation; never return a partial inventory."""
+
+
+def local_snapshot(folder, *, cancel=None):
+    def checkpoint():
+        if cancel is not None and cancel.is_set():
+            raise ScanCancelled("Local metadata scan cancelled.")
+
+    checkpoint()
     if not str(folder).strip():
         raise ValueError("Enter a folder path; an empty path is not a drive.")
     folder = Path(folder).expanduser().resolve(strict=True)
@@ -25,13 +34,16 @@ def local_snapshot(folder):
         raise ValueError("Choose a directory.")
     files, errors = [], []
     root_stat = folder.stat()
+    checkpoint()
     if not folder.is_dir():
         raise ValueError("Choose a directory.")
     def onerror(error):
         errors.append(str(type(error).__name__))
     for parent, dirs, names in os.walk(folder, followlinks=False, onerror=onerror):
+        checkpoint()
         safe_dirs = []
         for d in dirs:
+            checkpoint()
             try:
                 child = (Path(parent)/d).lstat()
                 if stat.S_ISDIR(child.st_mode) and child.st_dev == root_stat.st_dev:
@@ -40,6 +52,7 @@ def local_snapshot(folder):
                 errors.append("stat")
         dirs[:] = safe_dirs
         for name in names:
+            checkpoint()
             path = Path(parent)/name
             try:
                 st = path.lstat()
@@ -50,10 +63,13 @@ def local_snapshot(folder):
                               "duplicateId": False})
             except (OSError, ValueError, OverflowError):
                 errors.append("stat")
+    checkpoint()
     final_stat = folder.stat()
     if (final_stat.st_dev, final_stat.st_ino) != (root_stat.st_dev, root_stat.st_ino):
         raise OSError("Folder or mounted volume changed during scan.")
+    checkpoint()
     usage=shutil.disk_usage(folder)
+    checkpoint()
     return {"schema":"archive-canvas-cloud-inventory/v1","provider":"Local folder / drive",
             "remote":folder.name or str(folder),"folder":str(folder),
             "scannedAt":datetime.now(timezone.utc).isoformat(),

@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from connect_storage import local_snapshot
+from connect_storage import local_snapshot, ScanCancelled
 
 BASE = Path(__file__).resolve().parent / "prototypes"
 STATIC = {"optimise_v2.html", "manual_storage.html", "manual_scenario.js",
@@ -199,62 +199,174 @@ def release_audit_summaries(devices):
 
 
 class State:
+    # One scan can run at a time, including while waiting for cancellation.
+    # Retain at most the latest job per device, as in the legacy adapter.
+    ACTIVE = {"scanning", "cancelling"}
+    MAX_SCAN_OWNERS = 32
+
     def __init__(self, discover=mounted_sources, scan=local_snapshot):
         self.discover, self.scan = discover, scan
         self.token = secrets.token_urlsafe(32)
         self.lock = threading.Lock()
         self.jobs = {}
+        self._legacy_owner = object()
+        self._scan_owners = set()
+
+    def open_scan_owner(self):
+        """Internal capability for one explicit discovery opt-in; not an HTTP route yet."""
+        with self.lock:
+            if len(self._scan_owners) >= self.MAX_SCAN_OWNERS:
+                return None
+            owner = secrets.token_urlsafe(32)
+            self._scan_owners.add(owner)
+            return owner
+
+    def _owner_active(self, owner):
+        return owner is self._legacy_owner or (isinstance(owner, str) and owner in self._scan_owners)
+
+    def close_scan_owner(self, owner):
+        """Revoke future starts and results, even for an accepted start whose ID was lost."""
+        with self.lock:
+            if not isinstance(owner, str) or owner not in self._scan_owners:
+                return False
+            self._scan_owners.remove(owner)
+            for job in self.jobs.values():
+                if job["owner"] == owner:
+                    self._cancel_locked(job)
+            return True
+
+    def _find_job_locked(self, owner, job_id):
+        if not self._owner_active(owner):
+            return None
+        return next((j for j in self.jobs.values()
+                     if j["owner"] == owner and j["id"] == job_id), None)
+
+    @staticmethod
+    def _matches(found, job):
+        device = found.get(job["deviceId"])
+        return device is not None and tuple(device["identity"]) == job["identity"]
+
+    def _cancel_locked(self, job):
+        job["cancel"].set()
+        job.pop("snapshot", None)
+        if job["status"] in self.ACTIVE:
+            job["status"] = "cancelling"
+        else:
+            job["status"] = "cancelled"
+        return job["status"]
 
     def devices(self):
         found, clouds = self.discover()
         with self.lock:
-            for i, job in self.jobs.items():
-                if i not in found and job["status"] == "complete":
+            for job in self.jobs.values():
+                if not self._matches(found, job) and job["status"] == "complete":
                     job["status"] = "failed"
                     job.pop("snapshot", None)
+            def legacy_status(ident):
+                job = self.jobs.get(ident)
+                if not job:
+                    return "ready"
+                if job["status"] in self.ACTIVE:
+                    return "scanning"  # busy, including scoped jobs; no result disclosed
+                return job["status"] if job["owner"] is self._legacy_owner else "ready"
             devices = [{**{k:v for k,v in d.items() if k != "identity"},
-                        "status": self.jobs.get(i, {}).get("status", "ready")}
-                       for i,d in found.items()]
+                        "status": legacy_status(i)} for i,d in found.items()]
             for i, job in self.jobs.items():
-                if i not in found:
+                if i not in found and job["owner"] is self._legacy_owner:
                     devices.append({"id": i, "name": job["name"], "status": "offline"})
         return {"devices": devices, "clouds": clouds, "icloudInventories": [
             {k: v for k, v in info.items() if k != "signature"}
             for info in icloud_inventories(found).values()], "releaseAudits":release_audit_summaries(found)}
 
     def start(self, ident):
+        # Compatibility for the current browser/HTTP API. New scoped jobs are
+        # not readable through its device-keyed snapshot endpoint.
+        return self.start_job(self._legacy_owner, ident) is not None
+
+    def start_job(self, owner, ident):
+        """Return an exact job ID only for a live owner and discovered device."""
+        with self.lock:
+            if not self._owner_active(owner) or any(j["status"] in self.ACTIVE for j in self.jobs.values()):
+                return None
         found, _ = self.discover()
         if ident not in found:
-            return False
+            return None
         device = found[ident]
         with self.lock:
-            if any(j["status"] == "scanning" for j in self.jobs.values()):
-                return False
-            self.jobs[ident] = {"status": "scanning", "name": device["name"]}
-        threading.Thread(target=self._scan, args=(ident, device), daemon=True).start()
-        return True
-
-    def _scan(self, ident, device):
-        try:
-            snapshot = self.scan(device["path"])
-            found, _ = self.discover()
-            if ident not in found or found[ident]["identity"] != device["identity"]:
-                raise OSError("Device disconnected or replaced")
-            snapshot["localDeviceId"] = ident
-            snapshot["remote"] = device["name"]
-            job = {"status": "complete", "snapshot": snapshot, "name": device["name"]}
-        except Exception:
-            job = {"status": "failed", "name": device["name"]}
-        with self.lock:
+            # Discovery may have blocked while an opt-in was revoked or a
+            # competing request acquired the single worker.
+            if not self._owner_active(owner) or any(j["status"] in self.ACTIVE for j in self.jobs.values()):
+                return None
+            job = {"id": secrets.token_urlsafe(24), "owner": owner, "deviceId": ident,
+                   "identity": tuple(device["identity"]), "name": device["name"],
+                   "status": "scanning", "cancel": threading.Event()}
             self.jobs[ident] = job
+        try:
+            threading.Thread(target=self._scan, args=(job, device), daemon=True).start()
+        except RuntimeError:
+            with self.lock:
+                job["status"] = "cancelled" if job["cancel"].is_set() else "failed"
+        return job["id"]
 
-    def snapshot(self, ident):
+    def _scan(self, job, device):
+        snapshot = None
+        try:
+            if job["cancel"].is_set():
+                raise ScanCancelled()
+            snapshot = self.scan(device["path"], cancel=job["cancel"])
+            if job["cancel"].is_set():
+                raise ScanCancelled()
+            found, _ = self.discover()
+            if not self._matches(found, job):
+                raise OSError("Device disconnected or replaced")
+            snapshot["localDeviceId"] = job["deviceId"]
+            snapshot["remote"] = job["name"]
+            status = "complete"
+        except Exception:
+            status = "failed"
+        with self.lock:
+            # Cancellation wins even if the scan returned just before the
+            # final lock. No partial or cancelled result enters the catalogue.
+            if job["cancel"].is_set() or not self._owner_active(job["owner"]):
+                status = "cancelled"
+            job["status"] = status
+            if status == "complete":
+                job["snapshot"] = snapshot
+
+    def job_status(self, owner, job_id):
+        with self.lock:
+            job = self._find_job_locked(owner, job_id)
+            return {k: job[k] for k in ("id", "deviceId", "status")} if job else None
+
+    def cancel_job(self, owner, job_id):
+        with self.lock:
+            job = self._find_job_locked(owner, job_id)
+            return self._cancel_locked(job) if job else None
+
+    def job_snapshot(self, owner, job_id):
+        # Avoid filesystem discovery for an unauthorized or non-complete job.
+        with self.lock:
+            job = self._find_job_locked(owner, job_id)
+            if job is None or job["status"] != "complete":
+                return None
         found, _ = self.discover()
         with self.lock:
-            job = self.jobs.get(ident, {})
-            if ident in found and job.get("status") == "complete":
-                return job["snapshot"]
-        return None
+            job = self._find_job_locked(owner, job_id)
+            if job is None or job["status"] != "complete":
+                return None
+            if not self._matches(found, job):
+                job["status"] = "failed"
+                job.pop("snapshot", None)
+                return None
+            return job["snapshot"]
+
+    def snapshot(self, ident):
+        with self.lock:
+            job = self.jobs.get(ident)
+            if not job or job["owner"] is not self._legacy_owner:
+                return None
+            job_id = job["id"]
+        return self.job_snapshot(self._legacy_owner, job_id)
 
 
 class Handler(BaseHTTPRequestHandler):

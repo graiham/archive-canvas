@@ -7,6 +7,7 @@ class Element {
 }
 const elements=new Map(), $=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id)};
 let device={id:'disk',name:'Fixture drive',quota:{used:1000000,total:2000000},status:'ready'},tick,post=0,reads=0,requests=[];
+const owner='o'.repeat(43),jobId='j'.repeat(32),jobPath='/api/scan-jobs/'+jobId;
 let entry={id:'icloud1',deviceId:'disk',deviceName:'Fixture drive',name:'video-inventory-fixture.csv',modified:'2026-01-01T00:00:00Z'};
 const snapshot={localDeviceId:'disk',remote:'Fixture drive',provider:'Local folder / drive',quota:{free:1000000},files:[{path:'example.mov',sizeBytes:16633}]};
 const response=data=>({ok:true,json:async()=>data});
@@ -14,9 +15,14 @@ const ctx=vm.createContext({location:{hostname:'127.0.0.1',protocol:'http:'},doc
  requests.push(path);
  if(path!=='/api/session')assert.equal(opts.headers['X-Archive-Token'],'test');
  if(path==='/api/session')return response({token:'test'});
+ if(path==='/api/scan-owners')return response({owner,idleSeconds:120});
+ if(path==='/api/scan-owners/status')return response({status:'active'});
+ if(path==='/api/scan-owners/close')return response({status:'closed'});
+ assert.equal(opts.headers['X-Archive-Owner'],owner);
  if(path==='/api/devices')return response({devices:[device],icloudInventories:entry?[entry]:[],releaseAudits:[{deviceId:'disk',deviceName:'Fixture drive',lastReview:{count:2,bytes:1000000,copies:1,time:'2026-01-01'},accepted:1,acceptedBytes:500000,unknown:1}],clouds:[{name:'Dropbox',detected:true,url:'https://www.dropbox.com/login'}]});
- if(path==='/api/scan'){assert.equal(opts.headers['X-Archive-Token'],'test');assert.equal(JSON.parse(opts.body).id,'disk');post++;device.status='complete';return response({});}
- if(path==='/api/inventory/disk')return response(snapshot);
+ if(path==='/api/scan-jobs'){assert.equal(JSON.parse(opts.body).id,'disk');post++;return response({jobId});}
+ if(path===jobPath)return response({id:jobId,deviceId:'disk',status:'complete'});
+ if(path===jobPath+'/snapshot')return response(snapshot);
  if(path==='/api/icloud-inventory/'+entry?.id){reads++;assert.equal(opts.headers['X-Archive-Token'],'test');return response({...entry,csv:'fixture.mov'});}
  throw Error(path);
 }});
@@ -26,7 +32,7 @@ const ctx=vm.createContext({location:{hostname:'127.0.0.1',protocol:'http:'},doc
  assert.deepEqual(requests,[]);assert.equal(tick,undefined);
  assert.equal($('local-status').textContent,'Discovery is off.');
  await $('local-discover').onclick();await flush();
- assert.deepEqual(requests,['/api/session','/api/devices']);
+ assert.deepEqual(requests,['/api/session','/api/scan-owners','/api/devices']);
  assert.equal(post,0);assert.equal(reads,0);
  assert.equal(typeof tick,'function');
  const cards=$('local-device-cards');assert.equal(cards.children[0].children[0].textContent,'Fixture drive');

@@ -8,23 +8,38 @@ assert.match(html,/<button id="local-stop" hidden>Stop discovery<\/button>/);
 assert.match(html,/<div id="local-discovery-results" hidden>/);
 const flush=()=>new Promise(r=>setImmediate(r));
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return{promise,resolve,reject};};
-const response=data=>({ok:true,json:async()=>data});
+const response=(data,status=200)=>({ok:status>=200&&status<300,status,json:async()=>data});
 class Element{
  constructor(){this.children=[];this.hidden=true;this.disabled=false;this.textContent='';}
  append(...items){this.children.push(...items)}
  replaceChildren(...items){this.children=items}
 }
-function fixture({priorSources=[{demo:true}],initialStatus='ready'}={}){
+const makeShared=()=>({ownerCount:0,jobCount:0,owners:new Set(),jobs:new Map()});
+const jobPath=id=>'/api/scan-jobs/'+id;
+function fixture({priorSources=[{demo:true}],initialStatus='ready',shared=makeShared()}={}){
  const elements=new Map(),$=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
  const timers=new Map(),events={},requests=[],waits=[],calls={rebuild:0,render:0};
- let seq=0,tokenCount=0,deviceStatus=initialStatus,present=true;
+ let seq=0,tokenCount=0,deviceStatus=initialStatus,present=true,lastJob=null;
  const entry={id:'video1',deviceId:'disk',deviceName:'Fixture drive',name:'fixture.csv',modified:'2026-01-01T00:00:00Z'};
  const snapshot=()=>({localDeviceId:'disk',remote:'Fixture drive',provider:'Local folder / drive',quota:{free:1e6},files:[{path:'fixture.mov',sizeBytes:42}]});
- function data(path){
+ function data(path,options={}){
+  const owner=options.headers?.['X-Archive-Owner'];
   if(path==='/api/session')return {token:'session-'+(++tokenCount)};
-  if(path==='/api/devices')return {devices:[{id:'disk',name:'Fixture drive',status:present?deviceStatus:'offline',quota:{used:1e6,total:2e6}}],icloudInventories:present?[entry]:[],releaseAudits:[],clouds:[]};
-  if(path==='/api/scan'){deviceStatus='complete';return {status:'scanning'};}
-  if(path==='/api/inventory/disk')return snapshot();
+  if(path==='/api/scan-owners'){
+   const value=String(++shared.ownerCount).padStart(43,'o');shared.owners.add(value);
+   return {owner:value,idleSeconds:120};
+  }
+  if(path==='/api/scan-owners/close'){shared.owners.delete(owner);return {status:'closed'};}
+  if(path==='/api/scan-owners/status'){assert(shared.owners.has(owner));return {status:'active'};}
+  if(path==='/api/devices')return {devices:present?[{id:'disk',name:'Fixture drive',status:deviceStatus,quota:{used:1e6,total:2e6}}]:[],icloudInventories:present?[entry]:[],releaseAudits:[],clouds:[]};
+  if(path==='/api/scan-jobs'){
+   assert(shared.owners.has(owner));lastJob=String(++shared.jobCount).padStart(32,'j');
+   shared.jobs.set(lastJob,owner);return {jobId:lastJob};
+  }
+  if(path===jobPath(lastJob)||path===jobPath(lastJob)+'/snapshot'){
+   assert.equal(shared.jobs.get(lastJob),owner);assert(shared.owners.has(owner));
+   return path.endsWith('/snapshot')?snapshot():{id:lastJob,deviceId:'disk',status:'complete'};
+  }
   if(path==='/api/icloud-inventory/video1')return {...entry,csv:'fixture.mov'};
   throw Error(path);
  }
@@ -37,11 +52,11 @@ function fixture({priorSources=[{demo:true}],initialStatus='ready'}={}){
    requests.push({path,...options});
    const w=waits.find(w=>w.path===path&&!w.used);
    if(w){w.used=true;if(w.phase==='json')return{ok:true,json:()=>w.promise};return w.promise;}
-   return response(data(path));
+   return response(data(path,options));
   }
  });
  vm.runInContext(script,ctx);
- return {$,ctx,timers,events,requests,calls,data,entry,snapshot,paths:()=>requests.map(r=>r.path),
+ return {$,ctx,timers,events,requests,calls,data,entry,snapshot,shared,lastJob:()=>lastJob,paths:()=>requests.map(r=>r.path),
   delay:(path,phase='fetch')=>{const w={...deferred(),path,phase,used:false};waits.push(w);return w;},
   start:()=>$('local-discover').onclick(),stop:()=>$('local-stop').onclick(),
   tick:()=>[...timers.values()][0]?.(),
@@ -66,7 +81,7 @@ function assertStopped(f){
   const current=f.$('local-status').textContent;
   w.resolve({token:'old'});await first;
   assert.equal(f.timers.size,1);assert.equal(f.$('local-status').textContent,current);
-  assert.deepEqual(f.paths(),['/api/session','/api/session','/api/devices']);
+  assert.deepEqual(f.paths(),['/api/session','/api/session','/api/scan-owners','/api/devices']);
   assert.equal(f.requests.at(-1).headers['X-Archive-Token'],'session-1');
   f.stop();assertStopped(f);
  }
@@ -85,12 +100,12 @@ function assertStopped(f){
   assert.equal(Plan.capacity(local),null);assert(local.localOffline);assert.match(local.remote,/offline snapshot/);
   assert.equal(local.files.length,1);assert(historical.localOffline);assert.match(historical.remote,/offline snapshot/);
   assert.equal(Plan.capacity(manual),200);assert(!manual.localOffline);
-  assert.equal(f.calls.render,1);assert(f.requests.at(-1).signal.aborted);
+  assert.equal(f.calls.render,1);assert(f.requests.findLast(r=>r.path==='/api/devices').signal.aborted);assert.equal(f.requests.at(-1).path,'/api/scan-owners/close');assert(!f.requests.at(-1).signal);assert(f.requests.at(-1).keepalive);
   const n=f.paths().length;await oldScan.onclick();await oldIcloud.onclick();await oldTick();
   assert.equal(f.paths().length,n);
   await f.start();assert.equal(f.timers.size,1);assert.equal(f.scan().textContent,'Rescan');
   assert.equal(f.icloud().textContent,'Use existing inventory');
-  assert.equal(f.paths().filter(p=>p==='/api/inventory/disk').length,1);
+  assert.equal(f.paths().filter(p=>p.endsWith('/snapshot')).length,1);
   w.resolve(response({devices:[],clouds:[]}));await poll;
   assert.equal(f.$('local-device-cards').children[0].children[0].textContent,'Fixture drive');
   assert.equal(Plan.capacity(local),null);await f.scan().onclick();await flush();
@@ -101,16 +116,16 @@ function assertStopped(f){
  // Stop while an accepted POST is still returning, or while the inventory
  // JSON is being read. Completed server jobs are not imported by discovery
  // alone (including on an already-complete service after page reload).
- for(const path of ['/api/scan','/api/inventory/disk']){
+ for(const path of ['/api/scan-jobs',jobPath('1'.padStart(32,'j'))+'/snapshot']){
   const f=fixture();await f.start();
   const w=f.delay(path,'json'),post=f.scan().onclick();await flush();
   assert(w.used);f.stop();assertStopped(f);const count=f.paths().length;
-  w.resolve(path==='/api/scan'?{status:'scanning'}:f.snapshot());await post;await flush();
+  w.resolve(path==='/api/scan-jobs'?{jobId:'1'.padStart(32,'j')}:f.snapshot());await post;await flush();
   assert.equal(f.calls.rebuild,0);assert.equal(f.paths().length,count);assert(f.ctx.sources[0].demo);
  }
  {
   const f=fixture({initialStatus:'complete'});await f.start();assert(f.ctx.sources[0].demo);
-  assert(!f.paths().includes('/api/inventory/disk'));await f.scan().onclick();await flush();
+  assert(!f.paths().some(p=>p.endsWith('/snapshot')));await f.scan().onclick();await flush();
   assert.equal(f.calls.rebuild,1);f.stop();
  }
  // A stale "complete" poll from before a rescan cannot import the old
@@ -120,7 +135,7 @@ function assertStopped(f){
   const old=f.data('/api/devices'),w=f.delay('/api/devices'),poll=f.tick();await flush();
   await f.scan().onclick();await flush();
   w.resolve(response(old));await poll;
-  assert(!f.paths().includes('/api/inventory/disk'));assert(f.ctx.sources[0].demo);
+  assert(!f.paths().some(p=>p.endsWith('/snapshot')));assert(f.ctx.sources[0].demo);
   await f.tick();assert.equal(f.calls.rebuild,1);
   f.stop();
  }
@@ -143,5 +158,82 @@ function assertStopped(f){
   assert.equal(Plan.capacity(local),null);assert.match(f.$('local-status').textContent,/Choose Discover devices to retry/);
   await f.start();assert.equal(f.timers.size,1);assert.equal(Plan.capacity(local),null);f.stop();
  }
- console.log('Discovery lifecycle: abort and stale authentication/poll/POST/JSON/CSV suppression, timer cleanup, pagehide, reconnect consent, offline quota, manual snapshot preservation, explicit rescan and failure recovery passed.');
+ // Stop during owner creation, including a response body still being read.
+ // The late capability must be closed with its ORIGINAL session token.
+ for(const phase of ['fetch','json']){
+  const f=fixture(),w=f.delay('/api/scan-owners',phase),first=f.start();
+  await flush();assert(w.used);const old=f.data('/api/scan-owners');
+  f.stop();assertStopped(f);await f.start();const current=f.$('local-status').textContent;
+  const newOwner=f.requests.findLast(r=>r.path==='/api/devices').headers['X-Archive-Owner'];
+  assert.notEqual(old.owner,newOwner);
+  w.resolve(phase==='json'?old:response(old));await first;await flush();
+  const close=f.requests.findLast(r=>r.path==='/api/scan-owners/close');
+  assert.equal(close.headers['X-Archive-Owner'],old.owner);
+  assert.equal(close.headers['X-Archive-Token'],'session-1');assert(close.keepalive);
+  assert(!close.signal);assert(!f.shared.owners.has(old.owner));assert(f.shared.owners.has(newOwner));
+  assert.equal(f.$('local-status').textContent,current);assert.equal(f.timers.size,1);
+  assert.equal(f.paths().filter(p=>p==='/api/devices').length,1);f.stop();
+ }
+ // Independent heartbeat continues while device enumeration is blocked.
+ // Expiry/403 requests stop discovery even if that poll never came back.
+ {
+  const f=fixture();await f.start();
+  const w=f.delay('/api/devices'),poll=f.tick();await flush();assert(w.used);
+  await f.tick();assert.equal(f.paths().filter(p=>p==='/api/scan-owners/status').length,2);
+  assert.equal(f.paths().filter(p=>p==='/api/devices').length,2);
+  const expired=f.delay('/api/scan-owners/status'),pulse=f.tick();await flush();
+  expired.resolve(response({},403));await pulse;assertStopped(f);
+  w.resolve(response(f.data('/api/devices')));await poll;assertStopped(f);
+ }
+ // A lost job-acceptance reply must revoke the owner, not silently retry.
+ {
+  const f=fixture();await f.start();
+  const w=f.delay('/api/scan-jobs'),post=f.scan().onclick();await flush();assert(w.used);
+  const owner=f.requests.findLast(r=>r.path==='/api/scan-jobs').headers['X-Archive-Owner'];
+  f.data('/api/scan-jobs',{headers:{'X-Archive-Owner':owner}}); // accepted server-side
+  w.reject(Error('lost start response'));await post;assertStopped(f);
+  assert(!f.shared.owners.has(owner));assert.equal(f.calls.rebuild,0);
+ }
+ // A definite busy response is not an accepted job; retain opt-in and
+ // allow another explicit scan. An unavailable exact job cannot import.
+ {
+  const f=fixture();await f.start();
+  const w=f.delay('/api/scan-jobs'),post=f.scan().onclick();await flush();w.resolve(response({},409));
+  await post;await flush();assert.equal(f.timers.size,1);assert.match(f.$('local-status').textContent,/another scan/);
+  const missing=f.delay(jobPath('1'.padStart(32,'j')));
+  await f.scan().onclick();await flush();assert(missing.used);
+  missing.resolve(response({},404));await flush();
+  assert.equal(f.calls.rebuild,0);assert.match(f.$('local-status').textContent,/no longer available/);
+  assert.equal(f.timers.size,1);f.stop();
+ }
+ // Exact-job identity mismatch fails closed (no snapshot request).
+ {
+  const f=fixture();await f.start();
+  const job=jobPath('1'.padStart(32,'j')),w=f.delay(job),post=f.scan().onclick();
+  await flush();assert(w.used);
+  w.resolve(response({id:'2'.padStart(32,'j'),deviceId:'disk',status:'complete'}));
+  await post;await flush();assertStopped(f);assert.equal(f.calls.rebuild,0);
+  assert(!f.paths().some(p=>p.endsWith('/snapshot')));
+ }
+ // Two tabs share one mock service but own distinct capabilities. Stopping A
+ // closes only A even if B is waiting for its own result; both use exact IDs.
+ {
+  const shared=makeShared(),a=fixture({shared}),b=fixture({shared});await a.start();await b.start();
+  const oa=a.requests.findLast(r=>r.path==='/api/devices').headers['X-Archive-Owner'];
+  const ob=b.requests.findLast(r=>r.path==='/api/devices').headers['X-Archive-Owner'];
+  assert.notEqual(oa,ob);
+  await a.scan().onclick();await flush();assert.equal(a.calls.rebuild,1);
+  await b.scan().onclick();await flush();assert.equal(b.calls.rebuild,1);
+  assert.notEqual(a.lastJob(),b.lastJob());a.events.pagehide();assertStopped(a);
+  assert(!shared.owners.has(oa));assert(shared.owners.has(ob));await b.tick();
+  assert.equal(b.timers.size,1);assert.equal(b.calls.rebuild,1);
+  assert(!b.paths().includes(jobPath(a.lastJob())));b.stop();
+ }
+ // Disconnect with scoped job cards absent from the server list.
+ {
+  const f=fixture();await f.start();await f.scan().onclick();await flush();f.disconnected();await f.tick();
+  assert.equal(f.$('local-device-cards').children[0].children[1].textContent,'Disconnected');
+  assert.equal(Plan.capacity(f.ctx.sources[0]),null);f.stop();
+ }
+ console.log('Discovery lifecycle: late owner revocation, independent heartbeat, exact-job isolation, stale auth/poll/start/snapshot/CSV suppression, lost reply, busy/404/expiry, pagehide, separate tabs, reconnect and offline quota passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

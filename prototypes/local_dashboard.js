@@ -4,19 +4,57 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
     const section = $('local-connections'), cards = $('local-device-cards'), cloud = $('local-cloud-cards');
     const status = $('local-status'), icloud = $('local-icloud-cards'), releaseCards = $('local-release-cards');
     const discoverButton = $('local-discover'), stopButton = $('local-stop'), results = $('local-discovery-results');
-    // Each opt-in owns its token, pending requests and polling timer. Old
-    // responses cannot update the page after stop or a subsequent opt-in.
+    // Each opt-in owns a session token, opaque scan capability, exact job IDs,
+    // pending requests and one timer. Nothing is stored outside this page.
     let activeRun = null;
     const current = run => activeRun === run && !run.controller.signal.aborted;
+    const ownerValid = value => typeof value === 'string' && /^[A-Za-z0-9_-]{43}$/.test(value);
+    const jobValid = value => typeof value === 'string' && /^[A-Za-z0-9_-]{32}$/.test(value);
+    const post = data => ({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
     const request = async (run, path, options = {}, authenticated = true) => {
       if (!current(run)) throw Error('Discovery stopped');
       const r = await fetch(path, {...options, cache:'no-store', signal:run.controller.signal,
-        headers:{...options.headers, ...(authenticated?{'X-Archive-Token':run.session.token}:{})}});
-      if (!current(run) || !r.ok) throw Error('Local service unavailable');
+        headers:{...options.headers, ...(authenticated?{'X-Archive-Token':run.session.token}:{}),
+          ...(run.owner?{'X-Archive-Owner':run.owner}:{})}});
+      if (!current(run)) throw Error('Discovery stopped');
+      if (!r.ok) throw Object.assign(Error('Local request failed'),{status:r.status});
       const data = await r.json();
       if (!current(run)) throw Error('Discovery stopped');
       return data;
     };
+    async function closeOwner(token, owner) {
+      if (!token || !ownerValid(owner)) return;
+      // Do not share the aborted run signal. Best effort at pagehide, too;
+      // the server's idle lease is the fallback when delivery fails.
+      try { await fetch('/api/scan-owners/close',{...post({}),cache:'no-store',keepalive:true,
+        headers:{'Content-Type':'application/json','X-Archive-Token':token,'X-Archive-Owner':owner}}); }
+      catch { /* no retry or reactivation after stop */ }
+    }
+    async function openOwner(run) {
+      const token=run.session.token;
+      // Deliberately not abortable: if the server accepted an owner just as we
+      // stopped, consume the late capability solely to revoke it, never use it.
+      const r=await fetch('/api/scan-owners',{...post({}),cache:'no-store',
+        headers:{'Content-Type':'application/json','X-Archive-Token':token}});
+      if(!r.ok)throw Error('Owner unavailable');
+      const data=await r.json();
+      if(!ownerValid(data.owner))throw Error('Invalid owner');
+      if(!current(run)){void closeOwner(token,data.owner);return false;}
+      run.owner=data.owner;
+      return true;
+    }
+    async function heartbeat(run) {
+      if(!current(run)||run.heartbeating)return;
+      run.heartbeating=true;
+      try {
+        const result=await request(run,'/api/scan-owners/status');
+        if(result.status!=='active')throw Error('Owner unavailable');
+      } catch {
+        if(current(run))stop(run,'Local scan session unavailable. '+stoppedNote+' Choose Discover devices to retry.');
+      } finally {run.heartbeating=false;}
+    }
+    // Heartbeat must not wait for a blocked device enumeration/snapshot.
+    const tick=run=>Promise.all([heartbeat(run),refresh(run)]);
     const node = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el; };
     const amount = n => n >= 1e12 ? fmt(n/1e12,2)+' TB' : gb(n);
     function clearCards() {
@@ -39,7 +77,10 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
       activeRun = null;
       clearInterval(run.timer);
       run.controller.abort();
+      void closeOwner(run.session?.token,run.owner);
       run.session = null;
+      run.owner = null;
+      run.jobs.clear();
       clearCards();
       results.hidden = true;
       discoverButton.hidden = false;
@@ -48,7 +89,7 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
       markOffline(() => true);
       status.textContent = message;
     }
-    const stoppedNote = 'Discovery is off. Imported local inventories remain offline snapshots with no live capacity. An already accepted local scan may finish, but its result will not be imported automatically.';
+    const stoppedNote = 'Discovery is off. Imported local inventories remain offline snapshots with no live capacity. Cancellation is requested for accepted scans. A blocked filesystem call may take time to return; if the close request fails, idle expiry cancels the scan. No further results will be imported automatically.';
     function upsert(snapshot) {
       const item = hydrate(safeSnapshot(snapshot));
       if (sources.every(s => s.demo)) sources=[];
@@ -86,47 +127,72 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
     async function refresh(run) {
       if (!current(run) || run.busy) return;
       run.busy=true;
-      // A response requested before a scan was accepted may describe an old
-      // completed job. Only fetch results of scans accepted before this poll.
-      const requested = new Set(run.requested);
+      // Only poll exact jobs that were accepted before this refresh started.
+      // A stale device listing (including legacy complete status) is never
+      // authority to import a result.
+      const requested = new Map(run.jobs);
       try {
         const data = await request(run,'/api/devices');
         if (!current(run)) return;
         const available = new Set(data.devices.filter(d=>d.status!=='offline').map(d=>d.id));
         markOffline(s => !available.has(s.localDeviceId || s.localIcloudDeviceId));
-        for (const id of run.requested) if (!available.has(id)) run.requested.delete(id);
+        // Scoped jobs never expose offline results through the legacy devices
+        // listing. Remember only this run's observed device names for cards.
+        const devices=[...data.devices], listed=new Set(devices.map(d=>d.id));
+        for(const d of devices)run.deviceNames.set(d.id,d.name);
+        for(const [id,name] of run.deviceNames)if(!listed.has(id))devices.push({id,name,status:'offline'});
+        for (const [id,jobId] of requested) {
+          if(run.jobs.get(id)!==jobId)continue;
+          const path='/api/scan-jobs/'+encodeURIComponent(jobId);
+          try {
+            const job=await request(run,path);
+            if(!current(run)||run.jobs.get(id)!==jobId)return;
+            if(job.id!==jobId||job.deviceId!==id)throw Error('Scan identity changed');
+            if(job.status==='scanning'||job.status==='cancelling')continue;
+            if(job.status==='complete'&&available.has(id)){
+              const snapshot=await request(run,path+'/snapshot');
+              if(!current(run)||run.jobs.get(id)!==jobId)return;
+              if(snapshot.localDeviceId!==id)throw Error('Inventory changed');
+              upsert(snapshot);
+            } else if(['complete','failed','cancelled'].includes(job.status)){
+              run.scanError='Scan did not complete on a connected device. Rescan to retry.';
+            } else throw Error('Unknown scan status');
+          } catch(e) {
+            if(e.status!==404)throw e;
+            run.scanError='Scan result is no longer available. Rescan to retry.';
+          }
+          run.jobs.delete(id);
+        }
+        if(!current(run))return;
         clearCards();
-        const scanning = data.devices.some(d=>d.status==='scanning') || run.pending.size>0 ||
-          [...run.requested].some(id=>!requested.has(id));
-        for (const d of data.devices) {
+        const scanning = devices.some(d=>d.status==='scanning') || run.pending.size>0 || run.jobs.size>0;
+        for (const d of devices) {
           const card=node('div','');card.className='connect-tile';
           card.append(node('strong',d.name));
           card.append(node('span',d.status==='offline'?'Disconnected':amount(d.quota.used)+' used / '+amount(d.quota.total)));
           if(d.status==='offline') { card.append(node('span','Last inventory is not live capacity.'));cards.append(card);continue; }
-          const button=node('button',d.status==='scanning'?'Scanning…':d.status==='complete'?'Rescan':d.status==='failed'?'Retry scan':'Scan files');
+          const previous=sources.some(s=>s.localDeviceId===d.id);
+          const button=node('button',run.jobs.has(d.id)||d.status==='scanning'?'Scanning…':previous||d.status==='complete'?'Rescan':d.status==='failed'?'Retry scan':'Scan files');
           button.disabled=scanning;
           button.onclick=async()=>{
-            if(!current(run)||button.disabled||run.pending.size)return;
-            button.disabled=true;run.pending.add(d.id);
+            if(!current(run)||button.disabled||run.pending.size||run.jobs.size)return;
+            button.disabled=true;run.pending.add(d.id);run.scanError='';
             try {
-              await request(run,'/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:d.id})});
+              const result=await request(run,'/api/scan-jobs',post({id:d.id}));
               if(!current(run))return;
-              run.requested.add(d.id);
+              if(!jobValid(result.jobId))throw Error('Invalid scan job');
+              run.jobs.set(d.id,result.jobId);
               status.textContent='Reading metadata…';
-            } catch {if(current(run))status.textContent='Unable to start scan. Try again.';}
-            finally {run.pending.delete(d.id);if(current(run))refresh(run);}
+            } catch(e) {
+              if(!current(run))return;
+              // A definite conflict started no job. For an unknown outcome
+              // revoke the entire owner, even when its job ID was lost.
+              if(e.status===409){run.scanError='Device unavailable or another scan is in progress. Try again.';}
+              else stop(run,'Could not confirm the scan start. '+stoppedNote+' Choose Discover devices to retry.');
+            } finally {run.pending.delete(d.id);if(current(run))refresh(run);}
           };
           card.append(button);cards.append(card);
-          if(d.status==='complete' && requested.has(d.id) && run.requested.has(d.id) && !run.pending.has(d.id)){
-            const snapshot=await request(run,'/api/inventory/'+encodeURIComponent(d.id));
-            if(!current(run))return;
-            if(snapshot.localDeviceId!==d.id)throw Error('Inventory changed');
-            upsert(snapshot);run.requested.delete(d.id);
-          }
-          if(d.status==='failed'){
-            if(requested.has(d.id))run.requested.delete(d.id);
-            card.append(node('span','Scan failed or device removed.'));
-          }
+          if(d.status==='failed')card.append(node('span','Scan failed or device removed.'));
         }
         const inventories=data.icloudInventories||[];
         if(!inventories.length)icloud.append(node('span','No existing video inventory detected on connected drives.'));
@@ -159,7 +225,7 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
           const link=node('a','Open provider');link.href=c.url;link.target='_blank';link.rel='noopener noreferrer';card.append(link);cloud.append(card);
         }
         results.hidden=false;
-        status.textContent=scanning?'Scanning file metadata — leave this window open.':'Drive discovery active · capacity is live; file listings are snapshots.';
+        status.textContent=run.scanError||(scanning?'Scanning file metadata — leave this window open.':'Drive discovery active · capacity is live; file listings are snapshots.');
       } catch {
         if(current(run))stop(run,'Local service unavailable. '+stoppedNote+' Choose Discover devices to retry.');
       } finally {run.busy=false;}
@@ -176,16 +242,16 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
     window.addEventListener('pagehide',stopButton.onclick);
     discoverButton.onclick=async()=>{
       if(activeRun)return;
-      const run={controller:new AbortController(),session:null,timer:undefined,busy:false,
-        requested:new Set(),pending:new Set(),importing:new Set(),importError:''};
+      const run={controller:new AbortController(),session:null,owner:null,timer:undefined,busy:false,heartbeating:false,
+        jobs:new Map(),deviceNames:new Map(),pending:new Set(),importing:new Set(),importError:'',scanError:''};
       activeRun=run;
       discoverButton.hidden=true;discoverButton.disabled=true;stopButton.hidden=false;
       status.textContent='Starting local discovery…';
       try {
         run.session=await request(run,'/api/session',{},false);
-        if(!current(run))return;
+        if(!current(run)||!await openOwner(run)||!current(run))return;
+        run.timer=setInterval(()=>tick(run),3000);
         await refresh(run);
-        if(current(run))run.timer=setInterval(()=>refresh(run),3000);
       } catch {
         if(current(run))stop(run,'Local service unavailable. '+stoppedNote+' Choose Discover devices to retry.');
       }

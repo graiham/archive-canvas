@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Archive Canvas — Optimise</title>
 <style>
 :root{--ink:#22343b;--muted:#65767a;--paper:#f5f5f1;--white:#fff;--line:#dfe5e1;--teal:#217d80;--mint:#a8d9ca;--coral:#df8b79;--violet:#a493cb;--amber:#a45f28;--dark:#163d40;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer;color:inherit;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 14px;font-weight:650;font-size:13px;transition:background .15s,border .15s}button:hover{border-color:var(--teal);background:#f1f9f6}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.block:focus-visible{outline:3px solid #319f9f;outline-offset:3px}button:disabled{cursor:not-allowed;opacity:.5}button.primary{background:var(--dark);border-color:var(--dark);color:white}button.primary:hover{background:var(--teal)}button.quiet{background:transparent}a{color:var(--teal);text-decoration:none}p{margin:0;line-height:1.5;color:var(--muted)}h1,h2,h3{margin:0;letter-spacing:-.045em}header{height:68px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100% - 1320px)/2));gap:16px}.brand{display:flex;align-items:center;gap:10px;font-weight:760;font-size:20px;letter-spacing:-.055em;white-space:nowrap}.mark{width:29px;height:29px;position:relative;display:grid;place-items:center;background:var(--dark);border-radius:8px;color:white}.mark svg{width:20px;height:20px}.nav{display:flex;gap:24px;align-items:center;font-size:13px;font-weight:650}.nav a{color:var(--muted)}.nav a.active{color:var(--teal)}.demo-tag{font-size:11px;border:1px solid var(--line);color:var(--muted);padding:6px 9px;border-radius:100px;white-space:nowrap}.shell{max-width:1320px;margin:auto;padding:34px 24px 55px}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:25px;margin-bottom:24px}.intro h1{font-size:clamp(32px,4vw,52px);line-height:1.06;letter-spacing:-.067em;margin:0 0 8px}.intro p{font-size:15px}.spend{text-align:right;white-space:nowrap}.spend small{color:var(--muted);font-size:12px}.spend strong{display:block;font-size:38px;letter-spacing:-.065em;font-weight:680;line-height:1.05;margin-top:5px;font-variant-numeric:tabular-nums}.spend strong small{font-size:14px;font-weight:500;letter-spacing:0}.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 12px #1e3b3210;overflow:hidden}.toolbar{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}.toolbar h2{font-size:17px}.sub{font-size:11px;color:var(--muted);margin-top:4px}.seg{display:flex;gap:3px;padding:3px;border-radius:9px;background:#eff2ef}.seg button{background:transparent;border:0;padding:7px 12px;color:var(--muted);font-size:12px}.seg button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 5px #273c3514}.canvas-scroll{overflow-x:auto;padding:24px 22px 12px}.canvas{display:grid;grid-auto-columns:minmax(142px,1fr);grid-auto-flow:column;gap:12px;min-width:max-content;align-items:stretch}.account{min-width:142px;display:flex;flex-direction:column;align-items:center;position:relative;gap:4px;padding:8px 8px 14px}.account .price{font-size:25px;font-weight:680;letter-spacing:-.06em;height:42px;white-space:nowrap;display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}.price del{font-size:13px;font-weight:500;color:#81908e;letter-spacing:0}.price em{font-size:11px;font-style:normal;color:var(--muted);letter-spacing:0;font-weight:500}.price .reduced{color:var(--teal)}.account-title{display:flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;padding:3px 5px;max-width:100%;font-size:14px;white-space:nowrap}.account-title svg{width:18px;height:18px;color:var(--accent);flex:none}.account-title .edit{font-size:12px;color:#879b96;margin-left:1px}.capacity{font-size:11px;color:var(--muted);margin-bottom:9px;white-space:nowrap}.cylinder-wrap{height:292px;width:100%;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px}.cylinder{height:278px;width:min(100%,154px);position:relative;background:#eef2ef;border:1px solid #d9e2dc;border-radius:47% / 9%;box-shadow:inset 7px 0 12px #42685908,inset -7px 0 8px #fff8;isolation:isolate;overflow:visible}.cylinder:before{content:"";position:absolute;border:1px solid #cfdad5;left:-1px;right:-1px;top:-1px;height:23px;background:#f7f9f7a8;border-radius:50%;z-index:5;pointer-events:none}.blocks{position:absolute;inset:13px 3px 12px;z-index:2;overflow:visible}.block{position:absolute;border-radius:2px;border:0;box-shadow:inset 0 0 0 .65px #ffffffb0;padding:0;min-width:0;cursor:pointer;transition:filter .15s;opacity:1;background:var(--block);touch-action:manipulation}.block:hover,.block:focus-visible{filter:saturate(1.3) brightness(.95);z-index:4}.block.protected{background:repeating-linear-gradient(135deg,#a6b6b3 0 4px,#bccac6 4px 8px)}.block.existing{background:#c7cfcc}.tier{position:absolute;left:-6px;right:-6px;z-index:6;border-top:1.5px dashed #34494b9c;pointer-events:none}.tier span{position:absolute;left:50%;transform:translateX(-50%);top:-15px;font-size:9px;font-weight:700;color:#45595a;background:#f8faf6e8;border-radius:3px;padding:1px 4px;white-space:nowrap}.tier.target{border-color:#1c817ecc}.tier.target span{color:var(--teal);top:3px}.amount{font-size:18px;letter-spacing:-.045em;font-weight:700;white-space:nowrap;margin-top:8px;font-variant-numeric:tabular-nums}.amount small{font-size:11px;letter-spacing:0;font-weight:500;color:var(--muted)}.status{font-size:11px;color:var(--muted);min-height:17px;text-align:center}.status.good{color:var(--teal)}.status.risk{color:#a35839}.add-account{display:flex;align-items:center;justify-content:center;width:112px;min-width:112px;height:100%;padding-top:45px}.add-account button{display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--muted);background:none;border:0;font-size:12px}.add-circle{display:grid;place-items:center;width:54px;height:54px;border:1.5px dashed #b9c9c3;border-radius:50%;font-weight:350;font-size:28px;color:var(--teal)}.legend{display:flex;gap:16px;flex-wrap:wrap;padding:8px 23px 17px;align-items:center;font-size:11px;color:var(--muted)}.legend i{width:9px;height:9px;display:inline-block;margin-right:5px;border-radius:2px;vertical-align:-1px}.legend .spacer{flex:1}.controls{border-top:1px solid var(--line);background:#fafbf9;display:grid;grid-template-columns:1.15fr 1fr 1.15fr .65fr auto;gap:18px;align-items:end;padding:18px 22px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}.field input,.field select{width:100%;border:1px solid var(--line);background:white;border-radius:8px;color:var(--ink);padding:9px 10px;font-size:13px}.field input[type=range]{padding:0;accent-color:var(--teal);border:0;display:block;margin:13px 0 5px}.field .range-label{float:right;color:var(--teal);font-variant-numeric:tabular-nums}.range-end{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}.control-cta{min-width:170px}.control-cta button{width:100%;height:44px;font-size:14px}.control-cta p{font-size:10px;text-align:center;margin-top:6px}.message{padding:12px 22px;color:var(--amber);font-size:13px;line-height:1.5;background:#fcf6ec;border-top:1px solid #f0e5d5}.results{margin-top:16px;display:grid;grid-template-columns:1fr 310px;gap:16px}.saving{background:var(--dark);border-radius:14px;color:white;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:23px 26px;min-height:167px}.saving .eyebrow{font-size:12px;color:#bcd7d0}.saving .hero{font-size:clamp(47px,7vw,88px);line-height:1;letter-spacing:-.085em;font-weight:650;font-variant-numeric:tabular-nums;margin:4px 0 6px}.saving p{color:#bcd7d0;font-size:13px}.saving .money-aside{text-align:right;flex:none}.money-aside strong{display:block;font-size:25px;letter-spacing:-.05em}.money-aside button{background:#b8e0d0;border:0;color:#143e3d;margin-top:13px}.summary-card{background:white;border:1px solid var(--line);border-radius:14px;padding:19px}.summary-card h3{font-size:15px;margin-bottom:12px}.summary-row{display:flex;gap:9px;align-items:center;justify-content:space-between;font-size:12px;padding:8px 0;border-bottom:1px solid #edf0ec;color:var(--muted)}.summary-row:last-child{border:0}.summary-row strong{color:var(--ink);white-space:nowrap}.foot{margin-top:13px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.foot a{font-weight:650}.dialog{border:1px solid var(--line);border-radius:15px;box-shadow:0 20px 80px #17342c33;width:min(520px,calc(100% - 28px));padding:23px;color:var(--ink);max-height:90vh;overflow:auto}.dialog::backdrop{background:#1b353b65;backdrop-filter:blur(3px)}.dialog h2{font-size:23px;margin:0 0 6px}.dialog p{font-size:13px}.dialog-head{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:18px}.dialog-head button{padding:6px 10px;border:0;background:#edf3ef}.providers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.providers button{text-align:left;display:flex;align-items:center;gap:10px;padding:13px}.providers svg{width:23px;height:23px;color:var(--teal)}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.notice{background:#f9f1e5;padding:12px;border-radius:8px;font-size:12px;color:#785a38;line-height:1.5;margin-top:14px}.review-list{margin:15px 0}.review-list .summary-row{font-size:13px}.file-detail{color:var(--muted);font-size:12px;padding:12px 22px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.file-detail strong{color:var(--ink)}[hidden]{display:none!important}@media(min-width:1100px){.canvas{grid-auto-columns:minmax(155px,1fr)}.add-account{width:130px}.canvas-scroll{padding-left:30px;padding-right:30px}}@media(max-width:800px){header{padding:0 16px}.nav{display:none}.shell{padding:22px 12px 40px}.intro{align-items:flex-start;gap:10px}.intro p{font-size:12px}.spend strong{font-size:29px}.spend small{font-size:10px}.toolbar{padding:12px}.canvas-scroll{padding:20px 12px 8px}.controls{grid-template-columns:1fr 1fr;gap:14px;padding:15px 12px}.results{grid-template-columns:1fr}.saving{padding:18px;min-height:140px}.saving .hero{font-size:58px}.saving .money-aside strong{font-size:19px}.legend{padding-left:12px;gap:10px}.foot{padding:0 3px}}@media(max-width:400px){.brand{font-size:17px}.intro h1{font-size:29px}.intro{display:block}.spend{text-align:left;margin-top:12px}.saving{align-items:flex-start;flex-direction:column}.saving .money-aside{text-align:left}.control-cta{min-width:0}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
@@ -51,15 +51,191 @@
 .start-options a small{display:block;font-weight:400;margin-top:4px;opacity:.87}
 @media(max-width:760px){.demo-entry{flex-wrap:wrap;gap:7px;padding:9px}.demo-entry #demoStatus{min-width:120px}.demo-entry .start-storage{flex:1}.demo-entry button{min-height:36px;padding:7px 10px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.demo-cursor{display:none!important;transition:none}}
+/* D5 — Archive Canvas glass design system. Theme is presentation only. */
+:root{
+  color-scheme:dark;
+  --paper:#10141d;--ink:#eff3fb;--muted:#b0bdcc;--white:#222b39;
+  --line:#97a9c32e;--teal:#65d1d0;--mint:#a5deca;--coral:#ee957f;--violet:#b9a8e5;--amber:#f0bd84;
+  --dark:#244e58;--surface:#1d2633;--glass:#222b39cc;--raised:#303b4c;--field:#141d2a;
+  --layer:#171f2bcf;--soft:#2e6e7133;--focus:#88e3e0;--shadow:#0005;
+  --primary:#a4e2d2;--on-primary:#102b31;--risk:#ffad98;--warning:#f0bd84;--notice:#443529;
+  --cyl-top:#455160bd;--cyl-body:#2f3b4a78;--cyl-edge:#98aac65e;
+  --marker:#c5d3e3a8;--marker-label:#162130eb;--marker-text:#dce6f1;
+  --tri-a:#754b4a;--tri-b:#424361;--tri-c:#265e61;--tri-edge:#b9c9d292;--tri-grid:#e0f0f460;--handle:#a5deca;--handle-edge:#12232d;
+  --wash-a:#3c536734;--wash-b:#6d4b7431;--saving-bg:#18313d;--saving-text:#d6ece8;
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;
+  font-size:16px;line-height:1.45;font-synthesis:none;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --paper:#eef2f7;--ink:#243140;--muted:#536479;--white:#fff;
+  --line:#536d912c;--teal:#176e73;--mint:#a5deca;--coral:#df8b79;--violet:#a493cb;--amber:#865321;
+  --dark:#d9eeeb;--surface:#f7f9fc;--glass:#ffffffdb;--raised:#fff;--field:#eaf0f5;
+  --layer:#f0f4f9ec;--soft:#72b9b329;--focus:#16767b;--shadow:#364b6e19;
+  --primary:#23666b;--on-primary:#fff;--risk:#9e412d;--warning:#865321;--notice:#fff2e0;
+  --cyl-top:#f9fcffdb;--cyl-body:#dbe3ed8c;--cyl-edge:#8098b36b;
+  --marker:#4e637bb0;--marker-label:#f7fafde8;--marker-text:#3b4b61;
+  --tri-a:#edb3a5;--tri-b:#d1c5e8;--tri-c:#a2d5cf;--tri-edge:#5b7f8d9c;--tri-grid:#fff9;--handle:#245d66;--handle-edge:#fff;
+  --wash-a:#c0d9e5ad;--wash-b:#ddd0ed9c;--saving-bg:#dbeeea;--saving-text:#365d62;
+}
+body{min-height:100vh;background:radial-gradient(ellipse at 16% 1%,var(--wash-a),transparent 42%),radial-gradient(ellipse at 94% 5%,var(--wash-b),transparent 39%),var(--paper);background-attachment:fixed}
+button,input,select{font-family:inherit}
+button{background:var(--raised);border-color:var(--line);color:var(--ink);border-radius:10px;font-size:.8125rem;min-height:34px}
+button:hover{background:var(--soft);border-color:var(--teal)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.block:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+button.primary,.demo-entry .start-storage,.start-options a.primary,.money-aside button{background:var(--primary);border-color:transparent;color:var(--on-primary);font-weight:700}
+button.primary:hover,.demo-entry .start-storage:hover,.money-aside button:hover{filter:brightness(1.08)}
+button.quiet{background:transparent}
+button:disabled{opacity:.48}
+header{height:64px;position:relative;z-index:35;background:var(--layer);border-bottom:1px solid var(--line);backdrop-filter:blur(22px);padding:0 max(26px,calc((100% - 1180px)/2))}
+.brand{font-size:1.12rem;font-weight:700;letter-spacing:-.045em}
+.mark{background:linear-gradient(140deg,#326e79,#66578f);box-shadow:inset 0 1px 0 #fff4,0 4px 12px var(--shadow);border:1px solid #f0faff38;color:#fff;width:32px;height:32px}
+.nav{gap:25px;font-size:.8125rem;font-weight:550}.nav a{padding:10px 0}.nav a.active{color:var(--ink);font-weight:700;box-shadow:0 2px 0 var(--teal)}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 11px;white-space:nowrap;background:var(--glass);font-size:.8125rem}
+.theme-toggle svg{width:16px;height:16px;flex:none}.theme-toggle[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:var(--soft)}
+.shell{max-width:1232px;padding:34px 26px 72px;margin-inline:auto}
+.intro{margin-bottom:22px;gap:24px;align-items:end}
+.intro h1{font-size:clamp(2rem,4vw,3.05rem);font-weight:710;letter-spacing:-.055em;line-height:1.09;margin-bottom:9px}
+.intro p{font-size:.9375rem;max-width:56ch}.intro h1 br{display:none}
+.spend small{font-size:.8125rem}.spend strong{font-size:2rem;font-weight:680;letter-spacing:-.04em}
+.panel,.demo-entry,.summary-card,.membership,.dialog{background:var(--glass);border:1px solid var(--line);box-shadow:inset 0 1px 0 #fff0,0 12px 40px var(--shadow);backdrop-filter:blur(24px)}
+.panel{border-radius:22px;overflow:hidden}.demo-entry{border-radius:14px;padding:12px 15px;margin:0 0 18px;gap:13px}
+.demo-entry .sample-label{font-size:.75rem;color:var(--teal);font-weight:650}.demo-entry #demoStatus{font-size:.8125rem}
+.demo-entry .start-storage{min-height:40px;padding:9px 15px}.demo-entry .quiet{min-height:36px}
+.toolbar{padding:16px 22px;gap:12px;border-color:var(--line)}.toolbar h2{font-size:1rem;letter-spacing:-.02em}.toolbar .sub{font-size:.75rem}
+.seg{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}.seg button{padding:6px 10px;font-size:.75rem;min-height:30px}
+.seg button[aria-pressed=true]{background:var(--raised);color:var(--ink);box-shadow:0 2px 6px var(--shadow),inset 0 0 0 1px var(--line)}
+.strategy{grid-template-columns:minmax(220px,250px) minmax(260px,1fr) minmax(220px,270px);gap:25px;padding:22px 24px;align-items:center}
+.strategy h3{font-size:1.13rem;letter-spacing:-.035em}.strategy p{font-size:.8125rem;margin:5px 0}
+.tri-wrap{max-width:265px;margin-inline:auto}.tri-wrap svg text{fill:var(--ink)}.tri-wrap svg .axis-label{fill:var(--muted)}
+#triGrad stop:nth-child(1){stop-color:var(--tri-a)}#triGrad stop:nth-child(2){stop-color:var(--tri-b)}#triGrad stop:nth-child(3){stop-color:var(--tri-c)}
+#triangle>path{stroke:var(--tri-edge)}#triangle>g:not(.demo-cursor){stroke:var(--tri-grid)}
+#recommendedPoint{stroke:var(--handle)}#handle{fill:var(--handle);stroke:var(--handle-edge)}#demoCursor path{fill:var(--handle);stroke:var(--handle-edge)}
+.presets{gap:6px;margin:10px 0}.presets button{font-size:.8125rem;min-height:47px;font-weight:650;padding:7px 10px;line-height:1.2}
+.presets button[aria-pressed=true]{background:var(--soft);color:var(--teal);border-color:var(--teal)}.preset-est{font-size:.6875rem;opacity:1;color:var(--muted)}
+.weights{gap:6px;margin:11px 0}.weight-row{font-size:.75rem;grid-template-columns:90px minmax(0,1fr) 37px}.weight-track{background:var(--field);height:5px}
+#costBar{background:var(--coral)!important}#safeBar{background:var(--violet)!important}#accessBar{background:var(--teal)!important}
+.strategy-totals{padding:3px 0 3px 22px;border-color:var(--line)}
+.strategy-totals small{font-size:.75rem}.strategy-totals strong{font-size:clamp(2.25rem,4vw,3.2rem);line-height:1;letter-spacing:-.065em;margin:5px 0 3px}
+.strategy-totals .mini-cost{font-size:1.28rem;line-height:1.15;margin:3px 0 10px}
+.strategy-totals .auto-options,.cost-horizon,.strategy-totals .small-note{font-size:.75rem}.strategy-totals .small-note{margin:4px 0}
+.advanced-settings>summary{padding:12px 24px;color:var(--muted);font-size:.8125rem;border-bottom:1px solid var(--line)}
+.controls{background:var(--layer);padding:16px 24px;gap:20px}
+.field label{font-size:.8125rem}.field input,.field select,.speed-fields input,.cost-horizon select,.horizon-setting select,.nas-bay select{background:var(--field);border-color:var(--line);color:var(--ink);border-radius:8px}
+input[type=checkbox],input[type=range]{accent-color:var(--teal)}
+.horizon-setting{padding:12px 24px;font-size:.75rem}
+.canvas-scroll{padding:21px 16px 12px;scrollbar-color:var(--raised) transparent}.canvas{gap:8px;align-items:stretch}
+.account{padding:4px 3px 10px;gap:4px}.account-title{font-size:.8125rem;min-height:36px;height:36px;letter-spacing:-.01em;padding:3px 4px}.account-title .edit{color:var(--muted)}
+.account .price-control{font-size:1.55rem;letter-spacing:-.05em}.price del{font-size:.75rem;color:var(--muted)}.price em{font-size:.6875rem}
+.account .tier-control,.current-tier,.tier-meta{font-size:.6875rem;color:var(--muted);line-height:1.3}
+.current-tier{min-height:28px;text-align:center;white-space:normal}
+.cylinder-wrap{height:247px;padding-top:22px}.cylinder{height:226px;width:min(100%,152px);border-color:var(--cyl-edge);background:linear-gradient(90deg,var(--cyl-body),var(--field) 50%,var(--cyl-body));box-shadow:inset 5px 0 14px #b7d0ed15,inset -4px 0 10px #0002}
+.cylinder:before{border-color:var(--cyl-edge);background:var(--cyl-top);box-shadow:inset 0 1px 0 #fff2}
+.block{min-height:0;border-radius:2px;box-shadow:inset 0 0 0 .6px #f2f6fa71}.block:hover,.block:focus-visible{filter:brightness(1.16) saturate(1.05)}
+.block.protected{background:repeating-linear-gradient(135deg,#8c9eab 0 4px,#b3c0c8 4px 8px)}
+.block.existing{background:#9eabb8}.block.unknown{background:repeating-linear-gradient(135deg,#8495a4 0 4px,#b2c0c8 4px 8px)!important}
+.tier,.tier.hit{border-top-color:var(--marker)}.tier span,.tier.target span{background:var(--marker-label);color:var(--marker-text);font-size:.625rem;padding:2px 4px}
+.tier.target,.tier.active-tier,.tier.hit:hover{border-color:var(--teal)}.tier.target span{color:var(--teal)}
+.tier.hit{min-height:0}.upgrade-tab{background:var(--marker-label);border-color:var(--cyl-edge);color:var(--teal);font-size:.625rem;min-height:24px}
+.amount{font-size:1.2rem;letter-spacing:-.045em;margin-top:7px}.amount small{font-size:.6875rem}.status{font-size:.6875rem;line-height:1.3}.status.risk,.top-risk{color:var(--risk)!important}
+.account.suggested{background:var(--soft);border-color:var(--teal);border-radius:14px}.add-account{width:auto}.add-account .add-circle{width:44px;height:44px;font-size:25px;border-color:var(--cyl-edge)}
+.add-account button:hover .add-circle{background:var(--soft);border-color:var(--teal)}
+.legend{padding:12px 22px 19px;font-size:.75rem;gap:12px}.legend i{height:10px;width:10px}
+.results{margin-top:18px;gap:18px;grid-template-columns:minmax(0,1fr) 340px}
+.saving{background:linear-gradient(125deg,var(--saving-bg),var(--glass));border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:27px 26px;box-shadow:0 12px 30px var(--shadow);align-items:center}
+.saving .hero{font-size:clamp(3.25rem,7vw,5.8rem);color:var(--teal);letter-spacing:-.085em;font-weight:680}
+.saving .eyebrow,.saving p{color:var(--saving-text);font-size:.8125rem}.saving .money-aside{white-space:normal}.saving .money-aside button{font-size:.875rem;padding:11px 13px}
+.summary-card,.membership{border-radius:20px;padding:21px}.summary-card h3{font-size:1.1rem;margin-bottom:10px}.summary-row{font-size:.8125rem;border-color:var(--line);padding:9px 0}
+.membership{margin-top:22px;padding:25px}.membership-head h2{font-size:1.6rem}.membership-head p{font-size:.875rem}
+.plan-grid{gap:14px}.plan-grid article{background:var(--layer);border-color:var(--line);border-radius:14px;padding:19px}.plan-grid article:nth-child(2){background:var(--soft);border-color:var(--teal)}
+.plan-grid h3{font-size:1.13rem}.plan-grid p,.plan-grid li{font-size:.875rem;color:var(--muted)}
+.dialog{background:var(--surface);color:var(--ink);border-radius:20px;box-shadow:0 24px 90px var(--shadow);padding:24px}
+.dialog::backdrop{background:#070c16a8;backdrop-filter:blur(7px)}.dialog-head button,.shop-card,.archive-compare,.archive-option .restore-quote,.nas-bay{background:var(--field);color:var(--ink);border-color:var(--line)}
+.dialog p,.dialog .field label{font-size:.875rem}.tier-option.active,.tier-chip[aria-pressed=true]{background:var(--soft);color:var(--teal);border-color:var(--teal)}
+.notice,.message{background:var(--notice);border-color:var(--line);color:var(--warning)}.offer-label{color:var(--warning)}.file-detail{background:var(--surface);color:var(--muted)}
+.foot{font-size:.75rem;line-height:1.6}.demo-tag{font-size:.75rem}
+@media(min-width:761px) and (max-width:1000px){
+  .shell{padding-inline:20px}.strategy{grid-template-columns:minmax(185px,230px) minmax(230px,1fr);padding:18px;gap:18px}.strategy-totals{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:14px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.strategy-totals .auto-options{grid-column:1/-1}.results{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  header{height:56px;padding:0 15px;gap:10px}.brand{font-size:1rem}.mark{width:28px;height:28px}.theme-toggle{font-size:.75rem;min-height:34px;padding:6px 9px}
+  .shell{padding:20px 12px 44px}.intro{margin:0 2px 16px;align-items:end;gap:12px}.intro h1{font-size:clamp(1.45rem,6vw,1.9rem);line-height:1.12;margin:0}.intro .spend strong{font-size:1.5rem}.spend small{font-size:.6875rem}
+  .demo-entry{gap:8px;margin-bottom:12px;padding:10px 11px}.demo-entry .sample-label{font-size:.75rem;flex:1 0 100%}.demo-entry #demoStatus{font-size:.75rem;flex:1 0 100%;line-height:1.4}.demo-entry .start-storage{min-height:40px;font-size:.8125rem}.demo-entry .quiet{min-height:40px}
+  .panel{overflow:visible;border-radius:15px}.toolbar{padding:12px 10px;gap:7px}.toolbar .seg button{font-size:.6875rem;padding:6px 7px}.toolbar #resetBtn{font-size:.6875rem}
+  .strategy{background:var(--surface);padding:9px 10px;grid-template-columns:minmax(125px,1fr) minmax(125px,1fr);gap:8px;box-shadow:0 6px 16px var(--shadow);border-radius:0 0 13px 13px}
+  .tri-wrap{max-width:182px}.strategy-totals{padding:0 0 0 6px;display:block}.strategy-totals strong{font-size:2rem}.strategy-totals .mini-cost{font-size:.875rem}.strategy-totals>div:not(:first-child) small,.strategy-totals>div:first-child small{font-size:.6875rem}
+  .presets{gap:4px;margin:0}.presets button{font-size:.6875rem;min-height:44px;padding:5px 3px}.preset-est{font-size:.625rem}
+  .advanced-settings>summary{padding:12px}.controls{padding:12px;gap:12px;grid-template-columns:1fr}.horizon-setting{padding:10px 12px;gap:10px}
+  .canvas-scroll{padding:10px 8px}.canvas{gap:8px}.account,.account.suggested{padding:9px 10px;gap:5px 8px;border-radius:11px;background:var(--layer);grid-template-rows:auto 28px auto}
+  .account.suggested{background:var(--soft)}.account-title{min-height:30px;height:auto;font-size:.8125rem}.account .price-control{font-size:1.05rem;min-height:30px}.account .cylinder-wrap,.account .cylinder{height:28px}.account .cylinder{background:var(--field);border-color:var(--cyl-edge);border-radius:6px}
+  .account .tier,.account .tier.hit{border-left-color:var(--marker);min-height:0}.account .tier.target{border-left-color:var(--teal)}
+  .account .amount{font-size:.8125rem}.account .status{font-size:.6875rem;max-width:170px}.account .amount small{font-size:.6875rem}.account .tier-switch label{font-size:.75rem}
+  .add-account button{min-height:44px;flex-direction:row}.add-account .add-circle{width:25px;height:25px;font-size:18px}
+  .legend{padding:9px 12px 13px;gap:8px 12px;font-size:.6875rem}.results{grid-template-columns:1fr;gap:12px;margin-top:14px}
+  .saving{padding:21px 18px;gap:14px}.saving .hero{font-size:3.65rem}.saving .money-aside{width:100%}.summary-card,.membership{padding:17px}
+  .membership-head{flex-wrap:wrap}.membership-head h2{font-size:1.35rem}.file-detail{background:var(--surface)}
+}
+@media(prefers-reduced-motion:reduce){*,.demo-cursor,.new-destination{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Keep the active file movement in the same viewport as the triangle on desktop. */
+.account-name{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis}
+.account-title .edit{flex:none}
+@media(min-width:1001px){
+ .shell{padding-top:25px}.intro{margin-bottom:16px}.intro h1{font-size:clamp(2rem,3.3vw,2.65rem);margin-bottom:5px}
+ .demo-entry{padding-block:9px;margin-bottom:14px}.toolbar{padding-block:12px}
+ .strategy{grid-template-columns:minmax(230px,265px) minmax(240px,1fr) minmax(250px,290px);gap:24px;padding:15px 22px}
+ .triangle-col h3{font-size:.95rem;margin-left:3px}.tri-wrap{max-width:265px}
+ .strategy-choice>p{font-size:.75rem;margin:3px 0}.presets{margin:8px 0}.presets button{min-height:39px;padding:6px 9px}
+ .weights{margin:7px 0;gap:4px}.strategy .recommend-detail{font-size:.75rem;margin:6px 0 0}
+ .strategy-totals{display:grid;grid-template-columns:1fr 1fr;gap:8px 13px;align-items:start;padding-left:19px}
+ .strategy-totals>div:first-child{grid-column:1/-1}.strategy-totals>div:not(:first-child){min-width:0}
+ .strategy-totals strong{font-size:3rem;margin:3px 0}.strategy-totals .mini-cost{font-size:1.2rem;margin:4px 0 0}
+ .strategy-totals .cost-horizon,.strategy-totals .small-note{grid-column:1/-1;margin:0}
+ .strategy-totals .small-note{font-size:.6875rem;line-height:1.3}
+ .strategy-totals small{font-size:.6875rem;line-height:1.25}
+ .advanced-settings>summary{padding-block:9px}.canvas-scroll{padding-top:13px}
+ .account-title{height:42px;min-height:42px;white-space:normal;line-height:1.2}
+ .account .price-control{font-size:clamp(1.1rem,1.65vw,1.45rem);gap:4px}
+ .account .tier-control{height:25px;min-height:25px}.current-tier{height:26px;min-height:26px}
+ .cylinder-wrap{height:233px}.cylinder{height:212px}
+}
+@media(max-width:760px){.horizon-setting>.auto-options{display:none}.account-name{-webkit-line-clamp:2}.strategy-totals>div:not(:first-child) small{max-width:100px}}
+
+
+/* Desktop: the entry row and the working canvas share the screen, not a marketing stack. */
+@media(min-width:1001px){
+ .shell{display:grid;grid-template-columns:minmax(0,1fr) 356px;column-gap:22px;padding-top:22px;align-items:stretch}
+ .shell>.panel,.shell>.results,.shell>.membership,.shell>.foot{grid-column:1/-1}
+ .intro{align-items:center;margin:0 0 15px;gap:15px}
+ .intro h1{font-size:clamp(1.85rem,2.85vw,2.45rem);line-height:1.12;max-width:19ch}
+ .intro p{font-size:.8125rem;max-width:37ch}
+ .intro .spend strong{font-size:1.7rem}.intro .spend small{font-size:.6875rem}
+ .demo-entry{display:grid;grid-template-columns:auto 1fr;align-content:center;gap:7px 8px;margin-bottom:15px;padding:11px 12px}
+ .demo-entry .sample-label,.demo-entry #demoStatus{grid-column:1/-1;font-size:.75rem}
+ .demo-entry .start-storage,.demo-entry .quiet{font-size:.75rem;min-height:34px;padding:7px 9px}
+ .toolbar{padding-block:10px}
+ .strategy{padding:14px 22px;gap:23px}
+ .strategy-choice .weights{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0}
+ .weight-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 5px;font-size:.6875rem}
+ .weight-row .weight-track{grid-column:1/-1;grid-row:2}.weight-row strong{grid-column:2;grid-row:1}
+ .account-title{min-height:36px;height:36px;gap:4px}
+ .account .price-control{min-height:28px}.account .tier-control{height:23px;min-height:23px}.current-tier{height:24px;min-height:24px}
+ .account-title .account-name{font-size:.75rem}
+}
+:root{--tri-a:#925c59;--tri-b:#555078;--tri-c:#28797b;--glass:#253042d9;--wash-a:#46667942;--wash-b:#78588a40}
+:root[data-theme="light"]{--glass:#ffffffdb;--wash-a:#c0d9e5ad;--wash-b:#ddd0ed9c;--tri-a:#edb3a5;--tri-b:#d1c5e8;--tri-c:#a2d5cf}
+.panel{box-shadow:inset 0 1px 0 #e3f1ff11,0 16px 49px var(--shadow)}
+
 </style></head>
 <body>
-<header><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="7" height="16" rx="3"/><rect x="14" y="4" width="7" height="16" rx="3"/><path d="M8 12h8m-3-3 3 3-3 3"/></svg></span>Archive Canvas</div><nav class="nav"><a class="active" href="optimise_v2.html">Optimise</a><a href="cloud_inventory.html">Real inventory</a><a href="archive_canvas_v2.html">Transfer</a><a href="storage_plan.html">Library & restore</a></nav><a class="demo-tag" href="cloud_inventory.html" style="text-decoration:none;color:var(--teal)">Connect real storage</a></header>
+<header><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="7" height="16" rx="3"/><rect x="14" y="4" width="7" height="16" rx="3"/><path d="M8 12h8m-3-3 3 3-3 3"/></svg></span>Archive Canvas</div><nav class="nav"><a class="active" href="optimise_v2.html">Optimise</a><a href="cloud_inventory.html">Real inventory</a><a href="archive_canvas_v2.html">Transfer</a><a href="storage_plan.html">Library & restore</a></nav><button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>Light mode</span></button></header>
 <main class="shell">
-<div class="intro"><div><h1>Own your files.<br> Rent less storage.</h1><p>Preview a better balance and see what you could save. <a href="cloud_inventory.html" style="color:var(--teal);font-weight:650">Connect your real storage</a></p></div><div class="spend"><small>Current subscriptions</small><strong id="currentSpend">$50<small>/mo</small></strong></div></div>
+<div class="intro"><div><h1>Own your files.<br> Rent less storage.</h1><p>Preview a better balance and see what you could save.</p></div><div class="spend"><small>Current subscriptions</small><strong id="currentSpend">$50<small>/mo</small></strong></div></div>
 <div class="demo-entry" aria-label="Sample demonstration">
 <span class="sample-label">Interactive demo · sample data</span><span id="demoStatus">See how storage can rebalance. No account access.</span>
 <button id="demoControl" class="quiet" type="button">Replay sample</button>
-<button id="startStorage" class="start-storage" type="button">Start with my storage →</button></div>
+<button id="startStorage" class="start-storage" type="button">Start with my storage</button></div>
 <section class="panel" aria-label="Storage optimisation workspace">
 <div class="toolbar"><div><h2>Sample storage</h2><div class="sub" id="connectionCount">3 cloud accounts · 2 physical drives</div></div><div class="seg" role="group" aria-label="File ordering"><button id="heatSort" aria-pressed="true">Heat map</button><button id="sizeSort" aria-pressed="false">Largest first</button><button id="ageSort" aria-pressed="false">Oldest first</button><button id="normalSort" aria-pressed="false">No preference</button></div><div class="seg" role="group" aria-label="Compare plans"><button id="beforeBtn" aria-pressed="true">Before</button><button id="afterBtn" aria-pressed="false" disabled>After</button></div><button id="resetBtn" class="quiet">Reset demo</button></div>
 <div class="strategy" id="strategyPanel">
@@ -73,7 +249,7 @@
 <g id="demoCursor" class="demo-cursor" aria-hidden="true"><path d="M0 0 L3 23 L9 15 L17 18 L0 0 Z" fill="#163d40" stroke="white" stroke-width="1.5" stroke-linejoin="round"/></g></svg></div></div>
 <div class="strategy-choice"><h3 id="strategyName">Recommended</h3><p>Drag toward what matters to you. Files reorganise in real time.</p><div class="presets"><button data-preset="recommended" aria-pressed="true" title="Recommended balance">Optimal</button><button data-preset="saving">Max saving</button><button data-preset="speed">Cloud + savings</button><button data-preset="safe">Max protection</button></div>
 <div class="weights"><div class="weight-row"><span>Cost</span><div class="weight-track"><i id="costBar" style="background:#df8b79"></i></div><strong id="costPct"></strong></div><div class="weight-row"><span>Safety</span><div class="weight-track"><i id="safeBar" style="background:#a493cb"></i></div><strong id="safePct"></strong></div><div class="weight-row"><span>Accessibility</span><div class="weight-track"><i id="accessBar" style="background:#78b9ab"></i></div><strong id="accessPct"></strong></div></div><p id="recommendDetail" class="recommend-detail" title="Prototype uses simulated last-access and recent-use frequency. A real scanner must distinguish user operations from background indexing, and treat missing or unreliable access history as unknown."></p></div>
-<div class="strategy-totals"><div><small>Estimated annual saving</small><strong id="topSaving">—</strong><small id="topMonthly">—</small></div><div><small>New hardware · one off</small><strong class="mini-cost" id="topHardware">—</strong></div><div><small>First year net · incl. setup</small><strong class="mini-cost" id="topNet">—</strong></div><label class="auto-options"><input type="checkbox" id="autoStorage" checked> Recommend new drives and offsite storage</label><label class="cost-horizon">Cost horizon <select id="horizon"><option value="1" selected>1 year</option><option value="3">3 years</option><option value="5">5 years</option></select></label><p id="horizonReadout" class="small-note"></p><p class="small-note">Simulation only. No subscriptions or files changed.</p></div>
+<div class="strategy-totals"><div><small>Estimated annual saving</small><strong id="topSaving">—</strong><small id="topMonthly">—</small></div><div><small>New hardware · one off</small><strong class="mini-cost" id="topHardware">—</strong></div><div><small>First year net · incl. setup</small><strong class="mini-cost" id="topNet">—</strong></div><label class="cost-horizon">Cost horizon <select id="horizon"><option value="1" selected>1 year</option><option value="3">3 years</option><option value="5">5 years</option></select></label><p id="horizonReadout" class="small-note"></p><p class="small-note">Simulation only. No subscriptions or files changed.</p></div>
 </div>
 <details class="advanced-settings" id="advancedSettings" open><summary>Storage preferences &amp; backup policy</summary><div class="controls">
 <div class="field"><label for="age">Keep newly created files online <span class="range-label" id="ageLabel">12 months</span></label><input id="age" type="range" min="0" max="60" step="6" value="12"><div class="range-end"><span>All eligible</span><span>5 years</span></div></div>
@@ -81,7 +257,7 @@
 <div class="field"><label for="protection">Archive protection</label><select id="protection"><option value="2">Two independent drives</option><option value="1">One drive (at risk)</option><option value="hybrid">One drive + offsite archive</option><option value="triple">Two drives + offsite archive</option><option value="remote">Offsite archive only (at risk)</option><option value="cloudpair">Two independent cloud archives</option></select><select id="archiveTarget" aria-label="Offsite archive provider" hidden></select><select id="archiveTarget2" aria-label="Second offsite archive provider" hidden></select></div>
 <div class="field goal-field"><label for="goal">Balance cost & online access <span class="range-label" id="goalLabel">Max savings</span></label><input id="goal" type="range" min="0" max="100" step="5" value="0"><div class="range-end"><span>Max savings</span><span>Max cloud + saving</span></div><p class="balance-hint">Cloud priority retains more data in public cloud, with at least 10% bill savings when feasible.</p></div>
 <div class="control-cta"><button id="autoBtn" class="quiet">Max savings</button><button id="cloudBtn" class="quiet">Max cloud + saving</button><p>Live preview · no changes</p></div>
-</div><label class="auto-options-mobile"><input type="checkbox" id="autoStorageMobile" checked> Automatically recommend storage</label><div class="horizon-setting"><label><input type="checkbox" id="noHardware"> No new hardware purchases</label><label><input type="checkbox" id="allowSingle"> Allow one offsite archive copy (at risk)</label><span id="horizonMobile"></span><span>Hardware paid upfront; estimates exclude electricity, restore fees and tax.</span></div></details>
+</div><label class="auto-options-mobile"><input type="checkbox" id="autoStorageMobile" checked> Automatically recommend storage</label><div class="horizon-setting"><label class="auto-options"><input type="checkbox" id="autoStorage" checked> Recommend new drives and offsite storage</label><label><input type="checkbox" id="noHardware"> No new hardware purchases</label><label><input type="checkbox" id="allowSingle"> Allow one offsite archive copy (at risk)</label><span id="horizonMobile"></span><span>Hardware paid upfront; estimates exclude electricity, restore fees and tax.</span></div></details>
 <div class="canvas-scroll"><div class="canvas" id="canvas"></div></div>
 <div class="legend"><span><i style="background:var(--mint)"></i>Cloud originals</span><span><i style="background:var(--coral)"></i>iCloud media</span><span><i style="background:var(--violet)"></i>Dropbox projects</span><span><i style="background:#a6b6b3"></i>Protected / immovable</span><span class="spacer"></span><span>Each block = one synthetic file or project</span></div>
 <div id="fileDetail" class="file-detail" hidden><span id="fileInfo"></span><button id="closeDetail">Close</button></div>
@@ -313,9 +489,9 @@ function rectangles(a){let locked=f=>f.fixed||f.age<opts().age||(order==='heat'&
  for(let i=0;i<sorted.length;){let f=sorted[i],g=sorted[i+1];let row=g&&!locked(f)&&!locked(g)&&f.size/cap<.14&&g.size/cap<.14?[f,g]:[f];let sum=total(row),h=100*sum/cap,x=0;for(let file of row){let w=100*file.size/sum;out.push({file,y:pos,h,x,w});x+=w}pos+=h;i+=row.length}
  return out}
 const mobileCanvas=()=>matchMedia('(max-width:760px)').matches;
-function render(animate=false){let oldCards=[...$('canvas').querySelectorAll('.account')],oldAccounts=new Set(oldCards.map(x=>x.dataset.account)),oldCardRects=animate&&!reduceMotion()?oldCards.map(el=>({id:el.dataset.account,rect:el.getBoundingClientRect(),clone:el.cloneNode(true)})):[];let old=animate&&!reduceMotion()?getRects():{},root=$('canvas'),rows=showAfter&&plan?plan.rows:baseline();root.replaceChildren();for(let item of oldCardRects.filter(x=>!rows.some(a=>a.id===x.id))){let {rect,clone}=item;if(rect.bottom<0||rect.top>innerHeight)continue;clone.inert=true;clone.setAttribute('aria-hidden','true');clone.style.cssText+=';position:fixed;pointer-events:none;z-index:18;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px;overflow:hidden;background:white';document.body.append(clone);let anim=clone.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.86) translateY(-8px)'}],{duration:260,easing:'ease-out'});anim.onfinish=()=>clone.remove()}root.style.gridTemplateColumns='repeat('+rows.length+',minmax(122px,1fr)) 76px';root.style.minWidth=Math.max(0,rows.length*122+76+rows.length*7)+'px';root.style.width='100%';
+function render(animate=false){let oldCards=[...$('canvas').querySelectorAll('.account')],oldAccounts=new Set(oldCards.map(x=>x.dataset.account)),oldCardRects=animate&&!reduceMotion()?oldCards.map(el=>({id:el.dataset.account,rect:el.getBoundingClientRect(),clone:el.cloneNode(true)})):[];let old=animate&&!reduceMotion()?getRects():{},root=$('canvas'),rows=showAfter&&plan?plan.rows:baseline();root.replaceChildren();for(let item of oldCardRects.filter(x=>!rows.some(a=>a.id===x.id))){let {rect,clone}=item;if(rect.bottom<0||rect.top>innerHeight)continue;clone.inert=true;clone.setAttribute('aria-hidden','true');clone.style.cssText+=';position:fixed;pointer-events:none;z-index:18;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px;overflow:hidden;background:var(--surface)';document.body.append(clone);let anim=clone.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.86) translateY(-8px)'}],{duration:260,easing:'ease-out'});anim.onfinish=()=>clone.remove()}root.style.gridTemplateColumns='repeat('+rows.length+',minmax(122px,1fr)) 76px';root.style.minWidth=Math.max(0,rows.length*122+76+rows.length*7)+'px';root.style.width='100%';
  for(let a of rows){let card=document.createElement('article');card.className='account'+(a.autoSuggested?' suggested':'');card.dataset.account=a.id;if(animate&&!oldAccounts.has(a.id)&&!reduceMotion())card.classList.add('new-destination');card.style.setProperty('--accent',a.color);let changed=showAfter&&a.planCost!==a.cost;let label=a.kind==='object'?'Metered offsite archive':a.kind==='device'?'Device storage':a.kind==='disk'?(a.nas?'Private cloud · NAS':'Physical storage'):size(a.cap)+(a.planListed?' plan':' custom plan');if(showAfter&&a.kind==='cloud')label=size(a.planCap)+(a.planListed?' proposed tier':' custom tier');
- card.innerHTML='<button class="account-title" title="Edit account details">'+icon(a.kind==='device'?'disk':a.kind)+esc(a.name)+' <span class="edit">⌄</span></button><button class="price price-control" aria-label="Choose '+esc(a.name)+' capacity and price">'+(changed?'<del>'+money(a.cost)+'</del>':'')+'<span class="'+(changed?'reduced':'')+'">'+(['cloud','object'].includes(a.kind)?money(a.planCost):a.acquisition?'New':'Owned')+'</span>'+(['cloud','object'].includes(a.kind)?'<em>/mo</em>':'')+'</button><button class="capacity tier-control">'+(a.kind==='cloud'?size(a.planCap)+' · '+(a.planListed?'plan':'custom')+' ⌄':label)+'</button>'+(a.kind==='object'?'<div class="current-tier">'+money(objectCatalog[a.provider].rate)+'/TB/mo · usage based</div>':a.kind==='cloud'?'<div class="current-tier">'+(a.autoSuggested?'New account · proposed':'Current '+size(a.cap)+' · '+money(a.cost)+'/mo')+'</div>':'<div class="current-tier">'+(a.acquisition?'Est. purchase '+money(a.acquisition):'No recurring cost')+'</div>')+'<div class="cylinder-wrap"><div class="cylinder"><div class="blocks"></div></div></div><div class="amount">'+size(total(a.files))+' <small>/ '+size(a.planCap)+'</small></div><div class="status"></div><div class="tier-switch"></div><div class="tier-meta"></div>';
+ card.innerHTML='<button class="account-title" title="Edit account details">'+icon(a.kind==='device'?'disk':a.kind)+'<span class="account-name">'+esc(a.name)+'</span> <span class="edit">⌄</span></button><button class="price price-control" aria-label="Choose '+esc(a.name)+' capacity and price">'+(changed?'<del>'+money(a.cost)+'</del>':'')+'<span class="'+(changed?'reduced':'')+'">'+(['cloud','object'].includes(a.kind)?money(a.planCost):a.acquisition?'New':'Owned')+'</span>'+(['cloud','object'].includes(a.kind)?'<em>/mo</em>':'')+'</button><button class="capacity tier-control">'+(a.kind==='cloud'?size(a.planCap)+' · '+(a.planListed?'plan':'custom')+' ⌄':label)+'</button>'+(a.kind==='object'?'<div class="current-tier">'+money(objectCatalog[a.provider].rate)+'/TB/mo · usage based</div>':a.kind==='cloud'?'<div class="current-tier">'+(a.autoSuggested?'New account · proposed':'Current '+size(a.cap)+' · '+money(a.cost)+'/mo')+'</div>':'<div class="current-tier">'+(a.acquisition?'Est. purchase '+money(a.acquisition):'No recurring cost')+'</div>')+'<div class="cylinder-wrap"><div class="cylinder"><div class="blocks"></div></div></div><div class="amount">'+size(total(a.files))+' <small>/ '+size(a.planCap)+'</small></div><div class="status"></div><div class="tier-switch"></div><div class="tier-meta"></div>';
  card.querySelector('.account-title').onclick=()=>editAccount(a.id);
  for(let b of card.querySelectorAll('.price-control,.tier-control'))b.onclick=()=>a.nas?openNas(a.id):editAccount(a.id);
  if(a.kind==='device'){card.querySelector('.tier-switch').innerHTML='<label class="device-toggle"><input type="checkbox" '+(a.enabled?'checked':'')+'> Optimise device</label>';card.querySelector('input').onchange=e=>{accounts.find(x=>x.id===a.id).enabled=e.target.checked;calculate()};card.querySelector('.tier-meta').textContent=a.current?'This device · demo':'Linked device · demo'}
@@ -407,6 +583,21 @@ $('editForm').onsubmit=e=>{e.preventDefault();let a=editing,cap=+$('editCap').va
 $('removeAccount').onclick=()=>{manualProtection=true;accounts=accounts.filter(a=>a.id!==editing.id);$('editDialog').close();invalidate()};document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
 $('reviewBtn').onclick=()=>{if(!plan)return;let rows=plan.rows.filter(a=>['cloud','object'].includes(a.kind)&&(a.planCost!==a.cost||a.planCap!==a.cap)).map(a=>'<div class="summary-row"><span>'+esc(a.name)+' · '+size(a.cap)+' → '+size(a.planCap)+'</span><strong>'+money(a.cost)+' → '+money(a.planCost)+'</strong></div>').join('');let name=id=>accounts.find(a=>a.id===id)?.name||id;let counts=new Map;for(let m of [...plan.moves,...plan.archiveMoves]){let k=name(m.from)+' → '+name(m.to);counts.set(k,(counts.get(k)||0)+m.file.size)}let transfers=[...counts].map(([k,v])=>'<div class="summary-row"><span>'+esc(k)+'</span><strong>'+size(v)+'</strong></div>').join('');$('reviewBody').innerHTML='<div class="review-list"><h3>Proposed subscription changes</h3>'+(rows||'<p>No plan changes</p>')+'</div><div class="review-list"><h3>Planned copies and moves</h3>'+(transfers||'<p>No movements needed</p>')+'</div><p>Unique data archived: '+size(plan.archived)+'. Archive copies: '+plan.copies+' per item. Estimated recurring storage saving: '+money(plan.saving*12)+'/year. '+(plan.options.archiveCloud?'Offsite archive storage charge included; restore, operations and retention fees not included.':'')+'</p>'+((accounts.some(a=>a.marketMock&&a.kind==='disk'))?'<p>Illustrative one-time hardware cost: '+money(accounts.filter(a=>a.marketMock&&a.kind==='disk').reduce((s,a)=>s+a.acquisition,0))+' (excluded from recurring saving).</p>':'')+(plan.copies===1&&plan.archived?'<div class="notice">Single independent copy — at risk.</div>':'');$('reviewDialog').showModal()};
 $('exportBtn').onclick=()=>{if(!plan)return;let blob=new Blob([JSON.stringify({schema:'archive-canvas-optimise-demo/v1',synthetic:true,currency:'USD',plan,warning:'Preview only; no files verified or moved.'},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='archive-canvas-demo-plan.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+// Theme preference is UI-only: never store inventory, file names or scenario data.
+function setupTheme(root,button,storage){
+ let mode='dark';
+ try{if(storage?.getItem('archive-canvas-theme')==='light')mode='light'}catch{}
+ function apply(){
+  root.dataset.theme=mode;
+  button.setAttribute('aria-pressed',String(mode==='light'));
+  // Stable accessible name: pressed means the light theme is selected.
+ }
+ apply();
+ button.onclick=()=>{mode=mode==='light'?'dark':'light';apply();try{storage?.setItem('archive-canvas-theme',mode)}catch{}};
+}
+let themeStorage;try{themeStorage=window.localStorage}catch{}
+setupTheme(document.documentElement,$('themeToggle'),themeStorage);
+
 // A short, non-looping demonstration. Playback is purely synthetic and reuses
 // the same planner and block transitions as the interactive controls.
 let demoPlaying=false,demoTimer=0,demoGeneration=0;

@@ -103,7 +103,7 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
       if (!current(run) || run.importing.has(entry.id)) return;
       run.importing.add(entry.id); run.importError='';
       try {
-        const result=await request(run,'/api/icloud-inventory/'+encodeURIComponent(entry.id));
+        const result=await request(run,'/api/scan-owners/icloud-inventory/'+encodeURIComponent(entry.id));
         if (!current(run)) return;
         if(result.id!==entry.id || result.deviceId!==entry.deviceId)throw Error('Inventory changed');
         const item=hydrate(safeSnapshot({...fromIcloud(result.csv,result.name),
@@ -117,8 +117,9 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
         if(index>=0)sources[index]=item;
         selected.clear();page=0;tabKey='';rebuild(false);
         $('message').textContent='Existing iCloud video inventory imported locally. No cloud connection or deletion.';
-      } catch {
-        if (current(run)) run.importError='Could not import the detected inventory. It may be invalid or the drive may have changed.';
+      } catch(e) {
+        if (current(run) && e.status===403)stop(run,'Local scan session unavailable. '+stoppedNote+' Choose Discover devices to retry.');
+        else if (current(run)) run.importError='Could not import the detected inventory. It may be invalid or the drive may have changed.';
       } finally {
         run.importing.delete(entry.id);
         if (current(run)) refresh(run);
@@ -132,7 +133,7 @@ if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
       // authority to import a result.
       const requested = new Map(run.jobs);
       try {
-        const data = await request(run,'/api/devices');
+        const data = await request(run,'/api/scan-owners/devices');
         if (!current(run)) return;
         const available = new Set(data.devices.filter(d=>d.status!=='offline').map(d=>d.id));
         markOffline(s => !available.has(s.localDeviceId || s.localIcloudDeviceId));

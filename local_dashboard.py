@@ -77,6 +77,16 @@ def mounted_sources(home=None, volumes=None, internal=None):
 
 # Only the known archive layout is eligible. No arbitrary file browsing endpoint.
 MAX_INVENTORY_BYTES = 64 * 1024 * 1024
+INVENTORY_READ_CHUNK = 1024 * 1024
+
+
+class ScanOwnerRevoked(Exception):
+    """A scoped read lost consent before its result was released."""
+
+
+def no_checkpoint():
+    """Compatibility for legacy local callers, not a scoped consent check."""
+
 
 @contextmanager
 def inventory_directory(device, parts=("iCloud Archive", "Inventory")):
@@ -104,14 +114,17 @@ def file_signature(st):
     return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
 
 
-def icloud_inventories(devices):
+def icloud_inventories(devices, *, checkpoint=no_checkpoint):
     """Find newest matching inventory per mounted device; list metadata only."""
     found = {}
     for ident, device in devices.items():
+        checkpoint()
         try:
             with inventory_directory(device) as fd:
                 latest = None
+                checkpoint()
                 for name in os.listdir(fd):
+                    checkpoint()
                     if not (name.startswith("video-inventory-") and name.endswith(".csv")):
                         continue
                     try:
@@ -132,37 +145,55 @@ def icloud_inventories(devices):
                               "signature": file_signature(st)}
         except (OSError, OverflowError, ValueError):
             continue
+    checkpoint()
     return found
 
 
-def read_icloud_inventory(devices, ident):
-    inventory = icloud_inventories(devices).get(ident)
+def read_icloud_inventory(devices, ident, *, checkpoint=no_checkpoint):
+    checkpoint()
+    inventory = icloud_inventories(devices, checkpoint=checkpoint).get(ident)
     if inventory is None:
         return None
     device = devices[inventory["deviceId"]]
     try:
+        checkpoint()
         with inventory_directory(device) as directory:
+            checkpoint()
             fd = os.open(inventory["name"], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
             with os.fdopen(fd, "rb") as handle:
                 before = os.fstat(handle.fileno())
                 if not stat.S_ISREG(before.st_mode) or file_signature(before) != inventory["signature"]:
                     return None
-                data = handle.read(MAX_INVENTORY_BYTES + 1)
+                data = bytearray()
+                # Check consent between bounded reads, rather than reading
+                # the entire eligible CSV after a stop or idle expiry.
+                remaining = before.st_size + 1
+                while remaining:
+                    checkpoint()
+                    chunk = handle.read(min(INVENTORY_READ_CHUNK, remaining))
+                    if not chunk:
+                        break
+                    data.extend(chunk)
+                    remaining -= len(chunk)
+                checkpoint()
                 if len(data) != before.st_size or file_signature(os.fstat(handle.fileno())) != inventory["signature"]:
                     return None
+        checkpoint()
         return {"id": ident, "deviceId": inventory["deviceId"], "deviceName": inventory["deviceName"],
                 "name": inventory["name"], "modified": inventory["modified"], "csv": data.decode("utf-8-sig")}
     except (OSError, UnicodeError, ValueError):
         return None
 
 
-def release_audit_summaries(devices):
+def release_audit_summaries(devices, *, checkpoint=no_checkpoint):
     """Historical CLI evidence only: local metadata, no source or media reads."""
     summaries = []
     for ident, device in devices.items():
+        checkpoint()
         try:
             with inventory_directory(device, ("iCloud Archive", "Catalogue", "Release Audit")) as fd:
                 def read(name):
+                    checkpoint()
                     handle = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
                     with os.fdopen(handle,"rb") as f:
                         st=os.fstat(f.fileno())
@@ -178,7 +209,9 @@ def release_audit_summaries(devices):
                 except (OSError, ValueError, TypeError, AttributeError):
                     last=None
                 accepted=unknown=attempted=accepted_bytes=0
+                checkpoint()
                 for name in os.listdir(fd):
+                    checkpoint()
                     if not re.fullmatch(r"[0-9a-f]{64}\.attempt\.json",name):
                         continue
                     attempted+=1
@@ -196,6 +229,7 @@ def release_audit_summaries(devices):
                                   "attempted":attempted,"accepted":accepted,"acceptedBytes":accepted_bytes,"unknown":unknown})
         except OSError:
             continue
+    checkpoint()
     return summaries
 
 
@@ -286,28 +320,67 @@ class State:
             job["status"] = "cancelled"
         return job["status"]
 
+    def require_scan_owner(self, owner):
+        """Recheck an existing lease without renewing it or holding a filesystem lock."""
+        with self.lock:
+            if not isinstance(owner, str) or not self._owner_active(owner):
+                raise ScanOwnerRevoked()
+
     def devices(self):
+        # Legacy clients remain available until the browser migration is reviewed.
+        return self._devices(self._legacy_owner)
+
+    def scoped_devices(self, owner):
+        self.require_scan_owner(owner)
+        return self._devices(owner)
+
+    def _devices(self, owner):
+        legacy = owner is self._legacy_owner
+        def checkpoint():
+            if not legacy:
+                self.require_scan_owner(owner)
+        checkpoint()
         found, clouds = self.discover()
         with self.lock:
+            if not self._owner_active(owner):
+                raise ScanOwnerRevoked()
             for job in self.jobs.values():
                 if not self._matches(found, job) and job["status"] == "complete":
                     job["status"] = "failed"
                     job.pop("snapshot", None)
-            def legacy_status(ident):
+            def device_status(ident):
                 job = self.jobs.get(ident)
                 if not job:
                     return "ready"
                 if job["status"] in self.ACTIVE:
-                    return "scanning"  # busy, including scoped jobs; no result disclosed
-                return job["status"] if job["owner"] is self._legacy_owner else "ready"
+                    return "scanning"  # shared worker busy; no result disclosed
+                return job["status"] if legacy and job["owner"] is self._legacy_owner else "ready"
             devices = [{**{k:v for k,v in d.items() if k != "identity"},
-                        "status": legacy_status(i)} for i,d in found.items()]
-            for i, job in self.jobs.items():
-                if i not in found and job["owner"] is self._legacy_owner:
-                    devices.append({"id": i, "name": job["name"], "status": "offline"})
+                        "status": device_status(i)} for i,d in found.items()]
+            # Scoped tabs remember their own disconnected devices; don't
+            # expose offline legacy job names through scoped discovery.
+            if legacy:
+                for i, job in self.jobs.items():
+                    if i not in found and job["owner"] is self._legacy_owner:
+                        devices.append({"id": i, "name": job["name"], "status": "offline"})
+        checkpoint()
+        inventories = icloud_inventories(found, checkpoint=checkpoint)
+        checkpoint()
+        audits = release_audit_summaries(found, checkpoint=checkpoint)
+        checkpoint()
         return {"devices": devices, "clouds": clouds, "icloudInventories": [
             {k: v for k, v in info.items() if k != "signature"}
-            for info in icloud_inventories(found).values()], "releaseAudits":release_audit_summaries(found)}
+            for info in inventories.values()], "releaseAudits": audits}
+
+    def scoped_icloud_inventory(self, owner, ident):
+        def checkpoint():
+            self.require_scan_owner(owner)
+        checkpoint()
+        found, _ = self.discover()
+        checkpoint()
+        result = read_icloud_inventory(found, ident, checkpoint=checkpoint)
+        checkpoint()
+        return result
 
     def start(self, ident):
         # Compatibility for the current browser/HTTP API. New scoped jobs are
@@ -419,6 +492,17 @@ class Handler(BaseHTTPRequestHandler):
     def json(self, status, obj):
         self.send_data(status, json.dumps(obj).encode(), "application/json; charset=utf-8")
 
+    def scoped_read_result(self, owner, result):
+        self.server.state.require_scan_owner(owner)
+        status = 200 if result is not None else 404
+        obj = result if result is not None else {"error": "Inventory unavailable or changed"}
+        payload = json.dumps(obj).encode()
+        # A large inventory can take time to serialize. Never hold the owner
+        # lock across writes: an already-started response cannot be withdrawn,
+        # and the browser still discards responses after Stop discovery.
+        self.server.state.require_scan_owner(owner)
+        self.send_data(status, payload, "application/json; charset=utf-8")
+
     def valid_host(self):
         return self.headers.get_all("Host") == ["127.0.0.1:" + str(self.server.server_port)]
 
@@ -472,6 +556,14 @@ class Handler(BaseHTTPRequestHandler):
         state = self.server.state
         if path == "/api/scan-owners/status":
             return self.json(200, {"status": "active", "idleSeconds": state.owner_idle_seconds})
+        try:
+            if path == "/api/scan-owners/devices":
+                return self.scoped_read_result(owner, state.scoped_devices(owner))
+            inventory = re.fullmatch(r"/api/scan-owners/icloud-inventory/([0-9a-f]{32})", path)
+            if inventory:
+                return self.scoped_read_result(owner, state.scoped_icloud_inventory(owner, inventory.group(1)))
+        except ScanOwnerRevoked:
+            return self.json(403, {"error": "Scan owner required or expired"})
         match = re.fullmatch(r"/api/scan-jobs/([A-Za-z0-9_-]{32})(/snapshot)?", path)
         if match:
             job_id, snapshot = match.groups()

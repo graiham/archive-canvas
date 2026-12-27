@@ -6,6 +6,9 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+from contextlib import contextmanager
+import local_dashboard
 
 from connect_storage import local_snapshot
 from local_dashboard import State, make_server
@@ -97,6 +100,184 @@ class ScopedScanHTTPTests(unittest.TestCase):
         self.assertEqual(self.request("POST", "/api/scan-owners/close", owner=owner, headers=no_origin)[0], 403)
         self.assertEqual(self.discover_calls, [])
         self.assertEqual(self.state.jobs, {})
+
+    def setup_inventory(self):
+        archive = self.fixture.parent / "iCloud Archive" / "Inventory"
+        archive.mkdir(parents=True)
+        csv = archive / "video-inventory-fixture.csv"
+        csv.write_text("original_filename,size_bytes\nsynthetic.mov,5\n", encoding="utf-8")
+        return csv
+
+    def discovered_inventory(self, owner):
+        status, data = self.request("GET", "/api/scan-owners/devices", owner=owner)
+        self.assertEqual(status, 200)
+        self.assertEqual(len(data["icloudInventories"]), 1)
+        self.assertNotIn("csv", data["icloudInventories"][0])
+        return "/api/scan-owners/icloud-inventory/" + data["icloudInventories"][0]["id"]
+
+    def test_scoped_discovery_and_csv_guards(self):
+        self.setup_server()
+        csv = self.setup_inventory()
+        owner = self.open_owner()
+        paths = ("/api/scan-owners/devices", "/api/scan-owners/icloud-inventory/"+"0"*32)
+        for path in paths:
+            for invalid in (None, "wrong"):
+                self.assertEqual(self.request("GET", path, owner=invalid)[0], 403)
+            for h in ({**self.auth, "Origin":"https://evil.example"},
+                      {**self.auth, "Host":"evil.example"},
+                      {**self.auth, "X-Archive-Token":"wrong"}):
+                self.assertEqual(self.request("GET", path, owner=owner, headers=h)[0], 403)
+        self.assertEqual(self.request("GET", "/api/scan-owners/icloud-inventory/not-a-hash", owner=owner)[0], 404)
+        self.assertEqual(self.discover_calls, [])
+        path = self.discovered_inventory(owner)
+        status, result = self.request("GET", path, owner=owner)
+        self.assertEqual(status, 200)
+        self.assertEqual(result["csv"], csv.read_text())
+        self.assertNotIn("signature", result)
+        other = self.open_owner()
+        self.assertEqual(self.request("POST","/api/scan-owners/close",owner=owner)[0],200)
+        calls = len(self.discover_calls)
+        for p in (paths[0],path):
+            self.assertEqual(self.request("GET",p,owner=owner)[0],403)
+        self.assertEqual(len(self.discover_calls),calls)
+        self.assertEqual(self.request("GET",path,owner=other)[0],200)
+        self.assertEqual(self.request("GET","/api/devices")[0],200) # legacy compatibility
+        self.assertEqual(self.request("GET",path.replace("/scan-owners",""))[0],200)
+        self.assertEqual(csv.read_text(),"original_filename,size_bytes\nsynthetic.mov,5\n")
+
+    def test_scoped_discovery_hides_legacy_offline_job_names(self):
+        self.setup_server()
+        owner = self.open_owner()
+        self.assertTrue(self.state.start("fixture"))
+        self.wait_until(lambda:self.state.jobs["fixture"]["status"]=="complete")
+        self.state.discover = lambda: ({}, [])
+        status, scoped = self.request("GET","/api/scan-owners/devices",owner=owner)
+        self.assertEqual(status,200)
+        self.assertEqual(scoped["devices"],[])
+        status, legacy = self.request("GET","/api/devices")
+        self.assertEqual(status,200)
+        self.assertEqual(legacy["devices"],[{"id":"fixture","name":"Fixture disk","status":"offline"}])
+
+    def test_close_during_blocked_discovery_discards_without_further_reads(self):
+        self.setup_server()
+        self.setup_inventory()
+        owner = self.open_owner()
+        original = self.state.discover
+        entered, release = threading.Event(), threading.Event()
+        def discover():
+            entered.set()
+            if not release.wait(3):
+                raise RuntimeError("fixture timeout")
+            return original()
+        self.state.discover = discover
+        self.addCleanup(release.set)
+        result = []
+        with patch("local_dashboard.icloud_inventories", wraps=local_dashboard.icloud_inventories) as reader:
+            thread = threading.Thread(target=lambda: result.append(self.request("GET",
+                "/api/scan-owners/devices",owner=owner)),daemon=True)
+            thread.start()
+            self.assertTrue(entered.wait(2))
+            try:
+                self.assertEqual(self.request("POST","/api/scan-owners/close",owner=owner)[0],200)
+            finally:
+                release.set()
+            thread.join(2)
+            self.assertFalse(thread.is_alive())
+            self.assertEqual(result,[(403,{"error":"Scan owner required or expired"})])
+            reader.assert_not_called()
+
+    def test_expiry_during_audit_collection_discards_listing(self):
+        now = [0]
+        self.setup_server(clock=lambda: now[0], owner_idle_seconds=10)
+        self.setup_inventory()
+        owner = self.open_owner()
+        entered, release = threading.Event(), threading.Event()
+        def audits(devices, *, checkpoint):
+            entered.set()
+            if not release.wait(3):
+                raise RuntimeError("fixture timeout")
+            return [{"deviceName":"synthetic sensitive fixture"}]
+        self.addCleanup(release.set)
+        result = []
+        with patch("local_dashboard.release_audit_summaries",side_effect=audits):
+            thread = threading.Thread(target=lambda: result.append(self.request("GET",
+                "/api/scan-owners/devices",owner=owner)),daemon=True)
+            thread.start()
+            self.assertTrue(entered.wait(2))
+            now[0] = 10
+            try:
+                self.assertEqual(self.request("GET","/api/scan-owners/status",owner=owner)[0],403)
+            finally:
+                release.set()
+            thread.join(2)
+            self.assertFalse(thread.is_alive())
+            self.assertEqual(result,[(403,{"error":"Scan owner required or expired"})])
+
+    def test_close_during_chunked_csv_read_stops_before_next_chunk(self):
+        self.setup_server()
+        csv = self.setup_inventory()
+        owner, other = self.open_owner(), self.open_owner()
+        path = self.discovered_inventory(owner)
+        entered, release = threading.Event(), threading.Event()
+        real_fdopen = local_dashboard.os.fdopen
+        reads = []
+        @contextmanager
+        def slow_fdopen(*args, **kwargs):
+            with real_fdopen(*args, **kwargs) as handle:
+                class Reader:
+                    def fileno(self):
+                        return handle.fileno()
+                    def read(self, n):
+                        data = handle.read(n)
+                        reads.append(n)
+                        entered.set()
+                        if not release.wait(3):
+                            raise RuntimeError("fixture timeout")
+                        return data
+                yield Reader()
+        self.addCleanup(release.set)
+        result = []
+        with patch("local_dashboard.INVENTORY_READ_CHUNK",4), patch("local_dashboard.os.fdopen",slow_fdopen):
+            thread = threading.Thread(target=lambda: result.append(self.request("GET",path,owner=owner)),daemon=True)
+            thread.start()
+            self.assertTrue(entered.wait(2))
+            try:
+                self.assertEqual(self.request("POST","/api/scan-owners/close",owner=owner)[0],200)
+            finally:
+                release.set()
+            thread.join(2)
+            self.assertFalse(thread.is_alive())
+            self.assertEqual(result,[(403,{"error":"Scan owner required or expired"})])
+            self.assertEqual(reads,[4])
+        self.assertEqual(self.request("GET",path,owner=other)[1]["csv"],csv.read_text())
+
+    def test_close_during_json_serialization_suppresses_prepared_csv(self):
+        self.setup_server()
+        self.setup_inventory()
+        owner = self.open_owner()
+        path = self.discovered_inventory(owner)
+        entered, release = threading.Event(), threading.Event()
+        real_dumps = json.dumps
+        def slow_dumps(obj, *args, **kwargs):
+            value = real_dumps(obj,*args,**kwargs)
+            if isinstance(obj,dict) and "csv" in obj:
+                entered.set()
+                if not release.wait(3):
+                    raise RuntimeError("fixture timeout")
+            return value
+        self.addCleanup(release.set)
+        result = []
+        with patch("local_dashboard.json.dumps",side_effect=slow_dumps):
+            thread = threading.Thread(target=lambda: result.append(self.request("GET",path,owner=owner)),daemon=True)
+            thread.start()
+            self.assertTrue(entered.wait(2))
+            try:
+                self.assertEqual(self.request("POST","/api/scan-owners/close",owner=owner)[0],200)
+            finally:
+                release.set()
+            thread.join(2)
+            self.assertFalse(thread.is_alive())
+            self.assertEqual(result,[(403,{"error":"Scan owner required or expired"})])
 
     def test_exact_job_isolation_cancel_and_revoke(self):
         self.setup_server()

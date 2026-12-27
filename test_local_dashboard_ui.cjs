@@ -19,11 +19,11 @@ const ctx=vm.createContext({location:{hostname:'127.0.0.1',protocol:'http:'},doc
  if(path==='/api/scan-owners/status')return response({status:'active'});
  if(path==='/api/scan-owners/close')return response({status:'closed'});
  assert.equal(opts.headers['X-Archive-Owner'],owner);
- if(path==='/api/devices')return response({devices:[device],icloudInventories:entry?[entry]:[],releaseAudits:[{deviceId:'disk',deviceName:'Fixture drive',lastReview:{count:2,bytes:1000000,copies:1,time:'2026-01-01'},accepted:1,acceptedBytes:500000,unknown:1}],clouds:[{name:'Dropbox',detected:true,url:'https://www.dropbox.com/login'}]});
+ if(path==='/api/scan-owners/devices')return response({devices:[device],icloudInventories:entry?[entry]:[],releaseAudits:[{deviceId:'disk',deviceName:'Fixture drive',lastReview:{count:2,bytes:1000000,copies:1,time:'2026-01-01'},accepted:1,acceptedBytes:500000,unknown:1}],clouds:[{name:'Dropbox',detected:true,url:'https://www.dropbox.com/login'}]});
  if(path==='/api/scan-jobs'){assert.equal(JSON.parse(opts.body).id,'disk');post++;return response({jobId});}
  if(path===jobPath)return response({id:jobId,deviceId:'disk',status:'complete'});
  if(path===jobPath+'/snapshot')return response(snapshot);
- if(path==='/api/icloud-inventory/'+entry?.id){reads++;assert.equal(opts.headers['X-Archive-Token'],'test');return response({...entry,csv:'fixture.mov'});}
+ if(path==='/api/scan-owners/icloud-inventory/'+entry?.id){reads++;assert.equal(opts.headers['X-Archive-Token'],'test');return response({...entry,csv:'fixture.mov'});}
  throw Error(path);
 }});
 (async()=>{
@@ -32,7 +32,7 @@ const ctx=vm.createContext({location:{hostname:'127.0.0.1',protocol:'http:'},doc
  assert.deepEqual(requests,[]);assert.equal(tick,undefined);
  assert.equal($('local-status').textContent,'Discovery is off.');
  await $('local-discover').onclick();await flush();
- assert.deepEqual(requests,['/api/session','/api/scan-owners','/api/devices']);
+ assert.deepEqual(requests,['/api/session','/api/scan-owners','/api/scan-owners/devices']);
  assert.equal(post,0);assert.equal(reads,0);
  assert.equal(typeof tick,'function');
  const cards=$('local-device-cards');assert.equal(cards.children[0].children[0].textContent,'Fixture drive');

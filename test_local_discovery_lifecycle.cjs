@@ -31,7 +31,7 @@ function fixture({priorSources=[{demo:true}],initialStatus='ready',shared=makeSh
   }
   if(path==='/api/scan-owners/close'){shared.owners.delete(owner);return {status:'closed'};}
   if(path==='/api/scan-owners/status'){assert(shared.owners.has(owner));return {status:'active'};}
-  if(path==='/api/devices')return {devices:present?[{id:'disk',name:'Fixture drive',status:deviceStatus,quota:{used:1e6,total:2e6}}]:[],icloudInventories:present?[entry]:[],releaseAudits:[],clouds:[]};
+  if(path==='/api/scan-owners/devices')return {devices:present?[{id:'disk',name:'Fixture drive',status:deviceStatus,quota:{used:1e6,total:2e6}}]:[],icloudInventories:present?[entry]:[],releaseAudits:[],clouds:[]};
   if(path==='/api/scan-jobs'){
    assert(shared.owners.has(owner));lastJob=String(++shared.jobCount).padStart(32,'j');
    shared.jobs.set(lastJob,owner);return {jobId:lastJob};
@@ -40,7 +40,7 @@ function fixture({priorSources=[{demo:true}],initialStatus='ready',shared=makeSh
    assert.equal(shared.jobs.get(lastJob),owner);assert(shared.owners.has(owner));
    return path.endsWith('/snapshot')?snapshot():{id:lastJob,deviceId:'disk',status:'complete'};
   }
-  if(path==='/api/icloud-inventory/video1')return {...entry,csv:'fixture.mov'};
+  if(path==='/api/scan-owners/icloud-inventory/video1')return {...entry,csv:'fixture.mov'};
   throw Error(path);
  }
  const ctx=vm.createContext({
@@ -81,7 +81,7 @@ function assertStopped(f){
   const current=f.$('local-status').textContent;
   w.resolve({token:'old'});await first;
   assert.equal(f.timers.size,1);assert.equal(f.$('local-status').textContent,current);
-  assert.deepEqual(f.paths(),['/api/session','/api/session','/api/scan-owners','/api/devices']);
+  assert.deepEqual(f.paths(),['/api/session','/api/session','/api/scan-owners','/api/scan-owners/devices']);
   assert.equal(f.requests.at(-1).headers['X-Archive-Token'],'session-1');
   f.stop();assertStopped(f);
  }
@@ -95,12 +95,12 @@ function assertStopped(f){
   const local=f.ctx.sources.find(s=>s.localDeviceId),historical=f.ctx.sources.find(s=>s.localIcloudId);
   assert.equal(Plan.capacity(local),1e6);assert.equal(f.ctx.sources.length,3);
   const oldScan=f.scan(),oldIcloud=f.icloud(),oldTick=[...f.timers.values()][0];
-  const w=f.delay('/api/devices');const poll=f.tick();await flush();
+  const w=f.delay('/api/scan-owners/devices');const poll=f.tick();await flush();
   f.stop();assertStopped(f);
   assert.equal(Plan.capacity(local),null);assert(local.localOffline);assert.match(local.remote,/offline snapshot/);
   assert.equal(local.files.length,1);assert(historical.localOffline);assert.match(historical.remote,/offline snapshot/);
   assert.equal(Plan.capacity(manual),200);assert(!manual.localOffline);
-  assert.equal(f.calls.render,1);assert(f.requests.findLast(r=>r.path==='/api/devices').signal.aborted);assert.equal(f.requests.at(-1).path,'/api/scan-owners/close');assert(!f.requests.at(-1).signal);assert(f.requests.at(-1).keepalive);
+  assert.equal(f.calls.render,1);assert(f.requests.findLast(r=>r.path==='/api/scan-owners/devices').signal.aborted);assert.equal(f.requests.at(-1).path,'/api/scan-owners/close');assert(!f.requests.at(-1).signal);assert(f.requests.at(-1).keepalive);
   const n=f.paths().length;await oldScan.onclick();await oldIcloud.onclick();await oldTick();
   assert.equal(f.paths().length,n);
   await f.start();assert.equal(f.timers.size,1);assert.equal(f.scan().textContent,'Rescan');
@@ -132,7 +132,7 @@ function assertStopped(f){
  // completed snapshot as if it were the newly requested scan's result.
  {
   const f=fixture({initialStatus:'complete'});await f.start();
-  const old=f.data('/api/devices'),w=f.delay('/api/devices'),poll=f.tick();await flush();
+  const old=f.data('/api/scan-owners/devices'),w=f.delay('/api/scan-owners/devices'),poll=f.tick();await flush();
   await f.scan().onclick();await flush();
   w.resolve(response(old));await poll;
   assert(!f.paths().some(p=>p.endsWith('/snapshot')));assert(f.ctx.sources[0].demo);
@@ -143,17 +143,26 @@ function assertStopped(f){
  // parsed/imported, and a later opt-in still requires explicit selection.
  {
   const f=fixture();await f.start();
-  const w=f.delay('/api/icloud-inventory/video1'),read=f.icloud().onclick();await flush();
+  const w=f.delay('/api/scan-owners/icloud-inventory/video1'),read=f.icloud().onclick();await flush();
   f.stop();assertStopped(f);await f.start();
   w.resolve(response({...f.entry,csv:'fixture.mov'}));await read;
   assert.equal(f.calls.rebuild,0);assert(f.ctx.sources[0].demo);
   assert.equal(f.icloud().textContent,'Use existing inventory');f.stop();
  }
+ // Expiry on a historical CSV request stops immediately, without
+ // falling back to a shared-session route or silently continuing.
+ {
+  const f=fixture();await f.start();
+  const w=f.delay('/api/scan-owners/icloud-inventory/video1'),read=f.icloud().onclick();await flush();
+  w.resolve(response({},403));await read;assertStopped(f);
+  assert.equal(f.calls.rebuild,0);assert(f.ctx.sources[0].demo);
+  assert(!f.paths().includes('/api/icloud-inventory/video1'));
+ }
  // Poll failure invalidates discovered capacity, stops the timer, and allows
  // explicit re-consent; no automatic requests on failure.
  {
   const f=fixture();await f.start();await f.scan().onclick();await flush();
-  const local=f.ctx.sources[0],w=f.delay('/api/devices'),poll=f.tick();
+  const local=f.ctx.sources[0],w=f.delay('/api/scan-owners/devices'),poll=f.tick();
   await flush();w.reject(Error('fixture network failure'));await poll;assertStopped(f);
   assert.equal(Plan.capacity(local),null);assert.match(f.$('local-status').textContent,/Choose Discover devices to retry/);
   await f.start();assert.equal(f.timers.size,1);assert.equal(Plan.capacity(local),null);f.stop();
@@ -164,7 +173,7 @@ function assertStopped(f){
   const f=fixture(),w=f.delay('/api/scan-owners',phase),first=f.start();
   await flush();assert(w.used);const old=f.data('/api/scan-owners');
   f.stop();assertStopped(f);await f.start();const current=f.$('local-status').textContent;
-  const newOwner=f.requests.findLast(r=>r.path==='/api/devices').headers['X-Archive-Owner'];
+  const newOwner=f.requests.findLast(r=>r.path==='/api/scan-owners/devices').headers['X-Archive-Owner'];
   assert.notEqual(old.owner,newOwner);
   w.resolve(phase==='json'?old:response(old));await first;await flush();
   const close=f.requests.findLast(r=>r.path==='/api/scan-owners/close');
@@ -172,18 +181,18 @@ function assertStopped(f){
   assert.equal(close.headers['X-Archive-Token'],'session-1');assert(close.keepalive);
   assert(!close.signal);assert(!f.shared.owners.has(old.owner));assert(f.shared.owners.has(newOwner));
   assert.equal(f.$('local-status').textContent,current);assert.equal(f.timers.size,1);
-  assert.equal(f.paths().filter(p=>p==='/api/devices').length,1);f.stop();
+  assert.equal(f.paths().filter(p=>p==='/api/scan-owners/devices').length,1);f.stop();
  }
  // Independent heartbeat continues while device enumeration is blocked.
  // Expiry/403 requests stop discovery even if that poll never came back.
  {
   const f=fixture();await f.start();
-  const w=f.delay('/api/devices'),poll=f.tick();await flush();assert(w.used);
+  const w=f.delay('/api/scan-owners/devices'),poll=f.tick();await flush();assert(w.used);
   await f.tick();assert.equal(f.paths().filter(p=>p==='/api/scan-owners/status').length,2);
-  assert.equal(f.paths().filter(p=>p==='/api/devices').length,2);
+  assert.equal(f.paths().filter(p=>p==='/api/scan-owners/devices').length,2);
   const expired=f.delay('/api/scan-owners/status'),pulse=f.tick();await flush();
   expired.resolve(response({},403));await pulse;assertStopped(f);
-  w.resolve(response(f.data('/api/devices')));await poll;assertStopped(f);
+  w.resolve(response(f.data('/api/scan-owners/devices')));await poll;assertStopped(f);
  }
  // A lost job-acceptance reply must revoke the owner, not silently retry.
  {
@@ -219,8 +228,8 @@ function assertStopped(f){
  // closes only A even if B is waiting for its own result; both use exact IDs.
  {
   const shared=makeShared(),a=fixture({shared}),b=fixture({shared});await a.start();await b.start();
-  const oa=a.requests.findLast(r=>r.path==='/api/devices').headers['X-Archive-Owner'];
-  const ob=b.requests.findLast(r=>r.path==='/api/devices').headers['X-Archive-Owner'];
+  const oa=a.requests.findLast(r=>r.path==='/api/scan-owners/devices').headers['X-Archive-Owner'];
+  const ob=b.requests.findLast(r=>r.path==='/api/scan-owners/devices').headers['X-Archive-Owner'];
   assert.notEqual(oa,ob);
   await a.scan().onclick();await flush();assert.equal(a.calls.rebuild,1);
   await b.scan().onclick();await flush();assert.equal(b.calls.rebuild,1);

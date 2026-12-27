@@ -21,6 +21,7 @@ function tab(origin){
   location:{hostname:'127.0.0.1',protocol:'http:'},document:{createElement:()=>new Element()},
   window:{addEventListener(){}},AbortController,$,fmt:String,gb:String,sources:[{demo:true}],source:0,
   selected:new Set(),page:0,tabKey:'',hydrate:x=>x,safeSnapshot:x=>x,rebuild(){},render(){},
+  fromIcloud:csv=>({provider:'iCloud Photos',files:[{path:csv,sizeBytes:5}],quota:null}),
   setInterval:f=>{tick=f;return 1;},clearInterval:()=>{tick=undefined;},
   fetch:async(p,opts)=>{
    requests.push({path:p,owner:opts.headers?.['X-Archive-Owner']});
@@ -36,6 +37,8 @@ function tab(origin){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'ac-scoped-loopback-'));
  const disk=path.join(root,'disk');fs.mkdirSync(disk);
  const original=path.join(disk,'fixture.bin');fs.writeFileSync(original,'12345');
+ const inventoryDir=path.join(disk,'iCloud Archive','Inventory');fs.mkdirSync(inventoryDir,{recursive:true});
+ const csvPath=path.join(inventoryDir,'video-inventory-fixture.csv'),csv='original_filename,size_bytes\nsynthetic.mov,5\n';fs.writeFileSync(csvPath,csv);
  const hold=path.join(root,'hold'),entered=path.join(root,'entered'),cancelled=path.join(root,'cancelled');
  fs.writeFileSync(hold,'1');
  const py=spawn('python3',['-u','-c',`
@@ -62,7 +65,7 @@ with make_server(State(discover=lambda:({"fixture":device},[]),scan=scan)) as se
   const url=await new Promise((resolve,reject)=>{let out='';py.stdout.on('data',buf=>{out+=buf;if(out.includes('\n'))resolve(out.trim());});py.on('error',reject);py.on('exit',code=>reject(Error('Fixture server exited '+code)));});
   a=tab(url);b=tab(url);assert.equal(a.requests.length+b.requests.length,0);
   await a.start();await b.start();
-  const oa=a.requests.find(r=>r.path==='/api/devices').owner,ob=b.requests.find(r=>r.path==='/api/devices').owner;
+  const oa=a.requests.find(r=>r.path==='/api/scan-owners/devices').owner,ob=b.requests.find(r=>r.path==='/api/scan-owners/devices').owner;
   assert(oa&&ob);assert.notEqual(oa,ob);
   await a.scan().onclick();await until(()=>fs.existsSync(entered));
   a.stop();await until(()=>fs.existsSync(cancelled));assert(a.ctx.sources[0].demo);
@@ -70,15 +73,22 @@ with make_server(State(discover=lambda:({"fixture":device},[]),scan=scan)) as se
   fs.unlinkSync(hold);
   await until(async()=>{await b.tick();return b.scan()&&!b.scan().disabled;});
   await b.scan().onclick();await until(async()=>{await b.tick();return !b.ctx.sources[0].demo;});
-  assert.equal(b.ctx.sources[0].files[0].sizeBytes,5);
+  assert.equal(b.ctx.sources[0].files.find(f=>f.path==='fixture.bin').sizeBytes,5);
+  const importButton=b.$('local-icloud-cards').children[0].children[3];
+  assert.equal(importButton.textContent,'Use existing inventory');await importButton.onclick();
+  await until(()=>b.ctx.sources.some(s=>s.localIcloudId));
+  assert.equal(b.ctx.sources.find(s=>s.localIcloudId).files[0].path,csv);
+  assert.equal(fs.readFileSync(csvPath,'utf8'),csv);
   assert.equal(fs.readFileSync(original,'utf8'),'12345');
   for(const f of [a,b]){
-   assert(!f.requests.some(r=>r.path==='/api/scan'||r.path.startsWith('/api/inventory/')));
+   assert(!f.requests.some(r=>r.path==='/api/scan'||r.path==='/api/devices'||r.path.startsWith('/api/inventory/')||r.path.startsWith('/api/icloud-inventory/')));
    assert(f.requests.some(r=>r.path==='/api/scan-jobs'));
   }
   assert(a.requests.some(r=>r.path==='/api/scan-owners/close'&&r.owner===oa));
   assert(b.requests.some(r=>r.path.endsWith('/snapshot')&&r.owner===ob));
-  console.log('Actual loopback + VM DOM: separate tab owners, cooperative worker cancellation, independent successful scan and no legacy scan endpoints passed.');
+  assert(b.requests.some(r=>r.path.startsWith('/api/scan-owners/icloud-inventory/')&&r.owner===ob));
+  assert(!a.requests.some(r=>r.path.startsWith('/api/scan-owners/icloud-inventory/')));
+  console.log('Actual loopback + VM DOM: separate tab owners, cooperative worker cancellation, independent successful scan, scoped historical CSV and no legacy read/scan endpoints passed.');
  } finally{
   a?.stop();b?.stop();py.kill();
   await new Promise(resolve=>{if(py.exitCode!==null||py.signalCode!==null)resolve();else py.once('exit',resolve);});

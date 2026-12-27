@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archive Canvas · Create</title>
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; img-src 'self' data:; object-src 'none'; form-action 'none'; base-uri 'none'">
+<style>
+:root{font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#22343b;background:#f5f5f1;--teal:#217d80;--line:#dfe5e1}
+*{box-sizing:border-box}body{margin:0}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px clamp(16px,4vw,44px);background:white;border-bottom:1px solid var(--line)}a{color:#17676b;text-decoration:none;font-weight:650}a:hover{text-decoration:underline}main{max-width:1190px;margin:auto;padding:clamp(16px,4vw,42px)}h1{font-size:clamp(36px,5vw,60px);letter-spacing:-.055em;line-height:1.05;margin:10px 0}h2{font-size:24px;letter-spacing:-.035em;margin:10px 0}h3{margin:8px 0;font-size:19px}p{margin:8px 0}.muted,small{color:#516469}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:11px;color:var(--teal)}.section{padding:24px 0;border-top:1px solid var(--line);margin-top:24px}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}button,input,select{font:inherit}button,.file{border:1px solid #bdcfca;background:white;border-radius:9px;padding:10px 14px;font-weight:650;color:inherit;cursor:pointer}.file{display:inline-block;background:#163d40;color:white;border-color:#163d40}.file input{display:block;max-width:250px;font-size:12px;margin-top:5px}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #319f9f;outline-offset:3px}select{padding:8px;border:1px solid #bdcfca;background:white;border-radius:9px}.source-grid,.ideas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.source,.idea,.beat{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}.source{padding:10px}.source strong,.source small{display:block;overflow-wrap:anywhere}.thumbnail{aspect-ratio:16/10;border-radius:8px;background:#dcebe7;display:grid;place-items:center;overflow:hidden;color:#315751;text-align:center;font-size:12px}.thumbnail img{width:100%;height:100%;object-fit:cover}.thumbnail.sample{background:linear-gradient(155deg,#d4e9e6 0 45%,#567f87 46% 58%,#22616d 59%);color:white;text-shadow:0 0 4px #163d40;font-weight:700}.idea{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:16px;min-height:240px;color:#22343b;cursor:pointer}.idea[aria-pressed="true"]{border:2px solid #217d80;background:#edf7f4;padding:15px}.idea p{font-weight:400}.mix{display:flex;height:12px;margin:12px 0 8px;border-radius:9px;overflow:hidden;background:#e4ebe7}.mix span{height:100%;display:block}.original{background:#217d80}.enhancement{background:#d0a34a}.generated{background:#927abc}.legend{font-size:12px;color:#516469;line-height:1.65}.beat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.beat{padding:14px}.badge{font-size:11px;display:inline-block;border-radius:5px;padding:3px 7px;background:#dcebe7;color:#163d40;font-weight:bold}.badge.generated{background:#eae1f7;color:#503c6a}.badge.enhancement{background:#f6ebcd;color:#6a4e19}.provenance{font-size:12px;color:#516469}.note{background:#e9efeb;padding:12px 16px;border-radius:9px}.actions{font-size:13px}.foot{padding:20px 0;border-top:1px solid var(--line);color:#516469;font-size:13px} @media(max-width:840px){.source-grid,.ideas{grid-template-columns:repeat(2,minmax(0,1fr))}.beat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.source-grid,.ideas,.beat-grid{grid-template-columns:1fr}.idea{min-height:unset}header{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header><a href="optimise_v2.html">← Archive Canvas</a><span class="eyebrow">Create · local planning preview</span></header>
+<main>
+<p class="eyebrow">Story studio / 01</p><h1>Turn memories into stories.</h1>
+<p class="muted">Choose a creative direction before touching the originals. Compare an authentic edit with a more cinematic interpretation.</p>
+<section class="section" aria-labelledby="sources-title">
+<h2 id="sources-title">1. The source collection</h2><p id="source-summary" class="muted" aria-live="polite"></p>
+<div class="controls">
+<label class="file">Choose photos<input id="localPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<button id="restoreSample" type="button">Reset sample</button>
+<label>Format <select id="format"><option value="reel">30s reel</option><option value="weekly">90s recap</option><option value="long">3min story</option></select></label>
+</div>
+<p class="actions">Up to 12 local JPEG, PNG or WebP photos, 8 MB each. They stay in this browser tab. Capture dates and locations are not inferred from filenames; no originals are modified.</p>
+<div id="sourceGrid" class="source-grid"></div>
+</section>
+<section class="section" aria-labelledby="ideas-title">
+<h2 id="ideas-title">2. Choose a treatment</h2><p class="muted">Four options for the same collection. The mixes below are planned screen time, not a completed edit.</p>
+<div id="ideas" class="ideas" role="group" aria-label="Creative direction"></div>
+</section>
+<section class="section" aria-labelledby="story-title">
+<h2 id="story-title">3. Storyboard</h2><p id="planSummary" aria-live="polite"></p><div id="storyboard" class="beat-grid"></div>
+<p class="note">Generated or enhanced scenes are proposals only. Exact place, period, object geometry or events require separate reference verification. A generated aerial shot is not evidence of a flight having taken place.</p>
+</section>
+<div class="foot">Planning only · No upload, generation, publication, archive movement or deletion. Refreshing this page clears imported photos.</div>
+</main>
+<script src="story_studio.js"></script>
+</body></html>

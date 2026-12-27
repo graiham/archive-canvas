@@ -24,7 +24,7 @@ from connect_storage import local_snapshot, ScanCancelled
 BASE = Path(__file__).resolve().parent / "prototypes"
 STATIC = {"optimise_v2.html", "manual_storage.html", "manual_scenario.js",
           "archive_canvas_v2.html", "storage_plan.html", "cloud_inventory.html",
-          "real_archive_plan.js", "local_dashboard.js"}
+          "real_archive_plan.js", "local_dashboard.js", "story_studio.html", "story_studio.js"}
 PROVIDERS = {"Dropbox": "https://www.dropbox.com/login",
              "Google Drive": "https://drive.google.com/",
              "OneDrive": "https://onedrive.live.com/",

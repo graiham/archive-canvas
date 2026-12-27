@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 import shutil
 import sys
 import threading
+import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -203,36 +204,66 @@ class State:
     # Retain at most the latest job per device, as in the legacy adapter.
     ACTIVE = {"scanning", "cancelling"}
     MAX_SCAN_OWNERS = 32
+    SCAN_OWNER_IDLE_SECONDS = 120
 
-    def __init__(self, discover=mounted_sources, scan=local_snapshot):
+    def __init__(self, discover=mounted_sources, scan=local_snapshot, *,
+                 clock=time.monotonic, owner_idle_seconds=SCAN_OWNER_IDLE_SECONDS):
         self.discover, self.scan = discover, scan
         self.token = secrets.token_urlsafe(32)
         self.lock = threading.Lock()
         self.jobs = {}
         self._legacy_owner = object()
-        self._scan_owners = set()
+        self._scan_owners = {}  # capability -> monotonic idle deadline
+        self._clock = clock
+        self.owner_idle_seconds = owner_idle_seconds
 
     def open_scan_owner(self):
-        """Internal capability for one explicit discovery opt-in; not an HTTP route yet."""
+        """Capability for one explicit discovery opt-in, with a renewable idle lease."""
         with self.lock:
+            self._expire_locked()
             if len(self._scan_owners) >= self.MAX_SCAN_OWNERS:
                 return None
             owner = secrets.token_urlsafe(32)
-            self._scan_owners.add(owner)
+            self._scan_owners[owner] = self._clock() + self.owner_idle_seconds
             return owner
 
+    def _revoke_locked(self, owner):
+        del self._scan_owners[owner]
+        for job in self.jobs.values():
+            if job["owner"] == owner:
+                self._cancel_locked(job)
+
+    def _expire_locked(self):
+        now = self._clock()
+        for owner, deadline in list(self._scan_owners.items()):
+            if now >= deadline:
+                self._revoke_locked(owner)
+
+    def expire_scan_owners(self):
+        """Periodic server maintenance, even when no clients are polling."""
+        with self.lock:
+            self._expire_locked()
+
     def _owner_active(self, owner):
-        return owner is self._legacy_owner or (isinstance(owner, str) and owner in self._scan_owners)
+        if owner is self._legacy_owner:
+            return True
+        self._expire_locked()
+        return isinstance(owner, str) and owner in self._scan_owners
+
+    def touch_scan_owner(self, owner):
+        """Renew only a currently valid scoped capability, never resurrect one."""
+        with self.lock:
+            if not isinstance(owner, str) or not self._owner_active(owner):
+                return False
+            self._scan_owners[owner] = self._clock() + self.owner_idle_seconds
+            return True
 
     def close_scan_owner(self, owner):
         """Revoke future starts and results, even for an accepted start whose ID was lost."""
         with self.lock:
-            if not isinstance(owner, str) or owner not in self._scan_owners:
+            if not isinstance(owner, str) or not self._owner_active(owner):
                 return False
-            self._scan_owners.remove(owner)
-            for job in self.jobs.values():
-                if job["owner"] == owner:
-                    self._cancel_locked(job)
+            self._revoke_locked(owner)
             return True
 
     def _find_job_locked(self, owner, job_id):
@@ -327,7 +358,7 @@ class State:
         with self.lock:
             # Cancellation wins even if the scan returned just before the
             # final lock. No partial or cancelled result enters the catalogue.
-            if job["cancel"].is_set() or not self._owner_active(job["owner"]):
+            if not self._owner_active(job["owner"]) or job["cancel"].is_set():
                 status = "cancelled"
             job["status"] = status
             if status == "complete":
@@ -389,16 +420,114 @@ class Handler(BaseHTTPRequestHandler):
         self.send_data(status, json.dumps(obj).encode(), "application/json; charset=utf-8")
 
     def valid_host(self):
-        return self.headers.get("Host") == "127.0.0.1:" + str(self.server.server_port)
+        return self.headers.get_all("Host") == ["127.0.0.1:" + str(self.server.server_port)]
+
+    def valid_origin(self, *, required):
+        origins = self.headers.get_all("Origin")
+        return (origins is None and not required) or origins == [
+            f"http://127.0.0.1:{self.server.server_port}"]
+
+    def valid_token(self):
+        values = self.headers.get_all("X-Archive-Token") or []
+        return (len(values) == 1 and values[0].isascii()
+                and secrets.compare_digest(values[0], self.server.state.token))
+
+    def scan_owner(self):
+        values = self.headers.get_all("X-Archive-Owner") or []
+        owner = values[0] if len(values) == 1 else None
+        if owner is not None and self.server.state.touch_scan_owner(owner):
+            return owner
+        return None
+
+    @staticmethod
+    def scoped_path(path):
+        return path.startswith(("/api/scan-owners", "/api/scan-jobs"))
+
+    def scoped_body(self):
+        lengths = self.headers.get_all("Content-Length") or []
+        if (self.headers.get_all("Content-Type") != ["application/json"]
+                or self.headers.get("Transfer-Encoding") is not None
+                or len(lengths) != 1 or not lengths[0].isascii()
+                or not lengths[0].isdigit()):
+            raise ValueError()
+        length = int(lengths[0])
+        if not 0 < length <= 1024:
+            raise ValueError()
+        raw = self.rfile.read(length)
+        if len(raw) != length:
+            raise ValueError()
+        body = json.loads(raw)
+        if not isinstance(body, dict):
+            raise ValueError()
+        return body
+
+    def scoped_get(self, path):
+        if not self.valid_origin(required=False) or not self.valid_token():
+            return self.json(403, {"error": "Local session required"})
+        if self.path != path:
+            return self.json(404, {"error": "Not found"})
+        owner = self.scan_owner()
+        if owner is None:
+            return self.json(403, {"error": "Scan owner required or expired"})
+        state = self.server.state
+        if path == "/api/scan-owners/status":
+            return self.json(200, {"status": "active", "idleSeconds": state.owner_idle_seconds})
+        match = re.fullmatch(r"/api/scan-jobs/([A-Za-z0-9_-]{32})(/snapshot)?", path)
+        if match:
+            job_id, snapshot = match.groups()
+            result = state.job_snapshot(owner, job_id) if snapshot else state.job_status(owner, job_id)
+            if result is not None:
+                return self.json(200, result)
+        return self.json(404, {"error": "Scan job or result unavailable"})
+
+    def scoped_post(self, path):
+        if self.path != path:
+            return self.json(404, {"error": "Not found"})
+        try:
+            body = self.scoped_body()
+            if path == "/api/scan-jobs":
+                if set(body) != {"id"} or not isinstance(body["id"], str) or not body["id"]:
+                    raise ValueError()
+            elif body:
+                raise ValueError()
+        except (ValueError, TypeError, RecursionError):
+            return self.json(400, {"error": "Invalid scan request"})
+        state = self.server.state
+        if path == "/api/scan-owners":
+            owner = state.open_scan_owner()
+            if owner is None:
+                return self.json(409, {"error": "Too many active scan owners"})
+            return self.json(201, {"owner": owner, "idleSeconds": state.owner_idle_seconds})
+        owner = self.scan_owner()
+        if owner is None:
+            return self.json(403, {"error": "Scan owner required or expired"})
+        if path == "/api/scan-owners/close":
+            if state.close_scan_owner(owner):
+                return self.json(200, {"status": "closed"})
+            return self.json(403, {"error": "Scan owner required or expired"})
+        if path == "/api/scan-jobs":
+            job_id = state.start_job(owner, body["id"])
+            if job_id is not None:
+                return self.json(202, {"jobId": job_id})
+            return self.json(409, {"error": "Device unavailable, owner expired or another scan in progress"})
+        match = re.fullmatch(r"/api/scan-jobs/([A-Za-z0-9_-]{32})/cancel", path)
+        if match:
+            result = state.cancel_job(owner, match.group(1))
+            if result is not None:
+                return self.json(200, {"status": result})
+        return self.json(404, {"error": "Scan job unavailable"})
 
     def do_GET(self):
         if not self.valid_host():
             return self.json(403, {"error": "Local host only"})
         path = urlsplit(self.path).path
+        if self.scoped_path(path):
+            return self.scoped_get(path)
         if path == "/api/session":
+            if not self.valid_origin(required=False):
+                return self.json(403, {"error": "Local session required"})
             return self.json(200, {"token": self.server.state.token})
-        if (path == "/api/devices" or path.startswith(("/api/inventory/", "/api/icloud-inventory/"))) and not secrets.compare_digest(
-                self.headers.get("X-Archive-Token", ""), self.server.state.token):
+        if (path == "/api/devices" or path.startswith(("/api/inventory/", "/api/icloud-inventory/"))) and not self.valid_token():
             return self.json(403, {"error": "Local session required"})
         if path == "/api/devices":
             return self.json(200, self.server.state.devices())
@@ -415,9 +544,11 @@ class Handler(BaseHTTPRequestHandler):
         return self.send_data(200, (BASE / name).read_bytes(), mimetypes.guess_type(name)[0] or "text/plain")
 
     def do_POST(self):
-        if (not self.valid_host() or self.headers.get("Origin") != "http://" + self.headers.get("Host", "")
-                or not secrets.compare_digest(self.headers.get("X-Archive-Token", ""), self.server.state.token)):
+        if not self.valid_host() or not self.valid_origin(required=True) or not self.valid_token():
             return self.json(403, {"error": "Local session required"})
+        path = urlsplit(self.path).path
+        if self.scoped_path(path):
+            return self.scoped_post(path)
         if self.path != "/api/scan" or self.headers.get("Content-Type") != "application/json":
             return self.json(404, {"error": "Not found"})
         try:
@@ -434,8 +565,13 @@ class Handler(BaseHTTPRequestHandler):
         return self.json(409, {"error": "Device unavailable or another scan in progress"})
 
 
+class LocalServer(ThreadingHTTPServer):
+    def service_actions(self):
+        self.state.expire_scan_owners()
+
+
 def make_server(state=None):
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server = LocalServer(("127.0.0.1", 0), Handler)
     server.state = state or State()
     return server
 

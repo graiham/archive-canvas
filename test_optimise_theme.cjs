@@ -40,3 +40,21 @@ for(const css of [dark,light]){
  assert(contrast(v['warning'],v['notice'])>=4.5);
 }
 console.log('Theme: dark default, saved light preference, invalid/unavailable storage, keyboard button state and core contrast pairs passed.');
+
+// Observatory surfaces must stay legible in both themes; rim effects must
+// never intercept file/tier input. This checks tokens and structure, not pixels.
+const observatory=html.split('/* D5b — Observatory art direction:')[1];
+assert.ok(observatory);
+const obsDark=observatory.match(/:root\s*\{([\s\S]*?)\}/)[1];
+const obsLight=observatory.match(/:root\[data-theme="light"\]\s*\{([\s\S]*?)\}/)[1];
+for(const [themeCss,stageCss] of [[dark,obsDark],[light,obsLight]]){
+  const read=(css,token)=>css.match(new RegExp('--'+token+':#([0-9a-f]{6})(?![0-9a-f])','i'))[1];
+  for(const fg of ['ink','muted','teal','risk']) for(const bg of ['observatory-deep','observatory-upper']){
+    assert(contrast(read(themeCss,fg),read(stageCss,bg))>=4.5,fg+' on '+bg);
+  }
+}
+assert.match(observatory,/\.account \.cylinder::after\s*\{[^}]*pointer-events:none/);
+assert.match(observatory,/\.account \.cylinder::before,\.account \.cylinder::after\s*\{display:none\}/);
+assert.ok(html.indexOf('id="canvas"')<html.indexOf('id="advancedSettings"'));
+assert.match(html,/class="preview-disclaimer">Simulation only\. No subscriptions or files changed\./);
+console.log('Observatory: stage contrast, decorative input safety, narrow strip rendering and preview disclaimer passed.');

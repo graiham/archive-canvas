@@ -227,6 +227,184 @@ input[type=checkbox],input[type=range]{accent-color:var(--teal)}
 :root[data-theme="light"]{--glass:#ffffffdb;--wash-a:#c0d9e5ad;--wash-b:#ddd0ed9c;--tri-a:#edb3a5;--tri-b:#d1c5e8;--tri-c:#a2d5cf}
 .panel{box-shadow:inset 0 1px 0 #e3f1ff11,0 16px 49px var(--shadow)}
 
+/* D5b — Observatory art direction: real, interactive glass vessels, not a flat card dashboard.
+   The only decorative layers are pointer-transparent; file and tier geometry stays owned by the renderer. */
+:root {
+  --observatory-deep:#100c1b;
+  --observatory-upper:#231a35;
+  --observatory-rim:#cdbbec;
+  --observatory-rim-faint:#d7bcff42;
+  --observatory-reflection:#d7bcff22;
+  --observatory-shadow:#07030ded;
+  --observatory-floor:#8e60b826;
+  --observatory-cell-edge:#f2eaff9c;
+  --observatory-cell-shade:#100b262a;
+  --observatory-accent:#c8a7f4;
+}
+:root[data-theme="light"] {
+  --observatory-deep:#edf0f6;
+  --observatory-upper:#f9fbfd;
+  --observatory-rim:#6d7795;
+  --observatory-rim-faint:#7e87a44c;
+  --observatory-reflection:#ffffffd9;
+  --observatory-shadow:#43516a24;
+  --observatory-floor:#a5accb3d;
+  --observatory-cell-edge:#ffffffe0;
+  --observatory-cell-shade:#3f47601c;
+  --observatory-accent:#705497;
+}
+body {
+  background:radial-gradient(ellipse at 50% -16%,var(--observatory-floor),transparent 65%),var(--paper);
+}
+header {background:var(--layer);box-shadow:none}
+.intro h1 {font-weight:670;letter-spacing:-.055em}
+.demo-entry {background:transparent;box-shadow:none;backdrop-filter:none}
+.demo-entry .start-storage {border-radius:999px}
+.panel {background:var(--surface);box-shadow:0 22px 65px var(--shadow)}
+.toolbar {border-bottom:1px solid var(--line)}
+.strategy {background:transparent;box-shadow:none}
+.strategy-totals {border-color:var(--line)}
+.strategy-totals #topSaving {font-weight:670;letter-spacing:-.072em}
+.presets button {border-radius:8px;background:transparent}
+.presets button[aria-pressed=true] {background:var(--soft)}
+.canvas-scroll {
+  position:relative;
+  background:
+    radial-gradient(ellipse at 50% 103%,var(--observatory-floor),transparent 58%),
+    linear-gradient(180deg,var(--observatory-upper),var(--observatory-deep) 72%);
+  border-block:1px solid var(--observatory-rim-faint);
+}
+.account {color:var(--ink)}
+.account-title {font-weight:650}
+.account .price-control {font-weight:650;letter-spacing:-.055em}
+.account .cylinder {
+  --vessel-accent:color-mix(in srgb,var(--accent) 40%,var(--observatory-rim));
+  background:linear-gradient(90deg,
+     var(--observatory-reflection) 0%,transparent 10%,
+     transparent 83%,var(--observatory-reflection) 100%),
+     linear-gradient(180deg,var(--observatory-upper),var(--observatory-deep));
+  border:1px solid var(--vessel-accent);
+  box-shadow:inset 7px 0 17px var(--observatory-reflection),
+     inset -7px 0 17px var(--observatory-reflection),
+     0 13px 18px -10px var(--observatory-shadow),
+     0 0 17px -6px var(--vessel-accent);
+  border-radius:47% / 7%;
+}
+.account .cylinder::before {
+  border:1.5px solid var(--vessel-accent);
+  background:radial-gradient(ellipse at 50% 100%,var(--observatory-reflection),var(--observatory-upper) 72%);
+  box-shadow:inset 0 0 8px var(--observatory-reflection),0 0 9px var(--observatory-rim-faint);
+}
+.account .cylinder::after {
+  content:"";position:absolute;bottom:-1px;left:-1px;right:-1px;height:23px;
+  border:1px solid var(--vessel-accent);border-top-color:transparent;
+  border-radius:50%;box-shadow:0 4px 12px -4px var(--vessel-accent);
+  pointer-events:none;z-index:1;
+}
+.account .block {
+  border-radius:1.5px;
+  background:linear-gradient(135deg,#fff2,transparent 42%,var(--observatory-cell-shade)),var(--block);
+  box-shadow:inset 0 0 0 .65px var(--observatory-cell-edge),inset 0 -2px 3px var(--observatory-cell-shade);
+}
+.account .block.protected {background:repeating-linear-gradient(135deg,#8c9eab 0 4px,#b3c0c8 4px 8px)}
+.account .block.hot.protected {background:repeating-linear-gradient(135deg,#df796b 0 6px,#f3a398 6px 9px)}
+.account .block.warm.protected {background:repeating-linear-gradient(135deg,#e5b16f 0 6px,#f6d7ae 6px 9px)}
+.account .block.cold.protected {background:repeating-linear-gradient(135deg,#77b9bf 0 6px,#a9d4d8 6px 9px)}
+.account .block.deep.protected {background:repeating-linear-gradient(135deg,#756db0 0 6px,#b2acd4 6px 9px)}
+.account .block.existing {background:#9eabb8}
+.account .block.unknown {background:repeating-linear-gradient(135deg,#8495a4 0 4px,#b2c0c8 4px 8px)!important}
+.account .block:hover,.account .block:focus-visible {filter:brightness(1.18)}
+.account.suggested {background:transparent;border:1px dashed var(--observatory-rim-faint)}
+.account .tier.target {border-color:var(--teal)}
+.account .tier.active-tier {border-color:var(--observatory-rim)}
+.add-account .add-circle {
+  border:1px solid var(--observatory-rim);color:var(--observatory-accent);
+  background:var(--observatory-reflection);box-shadow:0 0 18px var(--observatory-floor);
+}
+.legend {background:var(--surface)}
+@media(min-width:1001px) {
+  .shell {max-width:1232px;padding-top:24px;grid-template-columns:minmax(0,1fr) 330px}
+  .intro h1 {font-size:clamp(1.8rem,3vw,2.4rem);max-width:none}
+  .intro p {max-width:44ch;margin-top:4px}
+  .intro .spend {border-left:1px solid var(--line);padding-left:18px}
+  .demo-entry {border:0;align-content:center;padding:0 0 0 12px}
+  .demo-entry #demoStatus {line-height:1.4}
+  .toolbar {padding:9px 20px}
+  .strategy {grid-template-columns:228px minmax(0,1fr) 252px;gap:22px;padding:13px 22px 15px}
+  .tri-wrap {max-width:216px}
+  .triangle-col h3 {font-weight:600;font-size:.875rem}
+  .strategy-choice h3 {font-size:1.08rem}
+  .strategy-choice .presets {grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
+  .strategy-choice .presets button {min-height:37px}
+  .strategy-totals {padding-left:17px;gap:5px 12px}
+  .strategy-totals #topSaving {font-size:3.2rem;line-height:1}
+  .strategy-totals .mini-cost {font-size:1.15rem}
+  .strategy-totals .small-note {line-height:1.25}
+  .advanced-settings>summary {padding:9px 22px}
+  .canvas-scroll {padding:18px 18px 15px}
+  .canvas {gap:8px}
+  .account {padding:4px 3px 12px;gap:4px}
+  .account-title {min-height:30px;height:30px}
+  .account-title .account-name {font-size:.8125rem}
+  .account .price-control {font-size:clamp(1.12rem,1.8vw,1.55rem);min-height:30px}
+  .account .current-tier {height:23px;min-height:23px}
+  .cylinder-wrap {height:calc(clamp(255px,32vh,330px) + 25px);padding-top:25px}
+  .account .cylinder {height:clamp(255px,32vh,330px);width:min(100%,164px)}
+  .account .amount {font-size:1.16rem;margin-top:7px}
+  .account .status {font-size:.72rem}
+  .legend {padding:11px 20px}
+  .results {margin-top:20px}
+}
+@media(min-width:761px) and (max-width:1000px) {
+  .account .cylinder {height:265px}
+  .cylinder-wrap {height:290px}
+}
+@media(max-width:760px) {
+  .strategy {background:var(--surface);box-shadow:0 6px 16px var(--shadow)}
+  .canvas-scroll {padding:12px 9px}
+  .account,.account.suggested {background:transparent;border-color:var(--observatory-rim-faint);padding:10px 9px;grid-template-rows:auto 34px auto}
+  .account .cylinder-wrap,.account .cylinder {height:34px}
+  .account .cylinder {border-radius:6px;box-shadow:inset 0 0 9px var(--observatory-reflection)}
+  .account .cylinder::before,.account .cylinder::after {display:none}
+  .account-title,.account .price-control {min-height:34px}
+  .add-account .add-circle {box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  .account .block,.account .cylinder,.add-account .add-circle {animation:none!important;transition:none!important}
+}
+
+
+/* The observatory has one stage. Keep secondary preferences out of the file viewport. */
+.preview-disclaimer{margin:0;padding:0 20px 10px;color:var(--muted);font-size:.75rem}
+.advanced-settings{border-top:1px solid var(--line)}
+@media(min-width:1001px){
+  .shell{padding-top:17px}
+  .intro,.demo-entry{margin-bottom:11px}
+  .intro h1{font-size:clamp(1.8rem,3vw,2.3rem)}
+  .toolbar{padding-block:7px}
+  .strategy{padding:10px 20px;gap:19px;grid-template-columns:207px minmax(0,1fr) 270px}
+  .tri-wrap{max-width:190px}
+  .strategy-choice .presets{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:7px 0}
+  .strategy-choice .presets button{font-size:.75rem;padding:5px 6px;min-height:48px}
+  .strategy-choice .presets .preset-est{font-size:.625rem;line-height:1.2}
+  .strategy-choice .weights{margin:6px 0}
+  .strategy-totals{gap:3px 12px;padding-block:0}
+  .strategy-totals #topSaving{font-size:3rem}
+  .strategy-totals .mini-cost{margin:2px 0 0;line-height:1.1}
+  .strategy-totals small{font-size:.6875rem;line-height:1.18}
+  .strategy-totals .small-note{font-size:.6875rem}
+  .canvas-scroll{padding-block:12px}
+  .account .price-control{font-size:1.35rem;line-height:1.1;min-height:27px}
+  .account-title .account-name{font-size:.75rem}
+  .account .tier-control{line-height:1.1;height:22px;min-height:22px}
+  .account .current-tier{order:1;height:auto;min-height:0;margin-top:2px}
+  .account .tier-switch,.account .tier-meta{order:2}
+  .account .cylinder-wrap{height:calc(clamp(255px,31vh,320px) + 25px)}
+  .account .cylinder{height:clamp(255px,31vh,320px)}
+  .account .amount{margin-top:4px}
+}
+@media(max-width:760px){.preview-disclaimer{padding-inline:12px}}
+
 </style></head>
 <body>
 <header><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="7" height="16" rx="3"/><rect x="14" y="4" width="7" height="16" rx="3"/><path d="M8 12h8m-3-3 3 3-3 3"/></svg></span>Archive Canvas</div><nav class="nav"><a class="active" href="optimise_v2.html">Optimise</a><a href="cloud_inventory.html">Real inventory</a><a href="archive_canvas_v2.html">Transfer</a><a href="storage_plan.html">Library & restore</a></nav><button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>Light mode</span></button></header>
@@ -249,8 +427,11 @@ input[type=checkbox],input[type=range]{accent-color:var(--teal)}
 <g id="demoCursor" class="demo-cursor" aria-hidden="true"><path d="M0 0 L3 23 L9 15 L17 18 L0 0 Z" fill="#163d40" stroke="white" stroke-width="1.5" stroke-linejoin="round"/></g></svg></div></div>
 <div class="strategy-choice"><h3 id="strategyName">Recommended</h3><p>Drag toward what matters to you. Files reorganise in real time.</p><div class="presets"><button data-preset="recommended" aria-pressed="true" title="Recommended balance">Optimal</button><button data-preset="saving">Max saving</button><button data-preset="speed">Cloud + savings</button><button data-preset="safe">Max protection</button></div>
 <div class="weights"><div class="weight-row"><span>Cost</span><div class="weight-track"><i id="costBar" style="background:#df8b79"></i></div><strong id="costPct"></strong></div><div class="weight-row"><span>Safety</span><div class="weight-track"><i id="safeBar" style="background:#a493cb"></i></div><strong id="safePct"></strong></div><div class="weight-row"><span>Accessibility</span><div class="weight-track"><i id="accessBar" style="background:#78b9ab"></i></div><strong id="accessPct"></strong></div></div><p id="recommendDetail" class="recommend-detail" title="Prototype uses simulated last-access and recent-use frequency. A real scanner must distinguish user operations from background indexing, and treat missing or unreliable access history as unknown."></p></div>
-<div class="strategy-totals"><div><small>Estimated annual saving</small><strong id="topSaving">—</strong><small id="topMonthly">—</small></div><div><small>New hardware · one off</small><strong class="mini-cost" id="topHardware">—</strong></div><div><small>First year net · incl. setup</small><strong class="mini-cost" id="topNet">—</strong></div><label class="cost-horizon">Cost horizon <select id="horizon"><option value="1" selected>1 year</option><option value="3">3 years</option><option value="5">5 years</option></select></label><p id="horizonReadout" class="small-note"></p><p class="small-note">Simulation only. No subscriptions or files changed.</p></div>
+<div class="strategy-totals"><div><small>Estimated annual saving</small><strong id="topSaving">—</strong><small id="topMonthly">—</small></div><div><small>New hardware · one off</small><strong class="mini-cost" id="topHardware">—</strong></div><div><small>First year net · incl. setup</small><strong class="mini-cost" id="topNet">—</strong></div><label class="cost-horizon">Cost horizon <select id="horizon"><option value="1" selected>1 year</option><option value="3">3 years</option><option value="5">5 years</option></select></label><p id="horizonReadout" class="small-note"></p></div>
 </div>
+
+<div class="canvas-scroll"><div class="canvas" id="canvas"></div></div>
+<div class="legend"><span><i style="background:var(--mint)"></i>Cloud originals</span><span><i style="background:var(--coral)"></i>iCloud media</span><span><i style="background:var(--violet)"></i>Dropbox projects</span><span><i style="background:#a6b6b3"></i>Protected / immovable</span><span class="spacer"></span><span>Each block = one synthetic file or project</span></div>
 <details class="advanced-settings" id="advancedSettings" open><summary>Storage preferences &amp; backup policy</summary><div class="controls">
 <div class="field"><label for="age">Keep newly created files online <span class="range-label" id="ageLabel">12 months</span></label><input id="age" type="range" min="0" max="60" step="6" value="12"><div class="range-end"><span>All eligible</span><span>5 years</span></div></div>
 <div class="field"><label for="util">Maximum cloud fill <span class="range-label" id="utilLabel">70%</span></label><input id="util" type="range" min="35" max="95" step="5" value="70"><div class="range-end"><span>More spare room</span><span>Less spare room</span></div></div>
@@ -258,8 +439,7 @@ input[type=checkbox],input[type=range]{accent-color:var(--teal)}
 <div class="field goal-field"><label for="goal">Balance cost & online access <span class="range-label" id="goalLabel">Max savings</span></label><input id="goal" type="range" min="0" max="100" step="5" value="0"><div class="range-end"><span>Max savings</span><span>Max cloud + saving</span></div><p class="balance-hint">Cloud priority retains more data in public cloud, with at least 10% bill savings when feasible.</p></div>
 <div class="control-cta"><button id="autoBtn" class="quiet">Max savings</button><button id="cloudBtn" class="quiet">Max cloud + saving</button><p>Live preview · no changes</p></div>
 </div><label class="auto-options-mobile"><input type="checkbox" id="autoStorageMobile" checked> Automatically recommend storage</label><div class="horizon-setting"><label class="auto-options"><input type="checkbox" id="autoStorage" checked> Recommend new drives and offsite storage</label><label><input type="checkbox" id="noHardware"> No new hardware purchases</label><label><input type="checkbox" id="allowSingle"> Allow one offsite archive copy (at risk)</label><span id="horizonMobile"></span><span>Hardware paid upfront; estimates exclude electricity, restore fees and tax.</span></div></details>
-<div class="canvas-scroll"><div class="canvas" id="canvas"></div></div>
-<div class="legend"><span><i style="background:var(--mint)"></i>Cloud originals</span><span><i style="background:var(--coral)"></i>iCloud media</span><span><i style="background:var(--violet)"></i>Dropbox projects</span><span><i style="background:#a6b6b3"></i>Protected / immovable</span><span class="spacer"></span><span>Each block = one synthetic file or project</span></div>
+<p class="preview-disclaimer">Simulation only. No subscriptions or files changed.</p>
 <div id="fileDetail" class="file-detail" hidden><span id="fileInfo"></span><button id="closeDetail">Close</button></div>
 <div class="message" id="message" role="status" hidden></div>
 </section>

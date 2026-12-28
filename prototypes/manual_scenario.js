@@ -216,5 +216,106 @@
    currentOverTarget:baseline.rows.filter(r=>r.included&&r.used*100>r.cap*baseline.headroom).length};
  }
 
- return {currencies,providers,prospectiveProviders,maxRows,maxProspective,blankRow,blankProspective,evaluate,compareRelocations,keepCurrentScenario,costComparison};
+ // Explicit, portable aggregate estimate format, independent of any browser
+ // storage, file inventory, connection, transfer or calculated result.
+ // Version 1 deliberately omits free-text names and region notes. Reopening
+ // restores generic provider labels; currency and every numeric input survive.
+ const scenarioFormat='archive-canvas-manual-estimate',scenarioVersion=1,maxScenarioChars=65536;
+ const ownedSaveFields=['id','provider','enabled','capacity','used','bill','period','alternative',
+  'altCapacity','altBill','altPeriod','upfront','choice','relocatable','receive'];
+ const prospectiveSaveFields=['id','provider','enabled','capacity','bill','period','upfront'];
+ function exactFields(value,fields){
+  if(!value||typeof value!=='object'||Array.isArray(value)||
+   Object.keys(value).length!==fields.length||!Object.keys(value).every(k=>fields.includes(k))||
+   !fields.every(k=>Object.hasOwn(value,k)))
+   throw new Error('Unexpected or missing fields in manual estimate.');
+ }
+ function safeDecimal(value,places){
+  // Blank inputs are valid drafts. The evaluator, not the file codec, decides
+  // whether a complete estimate is possible (e.g. zero capacity or used > cap).
+  if(typeof value!=='string'||value.length>32||value!==value.trim()||
+   (value!==''&&!/^\d+(?:\.\d+)?$/.test(value)))
+   throw new Error('Invalid numeric input in manual estimate.');
+  const errors=[];
+  units(value,places,'Saved input',errors,{optional:true});
+  if(errors.length)throw new Error('Numeric input exceeds supported precision or range.');
+  return value;
+ }
+ function saveSettings(input,fromUi){
+  exactFields(input,fromUi?['currency','region','years','headroom']:['currency','years','headroom']);
+  if(typeof input.currency!=='string'||!Object.hasOwn(currencies,input.currency)||
+   ![1,3,5].includes(input.years)||!Number.isInteger(input.headroom)||input.headroom<50||input.headroom>100||
+   (fromUi&&(typeof input.region!=='string'||input.region.length>60)))
+   throw new Error('Invalid saved estimate settings.');
+  return {currency:input.currency,years:input.years,headroom:input.headroom};
+ }
+ function saveRows(rows,isProspective,places,fromUi){
+  const fields=isProspective?prospectiveSaveFields:ownedSaveFields;
+  const recognised=isProspective?prospectiveProviders:providers;
+  const idPattern=isProspective?/^prospective-[1-9]\d{0,8}$/:/^manual-[1-9]\d{0,8}$/;
+  if(!Array.isArray(rows)||rows.length>(isProspective?maxProspective:maxRows))
+   throw new Error('Too many or invalid saved storage entries.');
+  const seen=new Set(),clean=[];
+  for(const row of rows){
+   exactFields(row,fromUi?[...fields,'name']:fields);
+   if(typeof row.id!=='string'||!idPattern.test(row.id)||seen.has(row.id)||
+    typeof row.provider!=='string'||!Object.hasOwn(recognised,row.provider)||
+    typeof row.enabled!=='boolean'||!['monthly','annual'].includes(row.period)||
+    (fromUi&&(typeof row.name!=='string'||row.name.length>80)))
+    throw new Error('Invalid storage entry in manual estimate.');
+   seen.add(row.id);
+   const shared={id:row.id,provider:row.provider,enabled:row.enabled,
+    capacity:safeDecimal(row.capacity,3),bill:safeDecimal(row.bill,places),period:row.period,
+    upfront:safeDecimal(row.upfront,places)};
+   if(isProspective){clean.push(shared);continue}
+   if(typeof row.alternative!=='boolean'||typeof row.receive!=='boolean'||
+    !['auto','keep','alternative'].includes(row.choice)||!['monthly','annual'].includes(row.altPeriod))
+    throw new Error('Invalid saved comparison preferences.');
+   clean.push({...shared,used:safeDecimal(row.used,3),alternative:row.alternative,
+    altCapacity:safeDecimal(row.altCapacity,3),altBill:safeDecimal(row.altBill,places),
+    altPeriod:row.altPeriod,choice:row.choice,relocatable:safeDecimal(row.relocatable,3),receive:row.receive});
+  }
+  return clean;
+ }
+ function reopenDocument(document){
+  exactFields(document,['format','version','settings','rows','prospective','preview']);
+  if(document.format!==scenarioFormat||document.version!==scenarioVersion)
+   throw new Error('Unsupported manual estimate format or version.');
+  const settings={...saveSettings(document.settings,false),region:''},places=currencies[settings.currency];
+  const rows=saveRows(document.rows,false,places,false).map(r=>({...r,name:providers[r.provider]}));
+  const prospective=saveRows(document.prospective,true,places,false).map(r=>({...r,name:prospectiveProviders[r.provider]}));
+  exactFields(document.preview,['keepCurrent','selectedId']);
+  const {keepCurrent,selectedId}=document.preview;
+  if(typeof keepCurrent!=='boolean'||typeof selectedId!=='string'||selectedId.length>100||
+   (keepCurrent&&!rows.some(r=>r.enabled)))
+   throw new Error('Invalid saved preview selection.');
+  // Never trust a claimed saving, result, or plan in a saved document. A
+  // chosen comparison must still exist when recomputed from the entered inputs.
+  if(selectedId&&!compareRelocations(rows,settings,prospective).candidates.some(c=>c.id===selectedId))
+   throw new Error('The saved comparison no longer fits the entered assumptions.');
+  return {rows,prospective,settings,keepCurrent,selectedId};
+ }
+ function encodeManualScenario(input){
+  exactFields(input,['rows','prospective','settings','keepCurrent','selectedId']);
+  const settings=saveSettings(input.settings,true),places=currencies[settings.currency];
+  const document={format:scenarioFormat,version:scenarioVersion,settings,
+   rows:saveRows(input.rows,false,places,true),
+   prospective:saveRows(input.prospective,true,places,true),
+   preview:{keepCurrent:input.keepCurrent,selectedId:input.selectedId}};
+  // Validate the whole projected payload including the chosen candidate before
+  // emitting text; no original free-form label or user-supplied object is copied.
+  reopenDocument(document);
+  const text=JSON.stringify(document,null,2)+'\n';
+  if(text.length>maxScenarioChars)throw new Error('Manual estimate is too large.');
+  return text;
+ }
+ function decodeManualScenario(text){
+  if(typeof text!=='string'||text.length>maxScenarioChars)
+   throw new Error('Manual estimate is too large or is not text.');
+  let document;
+  try{document=JSON.parse(text)}catch{throw new Error('Invalid manual estimate JSON.')}
+  return reopenDocument(document);
+ }
+
+ return {currencies,providers,prospectiveProviders,maxRows,maxProspective,blankRow,blankProspective,evaluate,compareRelocations,keepCurrentScenario,costComparison,scenarioFormat,scenarioVersion,maxScenarioChars,encodeManualScenario,decodeManualScenario};
 });

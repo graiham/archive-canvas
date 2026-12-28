@@ -58,3 +58,26 @@ assert.match(observatory,/\.account \.cylinder::before,\.account \.cylinder::aft
 assert.ok(html.indexOf('id="canvas"')<html.indexOf('id="advancedSettings"'));
 assert.match(html,/class="preview-disclaimer">Simulation only\. No subscriptions or files changed\./);
 console.log('Observatory: stage contrast, decorative input safety, narrow strip rendering and preview disclaimer passed.');
+
+// D5c: the shortcut opens the existing disclosure (no duplicate policy
+// inputs), focuses its native summary, and accounts for a sticky panel.
+assert.match(html, /<button class="preferences-shortcut" id="preferencesShortcut" type="button" aria-controls="advancedSettings">Storage preferences/);
+assert.equal((html.match(/id="advancedSettings"/g)||[]).length,1);
+assert.equal((html.match(/id="horizon"/g)||[]).length,1);
+assert.match(html, /\.account \.tier-control \{display:block;grid-area:2\/1/);
+assert.match(html, /\.account \.current-tier \{display:block;grid-area:2\/2/);
+assert.match(html, /@media\(max-width:760px\) and \(max-height:480px\)\s*\{\s*\.strategy \{position:relative/);
+const helper = script.slice(script.indexOf('function revealStoragePreferences('),script.indexOf("$('preferencesShortcut').onclick"));
+const reveal = vm.runInNewContext(helper+'\nrevealStoragePreferences');
+for (const [sticky,height,margin] of [[true,310,'322px'],[true,370,'382px'],[false,310,'12px']]) {
+  const actions=[];
+  const details={open:false,style:{},querySelector(selector){
+    assert.equal(selector,'summary');return {focus(options){actions.push(['focus',options.preventScroll,details.open])}};
+  },scrollIntoView(options){actions.push(['scroll',options.block,options.behavior,details.style.scrollMarginTop])}};
+  reveal(details,{offsetHeight:height},sticky);
+  assert.equal(details.open,true);
+  assert.equal(details.style.scrollMarginTop,margin);
+  assert.deepEqual(actions,[['focus',true,true],['scroll','start','instant',margin]]);
+}
+assert.match(script, /\$\('preferencesShortcut'\)\.onclick=\(\)=>\{\s*stopDemo\(\)/);
+console.log('Preferences: unique controls, native summary focus, observed sticky height, instant scroll and compact responsive rules passed.');

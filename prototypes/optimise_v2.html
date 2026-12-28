@@ -405,6 +405,87 @@ header {background:var(--layer);box-shadow:none}
 }
 @media(max-width:760px){.preview-disclaimer{padding-inline:12px}}
 
+/* D5c — reading the plan: visible tier context and a direct route to preferences. */
+.strategy-actions {display:flex;align-items:center;gap:10px;margin-top:7px}
+.strategy-actions .cost-horizon {flex:1;min-width:0}
+.preferences-shortcut {
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+  flex:1;min-width:0;min-height:32px;padding:5px 9px;border:1px solid var(--line);
+  border-radius:7px;background:transparent;color:var(--ink);font-size:.8125rem;font-weight:600;text-align:left;
+}
+.advanced-settings>summary:focus-visible {outline:2px solid var(--teal);outline-offset:-3px}
+.preferences-shortcut:hover {background:var(--raised);border-color:var(--observatory-rim)}
+.preferences-shortcut svg {width:15px;height:15px;flex:none;color:var(--teal)}
+.account .price-control {font-variant-numeric:tabular-nums;max-width:100%}
+.account .price-control del {font-weight:500;letter-spacing:0}
+.account .price-control em {font-weight:500;letter-spacing:0}
+.account .tier-control,.account .current-tier {font-size:.75rem;white-space:normal;overflow-wrap:anywhere}
+.account .tier-control {color:var(--ink);font-weight:600}
+.account .current-tier {line-height:1.25;color:var(--muted)}
+.account .status {white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.account .tier span,.account .upgrade-tab {font-size:.6875rem}
+@media(min-width:761px) {
+  /* Reserve the same label area for every vessel; long custom plans may wrap. */
+  .account .price-control {height:auto;min-height:32px;flex-wrap:wrap;justify-content:center;align-content:center;gap:0 4px;font-size:clamp(1.15rem,1.7vw,1.4rem)}
+  .account .price-control del {font-size:.75rem}
+  .account .tier-control {height:auto;min-height:24px;padding:2px}
+  .account .current-tier {order:0;height:auto;min-height:30px;margin-top:0;display:flex;align-items:center;justify-content:center}
+  .account .amount {font-size:1.1rem}
+  .account .amount small {font-size:.75rem;white-space:normal}
+  .strategy-actions .preferences-shortcut {max-width:220px}
+  .account .cylinder-wrap {height:calc(clamp(245px,28vh,300px) + 25px)}
+  .account .cylinder {height:clamp(245px,28vh,300px)}
+}
+@media(max-width:760px) {
+  .toolbar {gap:8px;padding:10px}
+  .toolbar .seg:first-of-type {max-width:100%}
+  .toolbar .seg button,.toolbar #resetBtn {min-height:40px;font-size:.75rem}
+  .strategy {grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:8px;padding:10px 11px;align-items:center}
+  .tri-wrap {max-width:170px}
+  .tri-wrap svg text {font-size:16px}
+  .tri-wrap svg .axis-label {font-size:12px}
+  .strategy-totals {padding:0 0 0 7px}
+  .strategy-totals strong {font-size:clamp(1.65rem,7vw,2.25rem)}
+  .strategy-totals>div:first-child small,.strategy-totals>div:not(:first-child) small {font-size:.75rem}
+  .strategy-totals>div:not(:first-child) small {max-width:none}
+  .strategy-totals>div:not(:first-child) {gap:6px}
+  .strategy-totals .mini-cost {font-size:.875rem;white-space:nowrap}
+  .strategy-actions {gap:8px;margin-top:7px}
+  .strategy-actions .cost-horizon {font-size:.75rem;gap:4px}
+  .strategy-actions .preferences-shortcut {font-size:.75rem;min-height:40px;margin:0}
+  .cost-horizon select {min-height:32px}
+  .presets {gap:5px}
+  .presets button {min-height:46px;font-size:.75rem;padding:6px 3px}
+  .preset-est {font-size:.6875rem;line-height:1.15}
+  .preferences-shortcut {min-height:40px;margin-top:2px}
+  .account,.account.suggested {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 34px auto;
+    padding:8px 11px 11px;gap:4px 9px;
+  }
+  .account-title {grid-area:1/1;min-height:40px;font-size:.875rem}
+  .account .price-control {grid-area:1/2;justify-content:flex-end;min-height:40px;font-size:1.15rem;gap:4px;flex-wrap:wrap}
+  .account .price-control del,.account .price-control em {font-size:.75rem}
+  .account .tier-control {display:block;grid-area:2/1;padding:3px 0;min-height:26px;margin:0;text-align:left}
+  .account .current-tier {display:block;grid-area:2/2;min-height:26px;height:auto;text-align:right;align-content:center}
+  .account .cylinder-wrap {grid-area:3/1/4/3}
+  .account .amount {grid-area:4/1;font-size:.9375rem;line-height:1.25}
+  .account .amount small {font-size:.75rem;white-space:normal}
+  .account .status {grid-area:4/2;font-size:.75rem;max-width:none;line-height:1.35}
+  .account .tier-switch {grid-area:5/1/6/3}
+  .account .tier-switch label {font-size:.8125rem;min-height:32px}
+  .account .tier-switch input {width:17px;height:17px}
+  .legend {font-size:.75rem}
+}
+@media(max-width:360px) {
+  .strategy-totals>div:not(:first-child) {flex-wrap:wrap;gap:1px 5px}
+  .strategy-actions .cost-horizon {flex:0 1 auto;flex-wrap:wrap}
+  .strategy-actions .preferences-shortcut {flex:1;min-height:44px}
+  .presets button {font-size:.6875rem}
+}
+@media(max-width:760px) and (max-height:480px) {
+  .strategy {position:relative;top:auto}
+}
+
 </style></head>
 <body>
 <header><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="7" height="16" rx="3"/><rect x="14" y="4" width="7" height="16" rx="3"/><path d="M8 12h8m-3-3 3 3-3 3"/></svg></span>Archive Canvas</div><nav class="nav"><a class="active" href="optimise_v2.html">Optimise</a><a href="cloud_inventory.html">Real inventory</a><a href="archive_canvas_v2.html">Transfer</a><a href="storage_plan.html">Library & restore</a></nav><button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>Light mode</span></button></header>
@@ -426,8 +507,8 @@ header {background:var(--layer);box-shadow:none}
 <circle id="handle" cx="197.4" cy="148.5" r="10" fill="#163d40" stroke="white" stroke-width="3" tabindex="0" role="button" aria-label="Optimisation balance; arrow keys adjust priorities"/>
 <g id="demoCursor" class="demo-cursor" aria-hidden="true"><path d="M0 0 L3 23 L9 15 L17 18 L0 0 Z" fill="#163d40" stroke="white" stroke-width="1.5" stroke-linejoin="round"/></g></svg></div></div>
 <div class="strategy-choice"><h3 id="strategyName">Recommended</h3><p>Drag toward what matters to you. Files reorganise in real time.</p><div class="presets"><button data-preset="recommended" aria-pressed="true" title="Recommended balance">Optimal</button><button data-preset="saving">Max saving</button><button data-preset="speed">Cloud + savings</button><button data-preset="safe">Max protection</button></div>
-<div class="weights"><div class="weight-row"><span>Cost</span><div class="weight-track"><i id="costBar" style="background:#df8b79"></i></div><strong id="costPct"></strong></div><div class="weight-row"><span>Safety</span><div class="weight-track"><i id="safeBar" style="background:#a493cb"></i></div><strong id="safePct"></strong></div><div class="weight-row"><span>Accessibility</span><div class="weight-track"><i id="accessBar" style="background:#78b9ab"></i></div><strong id="accessPct"></strong></div></div><p id="recommendDetail" class="recommend-detail" title="Prototype uses simulated last-access and recent-use frequency. A real scanner must distinguish user operations from background indexing, and treat missing or unreliable access history as unknown."></p></div>
-<div class="strategy-totals"><div><small>Estimated annual saving</small><strong id="topSaving">—</strong><small id="topMonthly">—</small></div><div><small>New hardware · one off</small><strong class="mini-cost" id="topHardware">—</strong></div><div><small>First year net · incl. setup</small><strong class="mini-cost" id="topNet">—</strong></div><label class="cost-horizon">Cost horizon <select id="horizon"><option value="1" selected>1 year</option><option value="3">3 years</option><option value="5">5 years</option></select></label><p id="horizonReadout" class="small-note"></p></div>
+<div class="weights"><div class="weight-row"><span>Cost</span><div class="weight-track"><i id="costBar" style="background:#df8b79"></i></div><strong id="costPct"></strong></div><div class="weight-row"><span>Safety</span><div class="weight-track"><i id="safeBar" style="background:#a493cb"></i></div><strong id="safePct"></strong></div><div class="weight-row"><span>Accessibility</span><div class="weight-track"><i id="accessBar" style="background:#78b9ab"></i></div><strong id="accessPct"></strong></div></div><p id="recommendDetail" class="recommend-detail" title="Prototype uses simulated last-access and recent-use frequency. A real scanner must distinguish user operations from background indexing, and treat missing or unreliable access history as unknown."></p><div class="strategy-actions"><label class="cost-horizon">Cost horizon <select id="horizon"><option value="1" selected>1 year</option><option value="3">3 years</option><option value="5">5 years</option></select></label><button class="preferences-shortcut" id="preferencesShortcut" type="button" aria-controls="advancedSettings">Storage preferences <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14M5 16h14M9 5v6m6 2v6"/></svg></button></div></div>
+<div class="strategy-totals"><div><small>Estimated annual saving</small><strong id="topSaving">—</strong><small id="topMonthly">—</small></div><div><small>Upfront hardware</small><strong class="mini-cost" id="topHardware">—</strong></div><div><small>First-year net (incl. setup)</small><strong class="mini-cost" id="topNet">—</strong></div><p id="horizonReadout" class="small-note"></p></div>
 </div>
 
 <div class="canvas-scroll"><div class="canvas" id="canvas"></div></div>
@@ -838,6 +919,19 @@ $('demoControl').onclick=()=>{
  else startDemo(true);
 };
 $('startStorage').onclick=()=>{stopDemo();$('startDialog').showModal()};
+// Use the actual sticky-panel height so the opened disclosure and its
+// keyboard focus are never obscured by the triangle on narrow screens.
+function revealStoragePreferences(details, strategy, sticky) {
+ details.open=true;
+ details.style.scrollMarginTop=(sticky?strategy.offsetHeight+12:12)+'px';
+ details.querySelector('summary').focus({preventScroll:true});
+ details.scrollIntoView({block:'start',behavior:'instant'});
+}
+$('preferencesShortcut').onclick=()=>{
+ stopDemo();
+ const strategy=$('strategyPanel');
+ revealStoragePreferences($('advancedSettings'),strategy,getComputedStyle(strategy).position==='sticky');
+};
 $('advancedSettings').open=false;
 updateGoalMax();updateTriangle();updateLegend();render();calculate(false);
 startDemo();

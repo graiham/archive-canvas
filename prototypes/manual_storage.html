@@ -3,7 +3,14 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Archive Canvas — My storage estimate</title>
 <style>
-:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#22343b;background:#f5f5f1;--ink:#22343b;--muted:#65767a;--line:#dfe5e1;--teal:#217d80;--dark:#163d40;--mint:#a8d9ca;--coral:#df8b79;--violet:#a493cb;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}a{color:var(--teal)}button,input,select{border:1px solid #bfcac6;border-radius:8px;background:#fff;padding:9px 10px;min-width:0}button{cursor:pointer;font-weight:650}button:disabled{cursor:not-allowed;opacity:.55}button.primary{background:var(--dark);color:white;border-color:var(--dark)}:focus-visible{outline:2px solid var(--teal);outline-offset:2px}header{padding:15px max(18px,calc((100vw - 1300px)/2));background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;justify-content:space-between}header strong{font-size:19px;letter-spacing:-.04em}header nav{display:flex;gap:14px;font-size:13px}main{max-width:1300px;margin:auto;padding:24px 20px 60px}h1{font-size:clamp(28px,4vw,46px);line-height:1.12;margin:10px 0;letter-spacing:-.045em}h2{font-size:19px;margin:0}p{margin:7px 0;line-height:1.45}.muted{color:var(--muted);font-size:13px}.mode{color:var(--teal);font-size:12px;font-weight:700}.settings,.panel,.storage{background:white;border:1px solid var(--line);border-radius:14px;padding:17px}.settings{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:19px 0 12px}.field{display:grid;gap:5px;min-width:0}.field label,.field span{font-size:12px;font-weight:600;color:var(--muted)}.settings .field{flex:1;min-width:130px}.settings #openSetup{margin-left:auto}.setup{margin:12px 0;display:grid;gap:10px}.setup-head{display:flex;justify-content:space-between;align-items:start;gap:10px}.setup-head button{white-space:nowrap}.setup-steps{display:grid;gap:10px}.setup-choice{display:flex;gap:8px;align-items:end}.setup-choice .field{flex:1;max-width:480px}.draft-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.setup-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.setup-error{color:#a34d37;font-size:13px;line-height:1.4;margin:0}.setup-error:empty{display:none}.small{font-size:12px}.summary{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:12px;margin:12px 0}.summary article{background:white;border:1px solid var(--line);border-radius:12px;padding:16px}.summary article.hero{background:var(--dark);color:white}.summary article p{color:var(--muted);font-size:12px;margin:0}.summary article.hero p{color:#d3e9e4}.summary strong{display:block;font-size:clamp(21px,3.4vw,32px);letter-spacing:-.045em;margin-top:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.summary strong.negative{color:#aa4f3d}.summary article.hero strong.negative{color:#f6b5a6}.workspace{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:12px}.storage{display:grid;gap:14px;align-content:start}.storage.excluded{background:#f3f4f1}.card-top{display:flex;gap:8px;align-items:center;justify-content:space-between}.card-top strong{font-size:13px;color:var(--teal)}.card-top button{font-size:12px;padding:6px 8px}.card-top label{margin-left:auto;font-size:12px;display:flex;gap:5px;align-items:center}.card-top input,.alternative-toggle input{accent-color:var(--teal)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chart{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:center;padding:10px 0 5px;align-items:end}.chart>div{min-width:0}.cylinder{height:120px;border:1.5px solid #bdcbc6;border-radius:50%/12%;background:#eef2ef;position:relative;overflow:hidden;margin:7px auto 8px;width:min(80%,124px)}.cylinder .fill{position:absolute;bottom:0;left:0;right:0;height:0;background:var(--mint);transition:height .2s}.cylinder .line{position:absolute;left:0;right:0;border-top:1px dashed #547e78}.cylinder.proposed .fill{background:var(--violet)}.chart-label{font-size:12px;color:var(--muted)}.chart-value{font-size:14px;font-weight:700;overflow-wrap:anywhere}.alternative-toggle{font-size:13px;display:flex;align-items:center;gap:6px;padding-top:10px;border-top:1px solid var(--line)}.alt-fields{display:grid;gap:9px}.status{font-size:12px;line-height:1.4;color:var(--muted);margin:0;min-height:32px}.status.error{color:#a34d37}.alternative-cost{font-size:12px;color:var(--teal);margin:0}.empty{text-align:center;padding:35px;background:white;border:1px dashed #b7c7c2;border-radius:12px}.empty h2{margin:0 0 6px}.net{display:flex;flex-wrap:wrap;gap:10px 24px;margin:14px 0;color:var(--muted);font-size:13px}.net strong{color:var(--ink);margin-left:4px}.what-if{margin:12px 0;padding:13px 16px;display:grid;grid-template-columns:1fr minmax(250px,1fr);gap:8px 20px;align-items:start}.what-if h2{font-size:16px}.what-if select{width:100%}.what-if .field{align-self:center}.what-if-note{grid-column:1/-1;font-size:12px;color:var(--muted);margin:0}.relocation-controls{border-top:1px solid var(--line);padding-top:11px;display:grid;gap:9px}.relocation-controls .destination{font-size:12px;display:flex;align-items:center;gap:6px}.relocation-controls input[type=checkbox]{accent-color:var(--teal)}@media(max-width:700px){.what-if{grid-template-columns:1fr}}.prospective-panel{margin:16px 0;display:grid;gap:12px}.prospective-card{border:1px dashed #9aa9a6;background:#f9faf7}.prospective-card.selected{border:2px solid var(--teal);background:#fff}.prospective-card .cylinder{border-style:dashed}.prospective-card.selected .cylinder{border-style:solid}.prospective-card .chart-label{font-weight:650}.prospective-panel .workspace:empty{display:none}.cost-detail{margin:12px 0;display:grid;gap:10px}.cost-scroll{overflow-x:auto}.cost-table{width:100%;border-collapse:collapse;min-width:610px;font-variant-numeric:tabular-nums}.cost-table th,.cost-table td{padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top;text-align:right}.cost-table th:first-child{text-align:left;min-width:178px}.cost-table thead th{font-size:12px;color:var(--muted)}.cost-table tbody th{font-size:13px;font-weight:650}.cost-table td strong{display:block;font-size:14px;font-weight:700}.cost-table small{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:4px}.cost-table .negative{color:#a34d37}.cost-table .active-cost{background:#eff6f3}.cost-table .active-cost th:first-child{border-left:3px solid var(--teal)}.privacy{max-width:850px;margin-top:19px;font-size:12px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:700px){header{gap:8px;padding:12px}header nav{gap:9px;font-size:12px}header strong{font-size:16px}main{padding:16px 12px 35px}.summary{grid-template-columns:1fr 1fr}.settings{padding:12px;gap:10px}.settings #openSetup{margin:0}.draft-grid{grid-template-columns:1fr 1fr}.draft-grid .draft-name{grid-column:1/-1}.setup-head{flex-wrap:wrap}.setup-choice{flex-wrap:wrap}.setup-choice .field{min-width:160px}.storage{padding:14px}.chart{gap:10px}.cylinder{height:100px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#22343b;background:#f5f5f1;--ink:#22343b;--muted:#65767a;--line:#dfe5e1;--teal:#217d80;--dark:#163d40;--mint:#a8d9ca;--coral:#df8b79;--violet:#a493cb;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}a{color:var(--teal)}button,input,select{border:1px solid #bfcac6;border-radius:8px;background:#fff;padding:9px 10px;min-width:0}button{cursor:pointer;font-weight:650}button:disabled{cursor:not-allowed;opacity:.55}button.primary{background:var(--dark);color:white;border-color:var(--dark)}:focus-visible{outline:2px solid var(--teal);outline-offset:2px}header{padding:15px max(18px,calc((100vw - 1300px)/2));background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;justify-content:space-between}header strong{font-size:19px;letter-spacing:-.04em}header nav{display:flex;gap:14px;font-size:13px}main{max-width:1300px;margin:auto;padding:24px 20px 60px}h1{font-size:clamp(28px,4vw,46px);line-height:1.12;margin:10px 0;letter-spacing:-.045em}h2{font-size:19px;margin:0}p{margin:7px 0;line-height:1.45}.muted{color:var(--muted);font-size:13px}.mode{color:var(--teal);font-size:12px;font-weight:700}.settings,.panel,.storage{background:white;border:1px solid var(--line);border-radius:14px;padding:17px}.settings{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:19px 0 12px}.field{display:grid;gap:5px;min-width:0}.field label,.field span{font-size:12px;font-weight:600;color:var(--muted)}.settings .field{flex:1;min-width:130px}.settings #openSetup{margin-left:auto}.setup{margin:12px 0;display:grid;gap:10px}.setup-head{display:flex;justify-content:space-between;align-items:start;gap:10px}.setup-head button{white-space:nowrap}.setup-steps{display:grid;gap:10px}.setup-choice{display:flex;gap:8px;align-items:end}.setup-choice .field{flex:1;max-width:480px}.draft-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.setup-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.setup-error{color:#a34d37;font-size:13px;line-height:1.4;margin:0}.setup-error:empty{display:none}.small{font-size:12px}.summary{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:12px;margin:12px 0}.summary article{background:white;border:1px solid var(--line);border-radius:12px;padding:16px}.summary article.hero{background:var(--dark);color:white}.summary article p{color:var(--muted);font-size:12px;margin:0}.summary article.hero p{color:#d3e9e4}.summary strong{display:block;font-size:clamp(21px,3.4vw,32px);letter-spacing:-.045em;margin-top:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.summary strong.negative{color:#aa4f3d}.summary article.hero strong.negative{color:#f6b5a6}.workspace{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:12px}.storage{display:grid;gap:14px;align-content:start}.storage.excluded{background:#f3f4f1}.card-top{display:flex;gap:8px;align-items:center;justify-content:space-between}.card-top strong{font-size:13px;color:var(--teal)}.card-top button{font-size:12px;padding:6px 8px}.card-top label{margin-left:auto;font-size:12px;display:flex;gap:5px;align-items:center}.card-top input,.alternative-toggle input{accent-color:var(--teal)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chart{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:center;padding:10px 0 5px;align-items:end}.chart>div{min-width:0}.cylinder{height:120px;border:1.5px solid #bdcbc6;border-radius:50%/12%;background:#eef2ef;position:relative;overflow:hidden;margin:7px auto 8px;width:min(80%,124px)}.cylinder .fill{position:absolute;bottom:0;left:0;right:0;height:0;background:var(--mint);transition:height .2s}.cylinder .line{position:absolute;left:0;right:0;border-top:1px dashed #547e78}.cylinder.proposed .fill{background:var(--violet)}.chart-label{font-size:12px;color:var(--muted)}.chart-value{font-size:14px;font-weight:700;overflow-wrap:anywhere}.alternative-toggle{font-size:13px;display:flex;align-items:center;gap:6px;padding-top:10px;border-top:1px solid var(--line)}.alt-fields{display:grid;gap:9px}.status{font-size:12px;line-height:1.4;color:var(--muted);margin:0;min-height:32px}.status.error{color:#a34d37}.alternative-cost{font-size:12px;color:var(--teal);margin:0}.empty{text-align:center;padding:35px;background:white;border:1px dashed #b7c7c2;border-radius:12px}.empty h2{margin:0 0 6px}.net{display:flex;flex-wrap:wrap;gap:10px 24px;margin:14px 0;color:var(--muted);font-size:13px}.net strong{color:var(--ink);margin-left:4px}.what-if{margin:12px 0;padding:13px 16px;display:grid;grid-template-columns:1fr minmax(250px,1fr);gap:8px 20px;align-items:start}.what-if h2{font-size:16px}.what-if select{width:100%}.what-if .field{align-self:center}.what-if-note{grid-column:1/-1;font-size:12px;color:var(--muted);margin:0}.relocation-controls{border-top:1px solid var(--line);padding-top:11px;display:grid;gap:9px}.relocation-controls .destination{font-size:12px;display:flex;align-items:center;gap:6px}.relocation-controls input[type=checkbox]{accent-color:var(--teal)}@media(max-width:700px){.what-if{grid-template-columns:1fr}}.prospective-panel{margin:16px 0;display:grid;gap:12px}.prospective-card{border:1px dashed #9aa9a6;background:#f9faf7}.prospective-card.selected{border:2px solid var(--teal);background:#fff}.prospective-card .cylinder{border-style:dashed}.prospective-card.selected .cylinder{border-style:solid}.prospective-card .chart-label{font-weight:650}.prospective-panel .workspace:empty{display:none}.cost-detail{margin:12px 0;display:grid;gap:10px}.cost-scroll{overflow-x:auto}.cost-table{width:100%;border-collapse:collapse;min-width:610px;font-variant-numeric:tabular-nums}.cost-table th,.cost-table td{padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top;text-align:right}.cost-table th:first-child{text-align:left;min-width:178px}.cost-table thead th{font-size:12px;color:var(--muted)}.cost-table tbody th{font-size:13px;font-weight:650}.cost-table td strong{display:block;font-size:14px;font-weight:700}.cost-table small{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:4px}.cost-table .negative{color:#a34d37}.cost-table .active-cost{background:#eff6f3}.cost-table .active-cost th:first-child{border-left:3px solid var(--teal)}.privacy{max-width:850px;margin-top:19px;font-size:12px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:700px){header{gap:8px;padding:12px}header nav{gap:9px;font-size:12px}header strong{font-size:16px}main{padding:16px 12px 35px}.summary{grid-template-columns:1fr 1fr}.settings{padding:12px;gap:10px}.settings #openSetup{margin:0}.draft-grid{grid-template-columns:1fr 1fr}.draft-grid .draft-name{grid-column:1/-1}.setup-head{flex-wrap:wrap}.setup-choice{flex-wrap:wrap}.setup-choice .field{min-width:160px}.storage{padding:14px}.chart{gap:10px}.cylinder{height:100px}}.scenario-file{margin:20px 0 12px;display:grid;gap:8px}
+.scenario-file-bar,.scenario-file-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.scenario-file-bar>h2{margin-right:auto}
+.scenario-file p{margin:0}
+.scenario-file-review{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.scenario-file-review[hidden]{display:none}
+@media(max-width:480px){.scenario-file-bar>h2{flex-basis:100%}.scenario-file-bar button,.scenario-file-actions button{flex:1;min-height:44px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* D6 — the D5 visual language, applied to manual aggregate estimates only. */
 :root {
  color-scheme:dark;
@@ -135,6 +142,13 @@ main:has(#empty:not([hidden])) .summary,main:has(#empty:not([hidden])) .net,main
  input[type=number],input[type=text],select,input:not([type]){font-size:16px}
  .cost-table{min-width:610px}.cost-scroll{max-width:100%}
 }
+.scenario-file{margin:20px 0 12px;display:grid;gap:8px}
+.scenario-file-bar,.scenario-file-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.scenario-file-bar>h2{margin-right:auto}
+.scenario-file p{margin:0}
+.scenario-file-review{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.scenario-file-review[hidden]{display:none}
+@media(max-width:480px){.scenario-file-bar>h2{flex-basis:100%}.scenario-file-bar button,.scenario-file-actions button{flex:1;min-height:44px}}
 @media(prefers-reduced-motion:reduce){*,.cylinder .fill{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 </style></head>
@@ -144,11 +158,21 @@ main:has(#empty:not([hidden])) .summary,main:has(#empty:not([hidden])) .net,main
 <span class="mode">My storage · manual estimate</span>
 <h1>See what your storage really costs.</h1>
 <p class="muted">Add your devices and accounts one at a time. Enter the capacity, usage and bill you know. Compare alternative tiers without moving any data.</p>
+<section class="panel scenario-file" aria-label="Portable estimate">
+<div class="scenario-file-bar"><h2>Your estimate file</h2><button type="button" id="saveEstimate">Save estimate</button><button type="button" id="openEstimate">Open estimate</button><input type="file" id="estimateFile" accept=".json,application/json" hidden></div>
+<p class="muted small">Save a local JSON with your entered capacities and bills. Keep it private. Names, region notes, file inventories and credentials are never included. Finish or discard a guided draft before saving.</p>
+<p class="small" id="fileStatus" role="status"></p>
+<div class="scenario-file-review" id="importReview" hidden>
+<h2>Replace your estimate?</h2><p class="muted" id="importSummary"></p>
+<p class="small">Opening replaces all current entries, settings and any unadded draft, including unsaved edits. Names and region notes are not restored.</p>
+<div class="scenario-file-actions"><button type="button" id="cancelImport">Cancel</button><button type="button" id="confirmImport" class="primary">Replace estimate</button></div>
+</div>
+</section>
 <section class="settings" aria-label="Scenario settings">
 <div class="field"><label for="currency">Currency (one per scenario)</label><select id="currency"></select></div>
 <div class="field"><label for="region">Billing region (optional)</label><input id="region" placeholder="e.g. UK" maxlength="60" autocomplete="off"></div>
 <div class="field"><label for="horizon">Cost horizon</label><select id="horizon"><option value="1">1 year</option><option value="3">3 years</option><option value="5">5 years</option></select></div>
-<div class="field"><label for="headroom">Alternative max fill <strong id="headroomLabel">80%</strong></label><input id="headroom" type="range" min="50" max="100" step="5" value="80"></div>
+<div class="field"><label for="headroom">Alternative max fill <strong id="headroomLabel">80%</strong></label><input id="headroom" type="range" min="50" max="100" step="1" value="80"></div>
 <button type="button" id="openSetup" class="primary" hidden>+ Add storage</button>
 </section>
 <p class="muted small" id="currencyHint">Choose the currency used on your bills before adding storage. No exchange rates applied.</p>
@@ -211,7 +235,7 @@ main:has(#empty:not([hidden])) .summary,main:has(#empty:not([hidden])) .net,main
 <p class="muted small" id="costTarget"></p>
 <p class="muted small">Totals include recurring costs at your entered rates and additional one-time costs paid once. Net savings are versus keeping current storage. Existing hardware costs are treated as sunk. No price rises, tax, currency conversion, replacement, power, transfer or retrieval costs are added unless in your entries. These are estimates, not live quotes.</p>
 </section>
-<p class="privacy">Manual inputs stay on this page in memory. No account access, scans, file names, purchases or plan changes. The default comparison keeps reported data on each location. A relocation what-if uses only the amount you enter and the destinations you allow. It cannot identify movable files, independent backups, or actual free space. New storage is optional and uses entered estimates only. Tier availability, taxes, bandwidth, retrieval costs, energy and hardware compatibility are not checked. Usage across locations may include duplicate copies. Refreshing or leaving this page discards the estimate.</p>
+<p class="privacy">Manual inputs stay on this page in memory unless you explicitly save a local estimate JSON. Nothing is uploaded. No account access, scans, file names, purchases or plan changes. The default comparison keeps reported data on each location. A relocation what-if uses only the amount you enter and the destinations you allow. It cannot identify movable files, independent backups, or actual free space. New storage is optional and uses entered estimates only. Tier availability, taxes, bandwidth, retrieval costs, energy and hardware compatibility are not checked. Usage across locations may include duplicate copies. Refreshing or leaving this page discards unsaved changes.</p>
 </main>
 <template id="storageTemplate">
 <article class="storage">
@@ -290,18 +314,35 @@ function startDraft(){
  $('chooseStep').hidden=true;$('detailsStep').hidden=false;$('review').hidden=true;
  update();$('draftCapacity').focus();
 }
+// Generated IDs are bounded by the portable format and never collide with
+// loaded entries, including those at the maximum suffix.
+function allocateId(prefix,entries,last){
+ const used=new Set(entries.map(r=>r.id));
+ for(let i=0;i<=entries.length;i++){
+  last=last>=999999999?1:last+1;
+  if(!used.has(prefix+last))return last;
+ }
+ throw new Error('No unused storage ID.');
+}
 function addStorage(){
  if(rows.length>=M.maxRows||!draftProvider)return;
- const row=M.blankRow(draftProvider,'manual-'+(nextId+1));
+ const id=allocateId('manual-',rows,nextId),row=M.blankRow(draftProvider,'manual-'+id);
  for(const [key,id] of Object.entries(draftFields))row[key]=$(id).value;
  const check=M.evaluate([row],settings());
  if(!check.complete){
   $('draftError').textContent=check.rows[0].errors.join(' ');
   return;
  }
- ++nextId;
+ const card=makeOwnedCard(row,$('currency').value);
+ nextId=id;rows.push(row);cards.set(row.id,card);
+ $('workspace').append(card);
+ const added=M.providers[row.provider];
+ resetDraft();chooseSuggested();update();
+ $('setupProgress').textContent=added+' added. '+rows.length+' location'+(rows.length===1?'':'s')+' in your estimate. '+(rows.length>=M.maxRows?'Maximum reached; review or remove an entry.':'Add another or review.');
+ if(rows.length>=M.maxRows)$('review').focus();else $('provider').focus();
+}
+function makeOwnedCard(row,currency){
  const card=$('storageTemplate').content.firstElementChild.cloneNode(true);
- rows.push(row);cards.set(row.id,card);
  query(card,'provider').textContent=M.providers[row.provider];
  for(const el of card.querySelectorAll('[data-field]')){
   const key=el.dataset.field;
@@ -309,8 +350,8 @@ function addStorage(){
   const onEdit=()=>{row[key]=el.type==='checkbox'?el.checked:el.value;update()};
   el.addEventListener('input',onEdit);el.addEventListener('change',onEdit);
  }
- for(const el of card.querySelectorAll('[data-role="currency"]'))el.textContent=$('currency').value;
- for(const key of ['bill','altBill','upfront'])card.querySelector('[data-field="'+key+'"]').step=10**(-M.currencies[$('currency').value]);
+ for(const el of card.querySelectorAll('[data-role="currency"]'))el.textContent=currency;
+ for(const key of ['bill','altBill','upfront'])card.querySelector('[data-field="'+key+'"]').step=10**(-M.currencies[currency]);
  query(card,'remove').onclick=()=>{
   rows.splice(rows.indexOf(row),1);cards.delete(row.id);card.remove();update();
   if(!rows.length){
@@ -322,17 +363,17 @@ function addStorage(){
   else if($('setup').hidden)$('openSetup').focus();
   else $('provider').focus();
  };
- $('workspace').append(card);
- const added=M.providers[row.provider];
- resetDraft();chooseSuggested();update();
- $('setupProgress').textContent=added+' added. '+rows.length+' location'+(rows.length===1?'':'s')+' in your estimate. '+(rows.length>=M.maxRows?'Maximum reached; review or remove an entry.':'Add another or review.');
- if(rows.length>=M.maxRows)$('review').focus();else $('provider').focus();
+ return card;
 }
 function addProspective(){
  if(!rows.length||prospective.length>=M.maxProspective||!Object.hasOwn(M.prospectiveProviders,$('prospectiveProvider').value))return;
- const row=M.blankProspective($('prospectiveProvider').value,'prospective-'+(++nextProspectiveId));
+ const id=allocateId('prospective-',prospective,nextProspectiveId),row=M.blankProspective($('prospectiveProvider').value,'prospective-'+id);
+ const card=makeProspectiveCard(row,$('currency').value);
+ nextProspectiveId=id;prospective.push(row);prospectiveCards.set(row.id,card);
+ $('prospectiveWorkspace').append(card);update();card.querySelector('[data-field="capacity"]').focus();
+}
+function makeProspectiveCard(row,currency){
  const card=$('prospectiveTemplate').content.firstElementChild.cloneNode(true);
- prospective.push(row);prospectiveCards.set(row.id,card);
  query(card,'provider').textContent=M.prospectiveProviders[row.provider];
  for(const el of card.querySelectorAll('[data-field]')){
   const key=el.dataset.field;
@@ -340,22 +381,23 @@ function addProspective(){
   const onEdit=()=>{row[key]=el.type==='checkbox'?el.checked:el.value;update()};
   el.addEventListener('input',onEdit);el.addEventListener('change',onEdit);
  }
- for(const el of card.querySelectorAll('[data-role="currency"]'))el.textContent=$('currency').value;
- for(const key of ['bill','upfront'])card.querySelector('[data-field="'+key+'"]').step=10**(-M.currencies[$('currency').value]);
+ for(const el of card.querySelectorAll('[data-role="currency"]'))el.textContent=currency;
+ for(const key of ['bill','upfront'])card.querySelector('[data-field="'+key+'"]').step=10**(-M.currencies[currency]);
  query(card,'remove').onclick=()=>{
   prospective.splice(prospective.indexOf(row),1);prospectiveCards.delete(row.id);card.remove();update();
   if(!$('addProspective').disabled)$('addProspective').focus();else if(rows.length)$('estimateSummary').focus();else $('provider').focus();
  };
- $('prospectiveWorkspace').append(card);update();card.querySelector('[data-field="capacity"]').focus();
+ return card;
 }
 // Keep both owned and proposed options represented; neither class of comparison
 // may crowd the other out of the bounded option list.
-function visibleChoices(candidates){
+function visibleChoices(candidates,retain=''){
  const visible=candidates.slice(0,12);
- for(const requiresNewStorage of [false,true]){
-  const best=candidates.find(c=>c.requiresNewStorage===requiresNewStorage);
-  if(best&&!visible.includes(best)){
-   visible.pop();visible.push(best);
+ const required=[candidates.find(c=>!c.requiresNewStorage),candidates.find(c=>c.requiresNewStorage),candidates.find(c=>c.id===retain)].filter(Boolean);
+ for(const c of required){
+  if(!visible.includes(c)){
+   const i=visible.findLastIndex(v=>!required.includes(v));
+   if(i>=0)visible.splice(i,1,c);
   }
  }
  return visible;
@@ -383,9 +425,10 @@ function renderCostComparison(costs,comparison,displayName){
  $('costTarget').textContent=costs&&costs.currentOverTarget?costs.currentOverTarget+' current location'+(costs.currentOverTarget===1?' is':'s are')+' above the selected '+base.headroom+'% fill target if nothing changes.':'';
  $('costTarget').hidden=!costs?.currentOverTarget;
 }
-function update(){
- const comparison=M.compareRelocations(rows,settings(),prospective),base=comparison.baseline,choices=visibleChoices(comparison.candidates);
- const select=$('relocation'),previous=select.value,keepControl=$('keepCurrent');
+function update(preferredId){
+ const comparison=M.compareRelocations(rows,settings(),prospective),base=comparison.baseline;
+ const select=$('relocation'),previous=typeof preferredId==='string'?preferredId:select.value,keepControl=$('keepCurrent');
+ const choices=visibleChoices(comparison.candidates,previous);
  const anyIncluded=rows.some(r=>r.enabled);
  $('previewMode').hidden=!anyIncluded;keepControl.disabled=!anyIncluded;
  if(!anyIncluded)keepControl.checked=false;
@@ -404,7 +447,7 @@ function update(){
  $('previewModeStatus').textContent=keep?'No changes proposed. Entered options stay editable; uncheck to return to the estimate (prior reassignment only if still available).':
   'Compare your estimate against making no changes, without discarding your entered options.';
  $('relocationStatus').textContent=keep?(previous&&!candidate?'Prior reassignment is no longer available; returning to the estimate will use no relocation.':candidate?'Prior reassignment retained while previewing no changes.':'No reassignment in this preview.'):candidate?size(candidate.amount)+' hypothetical reassignment · '+money(candidate.incrementalNet,base)+' incremental net saving vs no relocation or new storage. '+(candidate.requiresNewStorage?'Includes a hypothetical new location.':''):
-  previous?'The selected comparison no longer fits or is outside the displayed list. Reverted to no relocation or new storage.':
+  previous?'The selected comparison no longer fits. Reverted to no relocation or new storage.':
   choices.length?comparison.candidates.length+' feasible entered-capacity comparisons; showing up to 12 including the top available owned and new-storage choices. Select one to preview.':
   'Enter a source alternative tier and a potentially relocatable amount; allow an owned destination or compare a new-storage option.';
  const costs=M.costComparison(comparison,candidate?.id||'',keep);
@@ -457,6 +500,66 @@ function update(){
  $('breakEven').textContent=!t?'—':keep?'Not applicable':t.breakEvenMonths===null?'No payback':t.breakEvenMonths===0?'Immediate':t.breakEvenMonths.toLocaleString(undefined,{maximumFractionDigits:1})+' months';
  $('estimateStatus').textContent=t?s.currency+(s.region?' · '+s.region:'')+' · '+t.count+' included · '+size(t.reportedUsed)+' reported usage · '+t.selected+' comparison'+(t.selected===1?'':'s')+' selected. '+(keep?'Keep current preview: no changes proposed. ':'')+(t.prospectiveCount?'Includes '+t.prospectiveCount+' not-owned storage option. ':'')+(s.relocation?'Hypothetical reassignment only. ':'')+'No files or bills changed.':rows.some(r=>r.enabled)?'Complete or exclude every included storage entry to see a total.':'Add or include a storage location to see your estimate.';
 }
+// Explicit local export and validate/review/replace. No inventory or network
+// access, no automatic persistence, no import of derived results.
+let importEpoch=0,pendingImport=null;
+function clearImport(){
+ ++importEpoch;pendingImport=null;$('importReview').hidden=true;$('estimateFile').value='';
+}
+function saveEstimate(){
+ if(draftProvider){$('fileStatus').textContent='Finish or discard the guided entry before saving.';return}
+ let url,link;
+ try{
+  const json=M.encodeManualScenario({rows,prospective,settings:settings(),keepCurrent:$('keepCurrent').checked===true,selectedId:$('relocation').value});
+  url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  link=document.createElement('a');link.href=url;link.download='archive-canvas-estimate.json';
+  document.body.append(link);link.click();
+  $('fileStatus').textContent='Download requested. Keep the estimate file private.';
+ }catch{$('fileStatus').textContent='Cannot save this estimate. Check entered values and try again.'}
+ finally{link?.remove();if(url)setTimeout(()=>URL.revokeObjectURL(url),1000)}
+}
+async function previewImport(file){
+ clearImport();const epoch=importEpoch;
+ if(!file)return;
+ $('fileStatus').textContent='Checking estimate file…';
+ try{
+  if(file.size>M.maxScenarioChars)throw new Error('Too large');
+  const json=await file.text();
+  if(epoch!==importEpoch)return;
+  const loaded=M.decodeManualScenario(json);
+  pendingImport=loaded;
+  $('importSummary').textContent=loaded.rows.length+' owned location(s), '+loaded.prospective.length+' proposed option(s) · '+loaded.settings.currency+' · '+loaded.settings.years+' year(s).';
+  $('importReview').hidden=false;$('fileStatus').textContent='Estimate validated. No changes made yet.';$('cancelImport').focus();
+ }catch{if(epoch===importEpoch)$('fileStatus').textContent='Cannot open this estimate. Check format, version and size. Current estimate unchanged.'}
+}
+function confirmImport(){
+ if(!pendingImport)return;
+ const loaded=pendingImport;let ownedCards,newCards;
+ // Prepare all new inputs off-screen before touching the current estimate.
+ try{
+  ownedCards=loaded.rows.map(r=>makeOwnedCard(r,loaded.settings.currency));
+  newCards=loaded.prospective.map(r=>makeProspectiveCard(r,loaded.settings.currency));
+ }catch{clearImport();$('fileStatus').textContent='Cannot prepare this estimate. Current estimate unchanged.';return}
+ clearImport();
+ rows.splice(0,rows.length,...loaded.rows);prospective.splice(0,prospective.length,...loaded.prospective);
+ cards.clear();rows.forEach((r,i)=>cards.set(r.id,ownedCards[i]));
+ prospectiveCards.clear();prospective.forEach((r,i)=>prospectiveCards.set(r.id,newCards[i]));
+ $('workspace').replaceChildren(...ownedCards);$('prospectiveWorkspace').replaceChildren(...newCards);
+ nextId=Math.max(0,...rows.map(r=>Number(r.id.slice(7))));
+ nextProspectiveId=Math.max(0,...prospective.map(r=>Number(r.id.slice(12))));
+ $('currency').value=loaded.settings.currency;$('region').value='';
+ $('horizon').value=String(loaded.settings.years);$('headroom').value=String(loaded.settings.headroom);
+ $('keepCurrent').checked=loaded.keepCurrent;
+ resetDraft();chooseSuggested();$('setup').hidden=!!rows.length;$('openSetup').hidden=!rows.length;
+ update(loaded.selectedId);
+ $('fileStatus').textContent='Estimate opened. Names and region notes were not saved.';
+ $('estimateSummary').focus();
+}
+$('saveEstimate').onclick=saveEstimate;
+$('openEstimate').onclick=()=>{clearImport();$('fileStatus').textContent='';$('estimateFile').click()};
+$('estimateFile').onchange=()=>previewImport($('estimateFile').files?.[0]);
+$('cancelImport').onclick=()=>{clearImport();$('fileStatus').textContent='Open cancelled. Current estimate unchanged.';$('openEstimate').focus()};
+$('confirmImport').onclick=confirmImport;
 $('addProspective').onclick=addProspective;
 $('next').onclick=startDraft;
 $('add').onclick=addStorage;

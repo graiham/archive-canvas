@@ -56,7 +56,7 @@ assert(!/\b(fetch\(|localStorage\.|sessionStorage\.|XMLHttpRequest\b)/.test(scri
 class Element{
  constructor(type='text'){this.type=type;this.value='';this.textContent='';this.style={};this.children=[];this.listeners={};this._classes=new Set();this.classList={toggle:(k,on)=>on?this._classes.add(k):this._classes.delete(k)}}
  append(...items){for(const item of items)if(item instanceof Element)item.parent=this;this.children.push(...items)}
- replaceChildren(...items){this.children=items;this.value=items[0]?.value??''}
+ replaceChildren(...items){this.children=[];this.append(...items);this.value=items[0]?.value??''}
  addEventListener(k,fn){this.listeners[k]=fn}
  fire(k='input'){this.listeners[k]?.()}
  focus(){this.focused=true}
@@ -340,3 +340,53 @@ assert.equal($('addProspective').disabled,false);
 console.log('Prospective UI: separate 12-option cap and removal/re-enable passed.');
 
 console.log('Global keep-current UI: forced tier and new-storage overrides, zero costs and matching cylinders, reversible selection, invalidation, incomplete inputs and reset on empty passed (mock DOM).');
+
+// Save/Open event wiring with synthetic file and browser-API doubles.
+(async()=>{
+ const saved=[],revoked=[],body=new Element();
+ ctx.document.body=body;
+ ctx.document.createElement=()=>{const a=new Element();a.click=()=>saved.push(a.download);return a};
+ ctx.Blob=class{constructor(parts){this.text=parts.join('')}};
+ ctx.URL={createObjectURL(blob){saved.push(blob.text);return 'blob:synthetic'},revokeObjectURL(url){revoked.push(url)}};
+ ctx.setTimeout=fn=>fn();
+ const source={...M.blankRow('icloud','manual-999999999'),name:'PRIVATE_SYNTHETIC_NAME',capacity:'2000',used:'1200',bill:'10',alternative:true,altCapacity:'1000',altBill:'3',relocatable:'500'};
+ const dest={...M.blankRow('disk','manual-1'),capacity:'4000',used:'1000',bill:'0',receive:true};
+ const newStore={...M.blankProspective('nas','prospective-999999999'),enabled:true,capacity:'4000',bill:'0',upfront:'10'};
+ const input={rows:[source,dest],prospective:[newStore],settings:{currency:'USD',region:'PRIVATE_SYNTHETIC_REGION',years:3,headroom:81},keepCurrent:true,selectedId:''};
+ input.selectedId=M.compareRelocations(input.rows,input.settings,input.prospective).candidates[0].id;
+ const json=M.encodeManualScenario(input),file=(text=json)=>({size:text.length,text:async()=>text});
+ const preview=vm.runInContext('previewImport',ctx),before=$('workspace').children.slice();
+ let read=false;
+ await preview({size:M.maxScenarioChars+1,text:async()=>{read=true;return json}});
+ assert(!read);assert.match($('fileStatus').textContent,/unchanged/);
+ await preview({size:1,text:async()=>{throw Error('read failure')}});
+ assert.match($('fileStatus').textContent,/unchanged/);
+ await preview(file(json.replace('"version": 1','"version": 2')));
+ assert.equal($('importReview').hidden,true);assert.deepEqual($('workspace').children,before);
+ await preview(file());assert.equal($('importReview').hidden,false);assert.deepEqual($('workspace').children,before);
+ $('cancelImport').onclick();assert.deepEqual($('workspace').children,before);assert.equal($('importReview').hidden,true);
+ let resolve;const delayed=preview({size:json.length,text:()=>new Promise(r=>resolve=r)});
+ await preview(file('invalid'));resolve(json);await delayed;
+ assert.equal($('importReview').hidden,true);assert.deepEqual($('workspace').children,before);
+ await preview(file());$('confirmImport').onclick();
+ assert.equal($('workspace').children.length,2);assert.equal($('prospectiveWorkspace').children.length,1);
+ assert.equal($('region').value,'');assert.equal($('currency').value,'USD');assert.equal($('horizon').value,'3');assert.equal($('headroom').value,'81');
+ assert.equal($('workspace').children[0].field('name').value,'iCloud');
+ assert.equal($('keepCurrent').checked,true);assert.equal($('relocation').value,input.selectedId);
+ $('saveEstimate').onclick();assert.equal(saved[0],json);assert.equal(saved[1],'archive-canvas-estimate.json');assert.equal(revoked[0],'blob:synthetic');
+ // An unadded draft survives a rejected/cancelled open and cannot be silently omitted by Save.
+ $('openSetup').onclick();$('next').onclick();$('draftCapacity').value='256';
+ $('saveEstimate').onclick();assert.equal(saved.length,2);assert.match($('fileStatus').textContent,/draft|guided entry/);
+ await preview(file('invalid'));assert.equal($('draftCapacity').value,'256');
+ await preview(file());$('cancelImport').onclick();assert.equal($('draftCapacity').value,'256');
+ await preview(file());$('confirmImport').onclick();assert.equal($('draftCapacity').value,'');
+ $('openSetup').onclick();guidedAdd('disk','100','0','0');
+ $('addProspective').onclick();
+ assert.deepEqual(Array.from(vm.runInContext('rows.map(r=>r.id)',ctx)),['manual-999999999','manual-1','manual-2']);
+ assert.deepEqual(Array.from(vm.runInContext('prospective.map(r=>r.id)',ctx)),['prospective-999999999','prospective-1']);
+ $('workspace').children[0].role('remove').onclick();assert.equal($('workspace').children.length,2);
+ const choices=Array.from({length:15},(_,i)=>({id:'z'+i,requiresNewStorage:i===13}));
+ const shown=vm.runInContext('visibleChoices',ctx)(choices,'z14');
+ assert.equal(shown.length,12);for(const id of ['z0','z13','z14'])assert(shown.some(c=>c.id===id));
+ console.log('Portable estimate UI: local download/revoke, privacy omissions, malformed/oversize/read failures, cancellation, stale read race, draft preservation, restore settings/selection and bounded ID wrap passed (mock DOM).');
+})().catch(e=>{console.error(e);process.exitCode=1});

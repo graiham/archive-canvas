@@ -585,6 +585,198 @@ body {background:var(--paper)}
  .strategy {position:relative;top:auto}
 }
 
+
+/* D5e — one-screen instrument. The outcome leads; controls sit with the
+   diagram. Responsive density preserves larger text and real scroll space. */
+.shell {max-width:1440px}
+.panel {border-radius:20px;box-shadow:0 14px 44px var(--shadow)}
+.strategy {border-bottom:1px solid var(--line)}
+.strategy-totals {border:0;padding:0}
+.strategy-totals #topSaving {font-size:clamp(2.9rem,4.5vw,4.1rem);font-weight:790;line-height:.98;margin:4px 0 6px;letter-spacing:-.07em}
+.strategy-totals .recurring-saving>small:first-child {font-size:.875rem;font-weight:650;color:var(--ink)}
+.strategy-totals #topMonthly {font-size:.875rem}
+.strategy-totals #topNet {font-weight:760;font-size:1.4rem}
+.strategy-choice h3 {font-size:1.3rem;line-height:1.1}
+.strategy-choice>p {font-size:.8125rem}
+.strategy-choice .presets button {font-weight:720;line-height:1.2}
+.strategy-choice .presets .preset-est {font-size:.75rem;line-height:1.2}
+.strategy-choice .weights {margin:7px 0 5px}
+.strategy .recommend-detail {font-size:.75rem;line-height:1.4;margin:4px 0}
+.strategy-actions {margin-top:6px}
+.toolbar {border-bottom:0;background:var(--surface)}
+.toolbar h2 {font-size:1.15rem;font-weight:730}
+.toolbar .sub {font-size:.75rem;line-height:1.25}
+.toolbar .seg button {font-weight:650}
+.canvas-scroll {background:var(--observatory-deep);scrollbar-width:thin}
+.canvas {gap:7px}
+.account {min-width:0;gap:3px}
+.account-title .account-name {font-weight:740}
+.account .price-control {font-weight:750}
+.account .amount {font-weight:740}
+.account .tier-switch:empty,.account .tier-meta:empty {display:none}
+.account .tier-switch {margin:0}
+.account .tier-meta {line-height:1.25}
+.account .cylinder {box-shadow:inset 5px 0 14px var(--observatory-reflection),inset -5px 0 14px var(--observatory-reflection),0 0 12px -6px var(--vessel-accent)}
+.add-account {padding:0}
+.legend {padding:9px 18px;row-gap:5px}
+.advanced-settings>summary {font-size:.875rem}
+.preview-disclaimer {padding:8px 18px 10px}
+@media(min-width:1001px) {
+ header {height:54px;padding-inline:max(24px,calc((100% - 1360px)/2))}
+ .shell {padding:14px 24px 48px;grid-template-columns:minmax(0,1fr) 310px;gap:0 24px}
+ .intro,.demo-entry {margin:0 0 14px}
+ .intro h1 {font-size:clamp(1.85rem,3vw,2.6rem);font-weight:760;letter-spacing:-.06em;line-height:1.05}
+ .intro p {max-width:50ch;margin:5px 0 0}
+ .intro .spend {padding-left:16px}
+ .intro .spend strong {font-size:1.65rem}
+ .demo-entry {gap:5px 7px;padding:0}
+ .demo-entry .start-storage,.demo-entry .quiet {min-height:36px}
+ .strategy {grid-template-columns:minmax(220px,280px) minmax(150px,195px) minmax(0,1fr);gap:clamp(16px,2.1vw,30px);padding:14px 24px;align-items:center}
+ .strategy-totals {grid-column:auto;grid-row:auto;gap:4px}
+ .strategy-totals .net-total {padding-top:5px}
+ .strategy-totals #horizonReadout {font-size:.6875rem}
+ .triangle-col h3 {font-size:.875rem;text-align:center;margin:0 0 4px}
+ .tri-wrap {max-width:176px;padding:0}
+ .strategy-choice .presets {grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:6px 0}
+ .strategy-choice .presets button {min-height:46px;padding:6px 5px;font-size:.8125rem}
+ .strategy-choice .presets .preset-est {font-size:.6875rem}
+ .strategy-choice .weights {margin:5px 0}
+ .strategy-actions .preferences-shortcut {min-height:32px}
+ .toolbar {padding:8px 22px;gap:12px}
+ .toolbar .seg button {min-height:30px}
+ .canvas-scroll {padding:8px 16px 10px}
+ .account {padding:2px 3px 3px;gap:2px}
+ .account-title {height:32px;min-height:32px}
+ .account-title .account-name {font-size:.8125rem}
+ .account .price-control {min-height:27px;font-size:clamp(1.15rem,1.7vw,1.5rem)}
+ .account .tier-control {min-height:22px;margin:0;padding:2px}
+ .account .current-tier {min-height:28px;font-size:.6875rem;line-height:1.2}
+ .account .cylinder-wrap {height:calc(clamp(150px,calc(100vh - 790px),210px) + 22px);padding-top:22px}
+ .account .cylinder {height:clamp(150px,calc(100vh - 790px),210px)}
+ .account .amount {font-size:1.1rem;margin-top:5px;line-height:1.15}
+ .account .status {min-height:0;font-size:.75rem;line-height:1.2}
+ .account .tier-switch label {font-size:.6875rem;min-height:24px}
+ .account .tier-meta {font-size:.6875rem}
+ .add-account button {padding:4px;font-size:.75rem}
+ .add-account .add-circle {width:37px;height:37px}
+}
+@media(min-width:1001px) and (max-height:800px) {
+ .shell {padding-top:9px}
+ .intro,.demo-entry {margin-bottom:9px}
+ .intro h1 {font-size:clamp(1.7rem,2.6vw,2.2rem)}
+ .intro p {display:none}
+ .demo-entry #demoStatus {display:none}
+ .strategy {padding-block:9px}
+ .strategy-totals {display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+ .strategy-totals .recurring-saving,.strategy-totals .net-total {grid-column:1/-1}
+ .strategy-totals .one-time-cost {flex-wrap:wrap;gap:3px}
+ .strategy-totals .one-time-cost small {font-size:.6875rem}
+ .strategy-totals #topMonthly {margin-bottom:0}
+ .strategy-totals #horizonReadout {display:none}
+ .strategy-choice .presets button {min-height:41px}
+ .strategy-choice h3 {font-size:1.1rem}
+ .strategy-choice>p {display:none}
+ .strategy-choice .weights {margin-block:3px}
+ .toolbar {padding-block:5px}
+ .account .current-tier {min-height:23px}
+ .account .tier-control {min-height:20px}
+ .account .tier-switch label {min-height:20px}
+ .tri-wrap {max-width:155px}
+ .strategy-totals #topSaving {font-size:3rem}
+ .strategy-totals #horizonReadout {font-size:.6875rem}
+ .account .cylinder-wrap {height:calc(clamp(110px,calc(100vh - 610px),160px) + 22px)}
+ .account .cylinder {height:clamp(110px,calc(100vh - 610px),160px)}
+ .strategy-choice>p {margin:2px 0}
+}
+@media(min-width:761px) and (max-width:1000px) {
+ .shell {padding-top:14px}
+ .strategy {grid-template-columns:minmax(0,1fr) minmax(145px,180px) minmax(0,1.5fr);gap:14px;padding:14px}
+ .strategy-totals {grid-column:auto;grid-row:auto;display:flex;border:0}
+ .strategy-totals #topSaving {font-size:3rem}
+ .strategy-choice .presets {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .strategy-choice .presets button {min-height:42px}
+ .tri-wrap {max-width:170px}
+ .account .cylinder-wrap {height:208px}
+ .account .cylinder {height:186px}
+}
+@media(max-width:760px) {
+ header{height:50px}
+ .shell {padding:10px 10px 32px}
+ .intro {margin:0 2px 8px;gap:8px;align-items:center}
+ .intro h1 {font-size:clamp(1.3rem,5.3vw,1.85rem);font-weight:760}
+ .intro .spend {margin:0;text-align:right}
+ .intro .spend strong {font-size:1.3rem}
+ .demo-entry {display:grid;grid-template-columns:auto minmax(0,1fr);padding:7px 0;margin:0 0 8px;gap:4px 7px;border:0;background:transparent;box-shadow:none;backdrop-filter:none}
+ .demo-entry .sample-label {grid-column:1/-1;font-size:.75rem}
+ .demo-entry #demoStatus {grid-column:1/-1;font-size:.75rem;line-height:1.25;display:none}
+ .demo-entry .start-storage,.demo-entry .quiet {min-height:40px}
+ .strategy {position:relative;top:auto;z-index:auto;box-shadow:none;border-radius:15px 15px 0 0;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);padding:12px 11px 10px;gap:9px 10px}
+ .strategy-totals {grid-column:1;grid-row:1;padding:0;gap:2px}
+ .strategy-totals #topSaving {font-size:clamp(2rem,8.1vw,2.9rem);margin:3px 0}
+ .strategy-totals .recurring-saving>small:first-child {font-size:.75rem}
+ .strategy-totals #topMonthly {font-size:.75rem;white-space:normal;margin:2px 0}
+ .strategy-totals .one-time-cost small,.strategy-totals .net-total small {font-size:.6875rem}
+ .strategy-totals #topNet {font-size:1.1rem}
+ .strategy-totals .net-total {padding-top:4px}
+ .triangle-col {grid-column:2;grid-row:1}
+ .triangle-col h3 {display:block;font-size:.75rem;text-align:center;margin:0}
+ .tri-wrap {max-width:170px}
+ .strategy-choice {grid-column:1/-1;grid-row:2}
+ .strategy-choice .presets {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0}
+ .strategy-choice .presets button {font-size:.75rem;min-height:49px;padding:6px 3px}
+ .strategy-choice .presets .preset-est {font-size:.6875rem}
+ .strategy-choice .presets .preset-est {white-space:normal}
+ .strategy-actions {margin:5px 0 0;gap:6px}
+ .strategy-actions .preferences-shortcut {min-height:40px}
+ .strategy-actions .cost-horizon {font-size:.75rem}
+ .toolbar {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 5px;padding:6px 9px}
+ .toolbar>div:first-child {grid-column:1;grid-row:1}
+ .toolbar>div:first-child .sub {font-size:.6875rem;display:none}
+ .toolbar h2 {font-size:.95rem}
+ .toolbar .seg[aria-label="File ordering"] {grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;gap:2px}
+ .toolbar .seg[aria-label="Compare plans"] {grid-column:2;grid-row:1}
+ .toolbar .seg button,.toolbar #resetBtn {min-height:36px;padding:4px 5px;font-size:.75rem}
+ .toolbar #resetBtn {grid-column:3;grid-row:1;white-space:nowrap}
+ .canvas-scroll {padding:8px}
+ .canvas {gap:7px}
+ .account,.account.suggested {padding:6px 8px;gap:2px 7px;grid-template-rows:auto auto 26px auto;border-radius:10px;background:var(--layer)}
+ .account-title,.account .price-control {min-height:32px}
+ .account .price-control {font-size:1.15rem}
+ .account .cylinder-wrap,.account .cylinder {height:26px}
+ .account .tier-control,.account .current-tier {min-height:24px;font-size:.75rem}
+ .account .tier-switch label {min-height:30px}
+ .account .amount {font-size:.875rem}
+ .account .status {font-size:.75rem}
+ .add-account {min-height:44px}
+ .add-account button {min-height:44px}
+ .legend {padding:8px 10px}
+}
+@media(min-width:390px) and (max-width:760px) {
+ .canvas {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row;align-items:start}
+ .account,.account.suggested {grid-template-columns:minmax(0,1fr) minmax(0,.9fr);grid-template-rows:minmax(32px,auto) minmax(24px,auto) 24px auto auto;grid-auto-rows:auto;align-content:start;padding:6px 7px;align-items:center}
+ .account-title {font-size:.75rem;gap:3px;min-height:32px;height:auto;padding:0}
+ .account-title .account-name {display:block;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;line-height:1.15}
+ .account-title svg {width:13px;height:13px}
+ .account .price-control {font-size:1rem;gap:2px;min-height:32px;min-width:0;line-height:1.1}
+ .account .price-control del,.account .price-control em {font-size:.625rem}
+ .account .tier-control,.account .current-tier {font-size:.6875rem;min-height:24px;line-height:1.15;overflow-wrap:normal;word-break:normal}
+ .account .cylinder-wrap,.account .cylinder {height:24px}
+ .account .amount {font-size:.8125rem;white-space:normal}
+ .account .amount small,.account .status {font-size:.6875rem}
+ .account .tier-switch label {min-height:28px;font-size:.6875rem}
+ .account .current-tier {grid-area:2/1/3/2;text-align:left;min-height:0;padding-top:1px;overflow-wrap:anywhere}
+ .account .tier-control {grid-area:2/2/3/3;text-align:right;min-height:24px}
+ .add-account {grid-column:1/-1}
+}
+@media(max-width:389px) {
+ .strategy-choice .presets {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .toolbar {grid-template-columns:minmax(0,1fr) auto}
+ .toolbar>div:first-child {grid-column:1/-1}
+ .toolbar .seg[aria-label="Compare plans"] {grid-column:1;grid-row:2;justify-self:start}
+ .toolbar #resetBtn {grid-column:2;grid-row:2}
+ .toolbar .seg[aria-label="File ordering"] {grid-row:3}
+}
+
 </style></head>
 <body>
 <header><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="7" height="16" rx="3"/><rect x="14" y="4" width="7" height="16" rx="3"/><path d="M8 12h8m-3-3 3 3-3 3"/></svg></span>Archive Canvas</div><nav class="nav"><a class="active" href="optimise_v2.html">Optimise</a><a href="cloud_inventory.html">Real inventory</a><a href="archive_canvas_v2.html">Transfer</a><a href="storage_plan.html">Library & restore</a></nav><button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>Light mode</span></button></header>
@@ -595,8 +787,8 @@ body {background:var(--paper)}
 <button id="demoControl" class="quiet" type="button">Replay sample</button>
 <button id="startStorage" class="start-storage" type="button">Start with my storage</button></div>
 <section class="panel" aria-label="Storage optimisation workspace">
-<div class="toolbar"><div><h2>Sample storage</h2><div class="sub" id="connectionCount">3 cloud accounts · 2 physical drives</div></div><div class="seg" role="group" aria-label="File ordering"><button id="heatSort" aria-pressed="true">Heat map</button><button id="sizeSort" aria-pressed="false">Largest first</button><button id="ageSort" aria-pressed="false">Oldest first</button><button id="normalSort" aria-pressed="false">No preference</button></div><div class="seg" role="group" aria-label="Compare plans"><button id="beforeBtn" aria-pressed="true">Before</button><button id="afterBtn" aria-pressed="false" disabled>After</button></div><button id="resetBtn" class="quiet">Reset demo</button></div>
 <div class="strategy" id="strategyPanel">
+<div class="strategy-totals"><div class="recurring-saving"><small>Annual bill saving</small><strong id="topSaving">—</strong><small id="topMonthly" title="Recurring bill saving before one-time setup and hardware">—</small></div><div class="one-time-cost"><small title="One-time Archive Canvas setup fee">Our setup fee</small><strong class="mini-cost" id="topSetup">—</strong></div><div class="one-time-cost"><small title="One-time hardware cost">New hardware</small><strong class="mini-cost" id="topHardware">—</strong></div><div class="net-total"><small id="topNetLabel">1-year net saving</small><strong class="mini-cost" id="topNet">—</strong></div><p id="horizonReadout" class="small-note"></p></div>
 <div class="triangle-col"><h3>Find your balance</h3><div class="tri-wrap"><svg id="triangle" viewBox="18 -12 304 253" role="group" aria-label="Optimisation triangle. Drag the handle or use the preset buttons.">
 <path class="triangle-face" d="M170 26 L33 201 L307 201 Z" fill="var(--triangle-face)" stroke-width="1.6"/>
 <g class="triangle-grid" fill="none" stroke-width="1" opacity=".9"><path d="M67.25 157.25 H272.75 M101.5 113.5 H238.5 M135.75 69.75 H204.25 M67.25 201 L187.125 47.875 M135.75 201 L221.375 91.625 M204.25 201 L255.625 135.375 M272.75 201 L152.875 47.875 M204.25 201 L118.625 91.625 M135.75 201 L84.375 135.375"/></g>
@@ -608,9 +800,10 @@ body {background:var(--paper)}
 <g id="demoCursor" class="demo-cursor" aria-hidden="true"><path d="M0 0 L3 23 L9 15 L17 18 L0 0 Z" fill="#163d40" stroke="white" stroke-width="1.5" stroke-linejoin="round"/></g></svg></div></div>
 <div class="strategy-choice"><h3 id="strategyName">Recommended</h3><p>Drag toward what matters to you. Files reorganise in real time.</p><div class="presets"><button data-preset="recommended" aria-pressed="true" title="Recommended balance">Optimal</button><button data-preset="saving">Max saving</button><button data-preset="speed">Cloud + savings</button><button data-preset="safe">Max protection</button></div>
 <div class="weights"><div class="weight-row"><span>Cost</span><div class="weight-track"><i id="costBar" style="background:#df8b79"></i></div><strong id="costPct"></strong></div><div class="weight-row"><span>Safety</span><div class="weight-track"><i id="safeBar" style="background:#a493cb"></i></div><strong id="safePct"></strong></div><div class="weight-row"><span>Accessibility</span><div class="weight-track"><i id="accessBar" style="background:#78b9ab"></i></div><strong id="accessPct"></strong></div></div><p id="recommendDetail" class="recommend-detail" title="Prototype uses simulated last-access and recent-use frequency. A real scanner must distinguish user operations from background indexing, and treat missing or unreliable access history as unknown."></p><div class="strategy-actions"><label class="cost-horizon">Cost horizon <select id="horizon"><option value="1" selected>1 year</option><option value="3">3 years</option><option value="5">5 years</option></select></label><button class="preferences-shortcut" id="preferencesShortcut" type="button" aria-controls="advancedSettings">Storage preferences <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14M5 16h14M9 5v6m6 2v6"/></svg></button></div></div>
-<div class="strategy-totals"><div class="recurring-saving"><small>Annual bill saving</small><strong id="topSaving">—</strong><small id="topMonthly" title="Recurring bill saving before one-time setup and hardware">—</small></div><div class="one-time-cost"><small title="One-time Archive Canvas setup fee">Our setup fee</small><strong class="mini-cost" id="topSetup">—</strong></div><div class="one-time-cost"><small title="One-time hardware cost">New hardware</small><strong class="mini-cost" id="topHardware">—</strong></div><div class="net-total"><small id="topNetLabel">1-year net saving</small><strong class="mini-cost" id="topNet">—</strong></div><p id="horizonReadout" class="small-note"></p></div>
+
 </div>
 
+<div class="toolbar"><div><h2>Sample storage</h2><div class="sub" id="connectionCount">3 cloud accounts · 2 physical drives</div></div><div class="seg" role="group" aria-label="File ordering"><button id="heatSort" aria-pressed="true">Heat map</button><button id="sizeSort" aria-pressed="false">Largest first</button><button id="ageSort" aria-pressed="false">Oldest first</button><button id="normalSort" aria-pressed="false">No preference</button></div><div class="seg" role="group" aria-label="Compare plans"><button id="beforeBtn" aria-pressed="true">Before</button><button id="afterBtn" aria-pressed="false" disabled>After</button></div><button id="resetBtn" class="quiet">Reset demo</button></div>
 <div class="canvas-scroll"><div class="canvas" id="canvas"></div></div>
 <div class="legend"><span><i style="background:var(--mint)"></i>Cloud originals</span><span><i style="background:var(--coral)"></i>iCloud media</span><span><i style="background:var(--violet)"></i>Dropbox projects</span><span><i style="background:#a6b6b3"></i>Protected / immovable</span><span class="spacer"></span><span>Each block = one synthetic file or project</span></div>
 <details class="advanced-settings" id="advancedSettings" open><summary>Storage preferences &amp; backup policy</summary><div class="controls">
@@ -850,7 +1043,7 @@ function rectangles(a){let locked=f=>f.fixed||f.age<opts().age||(order==='heat'&
  for(let i=0;i<sorted.length;){let f=sorted[i],g=sorted[i+1];let row=g&&!locked(f)&&!locked(g)&&f.size/cap<.14&&g.size/cap<.14?[f,g]:[f];let sum=total(row),h=100*sum/cap,x=0;for(let file of row){let w=100*file.size/sum;out.push({file,y:pos,h,x,w});x+=w}pos+=h;i+=row.length}
  return out}
 const mobileCanvas=()=>matchMedia('(max-width:760px)').matches;
-function render(animate=false){let oldCards=[...$('canvas').querySelectorAll('.account')],oldAccounts=new Set(oldCards.map(x=>x.dataset.account)),oldCardRects=animate&&!reduceMotion()?oldCards.map(el=>({id:el.dataset.account,rect:el.getBoundingClientRect(),clone:el.cloneNode(true)})):[];let old=animate&&!reduceMotion()?getRects():{},root=$('canvas'),rows=showAfter&&plan?plan.rows:baseline();root.replaceChildren();for(let item of oldCardRects.filter(x=>!rows.some(a=>a.id===x.id))){let {rect,clone}=item;if(rect.bottom<0||rect.top>innerHeight)continue;clone.inert=true;clone.setAttribute('aria-hidden','true');clone.style.cssText+=';position:fixed;pointer-events:none;z-index:18;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px;overflow:hidden;background:var(--surface)';document.body.append(clone);let anim=clone.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.86) translateY(-8px)'}],{duration:260,easing:'ease-out'});anim.onfinish=()=>clone.remove()}root.style.gridTemplateColumns='repeat('+rows.length+',minmax(122px,1fr)) 76px';root.style.minWidth=Math.max(0,rows.length*122+76+rows.length*7)+'px';root.style.width='100%';
+function render(animate=false){let oldCards=[...$('canvas').querySelectorAll('.account')],oldAccounts=new Set(oldCards.map(x=>x.dataset.account)),oldCardRects=animate&&!reduceMotion()?oldCards.map(el=>({id:el.dataset.account,rect:el.getBoundingClientRect(),clone:el.cloneNode(true)})):[];let old=animate&&!reduceMotion()?getRects():{},root=$('canvas'),rows=showAfter&&plan?plan.rows:baseline();root.replaceChildren();for(let item of oldCardRects.filter(x=>!rows.some(a=>a.id===x.id))){let {rect,clone}=item;if(rect.bottom<0||rect.top>innerHeight)continue;clone.inert=true;clone.setAttribute('aria-hidden','true');clone.style.cssText+=';position:fixed;pointer-events:none;z-index:18;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px;overflow:hidden;background:var(--surface)';document.body.append(clone);let anim=clone.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.86) translateY(-8px)'}],{duration:260,easing:'ease-out'});anim.onfinish=()=>clone.remove()}root.style.gridTemplateColumns='repeat('+rows.length+',minmax(112px,1fr)) 64px';root.style.minWidth=Math.max(0,rows.length*112+64+rows.length*7)+'px';root.style.width='100%';
  for(let a of rows){let card=document.createElement('article');card.className='account'+(a.autoSuggested?' suggested':'');card.dataset.account=a.id;if(animate&&!oldAccounts.has(a.id)&&!reduceMotion())card.classList.add('new-destination');card.style.setProperty('--accent',a.color);let changed=showAfter&&a.planCost!==a.cost;let label=a.kind==='object'?'Metered offsite archive':a.kind==='device'?'Device storage':a.kind==='disk'?(a.nas?'Private cloud · NAS':'Physical storage'):size(a.cap)+(a.planListed?' plan':' custom plan');if(showAfter&&a.kind==='cloud')label=size(a.planCap)+(a.planListed?' proposed tier':' custom tier');
  card.innerHTML='<button class="account-title" title="Edit account details">'+icon(a.kind==='device'?'disk':a.kind)+'<span class="account-name">'+esc(a.name)+'</span> <span class="edit">⌄</span></button><button class="price price-control" aria-label="Choose '+esc(a.name)+' capacity and price">'+(changed?'<del>'+money(a.cost)+'</del>':'')+'<span class="'+(changed?'reduced':'')+'">'+(['cloud','object'].includes(a.kind)?money(a.planCost):a.acquisition?'New':'Owned')+'</span>'+(['cloud','object'].includes(a.kind)?'<em>/mo</em>':'')+'</button><button class="capacity tier-control">'+(a.kind==='cloud'?size(a.planCap)+' · '+(a.planListed?'plan':'custom')+' ⌄':label)+'</button>'+(a.kind==='object'?'<div class="current-tier">'+money(objectCatalog[a.provider].rate)+'/TB/mo · usage based</div>':a.kind==='cloud'?'<div class="current-tier">'+(a.autoSuggested?'New account · proposed':'Current '+size(a.cap)+' · '+money(a.cost)+'/mo')+'</div>':'<div class="current-tier">'+(a.acquisition?'Est. purchase '+money(a.acquisition):'No recurring cost')+'</div>')+'<div class="cylinder-wrap"><div class="cylinder"><div class="blocks"></div></div></div><div class="amount">'+size(total(a.files))+' <small>/ '+size(a.planCap)+'</small></div><div class="status"></div><div class="tier-switch"></div><div class="tier-meta"></div>';
  card.querySelector('.account-title').onclick=()=>editAccount(a.id);
@@ -901,7 +1094,7 @@ document.querySelectorAll('[data-membership]').forEach(b=>b.onclick=()=>purchase
 function updateLegend(){let el=document.querySelector('.legend');el.innerHTML=order==='heat'?Object.entries(heatColors).map(([k,v])=>'<span><i style="background:'+v+'"></i>'+({hot:'Hot · <3mo / frequent',warm:'Warm · 3–12mo',cold:'Cold · 1–3yr',deep:'Deep cold · 3yr+',unknown:'Unknown / fixed'})[k]+'</span>').join('')+'<span class="spacer"></span><span>Simulated last meaningful access · each block = one item</span>':'<span><i style="background:var(--mint)"></i>Cloud originals</span><span><i style="background:var(--coral)"></i>iCloud media</span><span><i style="background:var(--violet)"></i>Dropbox projects</span><span><i style="background:#a6b6b3"></i>Protected / immovable</span><span>Each block = one synthetic item</span>'}
 function setPreset(key,animate=true){preset=key;weights=[...presets[key]];order='heat';accounts.forEach(a=>a.pin=null);manualProtection=false;calculate(animate)}
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>setPreset(b.dataset.preset));
-function setAuto(on){automatic=on;$('autoStorage').checked=on;$('autoStorageMobile').checked=on;manualProtection=false;if(!automatic){accounts=accounts.filter(a=>!a.autoSuggested);$('protection').value=2;document.querySelectorAll('.preset-est').forEach(e=>e.remove())}calculate()}$('autoStorage').onchange=()=>setAuto($('autoStorage').checked);$('autoStorageMobile').onchange=()=>setAuto($('autoStorageMobile').checked);$('horizon').onchange=calculate;$('noHardware').onchange=calculate;$('allowSingle').onchange=calculate;$('archiveTarget2').onchange=()=>{manualProtection=true;calculate()};let mobileQuery=matchMedia('(max-width:760px)');$('advancedSettings').open=!mobileQuery.matches;mobileQuery.addEventListener('change',()=>{$('advancedSettings').open=!mobileQuery.matches;render()});
+function setAuto(on){automatic=on;$('autoStorage').checked=on;$('autoStorageMobile').checked=on;manualProtection=false;if(!automatic){accounts=accounts.filter(a=>!a.autoSuggested);$('protection').value=2;document.querySelectorAll('.preset-est').forEach(e=>e.remove())}calculate()}$('autoStorage').onchange=()=>setAuto($('autoStorage').checked);$('autoStorageMobile').onchange=()=>setAuto($('autoStorageMobile').checked);$('horizon').onchange=calculate;$('noHardware').onchange=calculate;$('allowSingle').onchange=calculate;$('archiveTarget2').onchange=()=>{manualProtection=true;calculate()};let mobileQuery=matchMedia('(max-width:760px)');$('advancedSettings').open=false;mobileQuery.addEventListener('change',()=>{render()});
 const triangle=$('triangle');let dragging=false;
 function dragTriangle(e){let pt=triangle.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;pt=pt.matrixTransform(triangle.getScreenCTM().inverse());let c=Math.max(0,Math.min(1,(201-pt.y)/175)),a=Math.max(0,Math.min(1-c,(pt.x-170*c-33*(1-c))/274));weights=[c,1-c-a,a];preset='custom';updateTriangle();queueLive()}
 triangle.addEventListener('pointerdown',e=>{if(e.target.id==='recommendedPoint'){setPreset('recommended');return}dragging=true;triangle.setPointerCapture(e.pointerId);dragTriangle(e)});triangle.addEventListener('pointermove',e=>{if(dragging)dragTriangle(e)});triangle.addEventListener('pointerup',()=>{dragging=false;calculate()});triangle.addEventListener('pointercancel',()=>{dragging=false;calculate()});

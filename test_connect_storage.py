@@ -4,6 +4,10 @@ from pathlib import Path
 from connect_storage import local_snapshot, save
 
 class ConnectStorageTests(unittest.TestCase):
+    def test_blank_path_rejected(self):
+        for path in ("", "   "):
+            with self.assertRaises(ValueError): local_snapshot(path)
+
     def test_local_snapshot_sizes_and_symlinks(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

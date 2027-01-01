@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Archive Canvas — Optimise</title>
 <style>
 :root{--ink:#22343b;--muted:#65767a;--paper:#f5f5f1;--white:#fff;--line:#dfe5e1;--teal:#217d80;--mint:#a8d9ca;--coral:#df8b79;--violet:#a493cb;--amber:#a45f28;--dark:#163d40;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer;color:inherit;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 14px;font-weight:650;font-size:13px;transition:background .15s,border .15s}button:hover{border-color:var(--teal);background:#f1f9f6}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.block:focus-visible{outline:3px solid #319f9f;outline-offset:3px}button:disabled{cursor:not-allowed;opacity:.5}button.primary{background:var(--dark);border-color:var(--dark);color:white}button.primary:hover{background:var(--teal)}button.quiet{background:transparent}a{color:var(--teal);text-decoration:none}p{margin:0;line-height:1.5;color:var(--muted)}h1,h2,h3{margin:0;letter-spacing:-.045em}header{height:68px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100% - 1320px)/2));gap:16px}.brand{display:flex;align-items:center;gap:10px;font-weight:760;font-size:20px;letter-spacing:-.055em;white-space:nowrap}.mark{width:29px;height:29px;position:relative;display:grid;place-items:center;background:var(--dark);border-radius:8px;color:white}.mark svg{width:20px;height:20px}.nav{display:flex;gap:24px;align-items:center;font-size:13px;font-weight:650}.nav a{color:var(--muted)}.nav a.active{color:var(--teal)}.demo-tag{font-size:11px;border:1px solid var(--line);color:var(--muted);padding:6px 9px;border-radius:100px;white-space:nowrap}.shell{max-width:1320px;margin:auto;padding:34px 24px 55px}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:25px;margin-bottom:24px}.intro h1{font-size:clamp(32px,4vw,52px);line-height:1.06;letter-spacing:-.067em;margin:0 0 8px}.intro p{font-size:15px}.spend{text-align:right;white-space:nowrap}.spend small{color:var(--muted);font-size:12px}.spend strong{display:block;font-size:38px;letter-spacing:-.065em;font-weight:680;line-height:1.05;margin-top:5px;font-variant-numeric:tabular-nums}.spend strong small{font-size:14px;font-weight:500;letter-spacing:0}.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 12px #1e3b3210;overflow:hidden}.toolbar{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}.toolbar h2{font-size:17px}.sub{font-size:11px;color:var(--muted);margin-top:4px}.seg{display:flex;gap:3px;padding:3px;border-radius:9px;background:#eff2ef}.seg button{background:transparent;border:0;padding:7px 12px;color:var(--muted);font-size:12px}.seg button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 5px #273c3514}.canvas-scroll{overflow-x:auto;padding:24px 22px 12px}.canvas{display:grid;grid-auto-columns:minmax(142px,1fr);grid-auto-flow:column;gap:12px;min-width:max-content;align-items:stretch}.account{min-width:142px;display:flex;flex-direction:column;align-items:center;position:relative;gap:4px;padding:8px 8px 14px}.account .price{font-size:25px;font-weight:680;letter-spacing:-.06em;height:42px;white-space:nowrap;display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}.price del{font-size:13px;font-weight:500;color:#81908e;letter-spacing:0}.price em{font-size:11px;font-style:normal;color:var(--muted);letter-spacing:0;font-weight:500}.price .reduced{color:var(--teal)}.account-title{display:flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;padding:3px 5px;max-width:100%;font-size:14px;white-space:nowrap}.account-title svg{width:18px;height:18px;color:var(--accent);flex:none}.account-title .edit{font-size:12px;color:#879b96;margin-left:1px}.capacity{font-size:11px;color:var(--muted);margin-bottom:9px;white-space:nowrap}.cylinder-wrap{height:292px;width:100%;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px}.cylinder{height:278px;width:min(100%,154px);position:relative;background:#eef2ef;border:1px solid #d9e2dc;border-radius:47% / 9%;box-shadow:inset 7px 0 12px #42685908,inset -7px 0 8px #fff8;isolation:isolate;overflow:visible}.cylinder:before{content:"";position:absolute;border:1px solid #cfdad5;left:-1px;right:-1px;top:-1px;height:23px;background:#f7f9f7a8;border-radius:50%;z-index:5;pointer-events:none}.blocks{position:absolute;inset:13px 3px 12px;z-index:2;overflow:visible}.block{position:absolute;border-radius:2px;border:0;box-shadow:inset 0 0 0 .65px #ffffffb0;padding:0;min-width:0;cursor:pointer;transition:filter .15s;opacity:1;background:var(--block);touch-action:manipulation}.block:hover,.block:focus-visible{filter:saturate(1.3) brightness(.95);z-index:4}.block.protected{background:repeating-linear-gradient(135deg,#a6b6b3 0 4px,#bccac6 4px 8px)}.block.existing{background:#c7cfcc}.tier{position:absolute;left:-6px;right:-6px;z-index:6;border-top:1.5px dashed #34494b9c;pointer-events:none}.tier span{position:absolute;left:50%;transform:translateX(-50%);top:-15px;font-size:9px;font-weight:700;color:#45595a;background:#f8faf6e8;border-radius:3px;padding:1px 4px;white-space:nowrap}.tier.target{border-color:#1c817ecc}.tier.target span{color:var(--teal);top:3px}.amount{font-size:18px;letter-spacing:-.045em;font-weight:700;white-space:nowrap;margin-top:8px;font-variant-numeric:tabular-nums}.amount small{font-size:11px;letter-spacing:0;font-weight:500;color:var(--muted)}.status{font-size:11px;color:var(--muted);min-height:17px;text-align:center}.status.good{color:var(--teal)}.status.risk{color:#a35839}.add-account{display:flex;align-items:center;justify-content:center;width:112px;min-width:112px;height:100%;padding-top:45px}.add-account button{display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--muted);background:none;border:0;font-size:12px}.add-circle{display:grid;place-items:center;width:54px;height:54px;border:1.5px dashed #b9c9c3;border-radius:50%;font-weight:350;font-size:28px;color:var(--teal)}.legend{display:flex;gap:16px;flex-wrap:wrap;padding:8px 23px 17px;align-items:center;font-size:11px;color:var(--muted)}.legend i{width:9px;height:9px;display:inline-block;margin-right:5px;border-radius:2px;vertical-align:-1px}.legend .spacer{flex:1}.controls{border-top:1px solid var(--line);background:#fafbf9;display:grid;grid-template-columns:1.15fr 1fr 1.15fr .65fr auto;gap:18px;align-items:end;padding:18px 22px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}.field input,.field select{width:100%;border:1px solid var(--line);background:white;border-radius:8px;color:var(--ink);padding:9px 10px;font-size:13px}.field input[type=range]{padding:0;accent-color:var(--teal);border:0;display:block;margin:13px 0 5px}.field .range-label{float:right;color:var(--teal);font-variant-numeric:tabular-nums}.range-end{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}.control-cta{min-width:170px}.control-cta button{width:100%;height:44px;font-size:14px}.control-cta p{font-size:10px;text-align:center;margin-top:6px}.message{padding:12px 22px;color:var(--amber);font-size:13px;line-height:1.5;background:#fcf6ec;border-top:1px solid #f0e5d5}.results{margin-top:16px;display:grid;grid-template-columns:1fr 310px;gap:16px}.saving{background:var(--dark);border-radius:14px;color:white;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:23px 26px;min-height:167px}.saving .eyebrow{font-size:12px;color:#bcd7d0}.saving .hero{font-size:clamp(47px,7vw,88px);line-height:1;letter-spacing:-.085em;font-weight:650;font-variant-numeric:tabular-nums;margin:4px 0 6px}.saving p{color:#bcd7d0;font-size:13px}.saving .money-aside{text-align:right;flex:none}.money-aside strong{display:block;font-size:25px;letter-spacing:-.05em}.money-aside button{background:#b8e0d0;border:0;color:#143e3d;margin-top:13px}.summary-card{background:white;border:1px solid var(--line);border-radius:14px;padding:19px}.summary-card h3{font-size:15px;margin-bottom:12px}.summary-row{display:flex;gap:9px;align-items:center;justify-content:space-between;font-size:12px;padding:8px 0;border-bottom:1px solid #edf0ec;color:var(--muted)}.summary-row:last-child{border:0}.summary-row strong{color:var(--ink);white-space:nowrap}.foot{margin-top:13px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.foot a{font-weight:650}.dialog{border:1px solid var(--line);border-radius:15px;box-shadow:0 20px 80px #17342c33;width:min(520px,calc(100% - 28px));padding:23px;color:var(--ink);max-height:90vh;overflow:auto}.dialog::backdrop{background:#1b353b65;backdrop-filter:blur(3px)}.dialog h2{font-size:23px;margin:0 0 6px}.dialog p{font-size:13px}.dialog-head{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:18px}.dialog-head button{padding:6px 10px;border:0;background:#edf3ef}.providers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.providers button{text-align:left;display:flex;align-items:center;gap:10px;padding:13px}.providers svg{width:23px;height:23px;color:var(--teal)}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.notice{background:#f9f1e5;padding:12px;border-radius:8px;font-size:12px;color:#785a38;line-height:1.5;margin-top:14px}.review-list{margin:15px 0}.review-list .summary-row{font-size:13px}.file-detail{color:var(--muted);font-size:12px;padding:12px 22px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.file-detail strong{color:var(--ink)}[hidden]{display:none!important}@media(min-width:1100px){.canvas{grid-auto-columns:minmax(155px,1fr)}.add-account{width:130px}.canvas-scroll{padding-left:30px;padding-right:30px}}@media(max-width:800px){header{padding:0 16px}.nav{display:none}.shell{padding:22px 12px 40px}.intro{align-items:flex-start;gap:10px}.intro p{font-size:12px}.spend strong{font-size:29px}.spend small{font-size:10px}.toolbar{padding:12px}.canvas-scroll{padding:20px 12px 8px}.controls{grid-template-columns:1fr 1fr;gap:14px;padding:15px 12px}.results{grid-template-columns:1fr}.saving{padding:18px;min-height:140px}.saving .hero{font-size:58px}.saving .money-aside strong{font-size:19px}.legend{padding-left:12px;gap:10px}.foot{padding:0 3px}}@media(max-width:400px){.brand{font-size:17px}.intro h1{font-size:29px}.intro{display:block}.spend{text-align:left;margin-top:12px}.saving{align-items:flex-start;flex-direction:column}.saving .money-aside{text-align:left}.control-cta{min-width:0}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
@@ -38,39 +38,787 @@
 }
 @media(min-width:761px){.auto-options-mobile{display:none}}
 .cost-horizon{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}.cost-horizon select{font:inherit;max-width:90px;border:1px solid #cbdad5;border-radius:6px;padding:4px;background:white}.horizon-setting label{display:flex;gap:6px;align-items:center}.why-note{font-size:12px;line-height:1.5;color:var(--muted)}
+/* Demo-first entry: sample state never accesses accounts or scans the device. */
+.demo-entry{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:white}
+.demo-entry .sample-label{font-size:12px;font-weight:700;color:var(--teal);white-space:nowrap}
+.demo-entry #demoStatus{font-size:12px;color:var(--muted);flex:1}
+.demo-entry .start-storage,.start-options a.primary{background:var(--dark);border-color:var(--dark);color:white}
+.demo-entry button{white-space:nowrap}
+.demo-cursor{display:none;pointer-events:none;transition:transform 480ms cubic-bezier(.22,.8,.25,1);filter:drop-shadow(0 2px 2px #163d4040)}
+.demo-cursor.playing{display:block}
+.start-options{display:grid;gap:10px;margin-top:14px}
+.start-options a{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;text-decoration:none;color:var(--ink);font-weight:650}
+.start-options a small{display:block;font-weight:400;margin-top:4px;opacity:.87}
+@media(max-width:760px){.demo-entry{flex-wrap:wrap;gap:7px;padding:9px}.demo-entry #demoStatus{min-width:120px}.demo-entry .start-storage{flex:1}.demo-entry button{min-height:36px;padding:7px 10px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.demo-cursor{display:none!important;transition:none}}
+/* D5 — Archive Canvas glass design system. Theme is presentation only. */
+:root{
+  color-scheme:dark;
+  --paper:#0b0d15;--ink:#f4f6ff;--muted:#bbc5d9;--white:#212534;
+  --line:#aab9eb30;--teal:#41e7df;--mint:#75f2b7;--coral:#ff7486;--violet:#b997ff;--amber:#ffc16a;
+  --dark:#16464b;--surface:#151925;--glass:#1b2130d9;--raised:#242a3b;--field:#101523;
+  --layer:#151925de;--soft:#41e7df18;--focus:#75ffe9;--shadow:#0008;
+  --primary:#75f2b7;--on-primary:#082820;--risk:#ff8792;--warning:#ffc16a;--notice:#3a271b;
+  --cyl-top:#455160bd;--cyl-body:#2f3b4a78;--cyl-edge:#98aac65e;
+  --marker:#c5d3e3a8;--marker-label:#162130eb;--marker-text:#dce6f1;
+  --tri-a:#754b4a;--tri-b:#424361;--tri-c:#265e61;--tri-edge:#b9c9d292;--tri-grid:#e0f0f460;--handle:#a5deca;--handle-edge:#12232d;
+  --wash-a:#3c536734;--wash-b:#6d4b7431;--saving-bg:#12242a;--saving-text:#d6f5ed;
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;
+  font-size:16px;line-height:1.45;font-synthesis:none;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --paper:#eef2f7;--ink:#243140;--muted:#536479;--white:#fff;
+  --line:#536d912c;--teal:#176e73;--mint:#a5deca;--coral:#df8b79;--violet:#a493cb;--amber:#865321;
+  --dark:#d9eeeb;--surface:#f7f9fc;--glass:#ffffffdb;--raised:#fff;--field:#eaf0f5;
+  --layer:#f0f4f9ec;--soft:#72b9b329;--focus:#16767b;--shadow:#364b6e19;
+  --primary:#23666b;--on-primary:#fff;--risk:#9e412d;--warning:#865321;--notice:#fff2e0;
+  --cyl-top:#f9fcffdb;--cyl-body:#dbe3ed8c;--cyl-edge:#8098b36b;
+  --marker:#4e637bb0;--marker-label:#f7fafde8;--marker-text:#3b4b61;
+  --tri-a:#edb3a5;--tri-b:#d1c5e8;--tri-c:#a2d5cf;--tri-edge:#5b7f8d9c;--tri-grid:#fff9;--handle:#245d66;--handle-edge:#fff;
+  --wash-a:#c0d9e5ad;--wash-b:#ddd0ed9c;--saving-bg:#dbeeea;--saving-text:#365d62;
+}
+body{min-height:100vh;background:radial-gradient(ellipse at 16% 1%,var(--wash-a),transparent 42%),radial-gradient(ellipse at 94% 5%,var(--wash-b),transparent 39%),var(--paper);background-attachment:fixed}
+button,input,select{font-family:inherit}
+button{background:var(--raised);border-color:var(--line);color:var(--ink);border-radius:10px;font-size:.8125rem;min-height:34px}
+button:hover{background:var(--soft);border-color:var(--teal)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.block:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+button.primary,.demo-entry .start-storage,.start-options a.primary,.money-aside button{background:var(--primary);border-color:transparent;color:var(--on-primary);font-weight:700}
+button.primary:hover,.demo-entry .start-storage:hover,.money-aside button:hover{filter:brightness(1.08)}
+button.quiet{background:transparent}
+button:disabled{opacity:.48}
+header{height:64px;position:relative;z-index:35;background:var(--layer);border-bottom:1px solid var(--line);backdrop-filter:blur(22px);padding:0 max(26px,calc((100% - 1180px)/2))}
+.brand{font-size:1.12rem;font-weight:700;letter-spacing:-.045em}
+.mark{background:linear-gradient(140deg,#326e79,#66578f);box-shadow:inset 0 1px 0 #fff4,0 4px 12px var(--shadow);border:1px solid #f0faff38;color:#fff;width:32px;height:32px}
+.nav{gap:25px;font-size:.8125rem;font-weight:550}.nav a{padding:10px 0}.nav a.active{color:var(--ink);font-weight:700;box-shadow:0 2px 0 var(--teal)}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 11px;white-space:nowrap;background:var(--glass);font-size:.8125rem}
+.theme-toggle svg{width:16px;height:16px;flex:none}.theme-toggle[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:var(--soft)}
+.shell{max-width:1232px;padding:34px 26px 72px;margin-inline:auto}
+.intro{margin-bottom:22px;gap:24px;align-items:end}
+.intro h1{font-size:clamp(2rem,4vw,3.05rem);font-weight:710;letter-spacing:-.055em;line-height:1.09;margin-bottom:9px}
+.intro p{font-size:.9375rem;max-width:56ch}.intro h1 br{display:none}
+.spend small{font-size:.8125rem}.spend strong{font-size:2rem;font-weight:680;letter-spacing:-.04em}
+.panel,.demo-entry,.summary-card,.membership,.dialog{background:var(--glass);border:1px solid var(--line);box-shadow:inset 0 1px 0 #fff0,0 12px 40px var(--shadow);backdrop-filter:blur(24px)}
+.panel{border-radius:22px;overflow:hidden}.demo-entry{border-radius:14px;padding:12px 15px;margin:0 0 18px;gap:13px}
+.demo-entry .sample-label{font-size:.75rem;color:var(--teal);font-weight:650}.demo-entry #demoStatus{font-size:.8125rem}
+.demo-entry .start-storage{min-height:40px;padding:9px 15px}.demo-entry .quiet{min-height:36px}
+.toolbar{padding:16px 22px;gap:12px;border-color:var(--line)}.toolbar h2{font-size:1rem;letter-spacing:-.02em}.toolbar .sub{font-size:.75rem}
+.seg{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}.seg button{padding:6px 10px;font-size:.75rem;min-height:30px}
+.seg button[aria-pressed=true]{background:var(--raised);color:var(--ink);box-shadow:0 2px 6px var(--shadow),inset 0 0 0 1px var(--line)}
+.strategy{grid-template-columns:minmax(220px,250px) minmax(260px,1fr) minmax(220px,270px);gap:25px;padding:22px 24px;align-items:center}
+.strategy h3{font-size:1.13rem;letter-spacing:-.035em}.strategy p{font-size:.8125rem;margin:5px 0}
+.tri-wrap{max-width:265px;margin-inline:auto}.tri-wrap svg text{fill:var(--ink)}.tri-wrap svg .axis-label{fill:var(--muted)}
+#triGrad stop:nth-child(1){stop-color:var(--tri-a)}#triGrad stop:nth-child(2){stop-color:var(--tri-b)}#triGrad stop:nth-child(3){stop-color:var(--tri-c)}
+#triangle>path{stroke:var(--tri-edge)}#triangle>g:not(.demo-cursor){stroke:var(--tri-grid)}
+#recommendedPoint{stroke:var(--handle)}#handle{fill:var(--handle);stroke:var(--handle-edge)}#demoCursor path{fill:var(--handle);stroke:var(--handle-edge)}
+.presets{gap:6px;margin:10px 0}.presets button{font-size:.8125rem;min-height:47px;font-weight:650;padding:7px 10px;line-height:1.2}
+.presets button[aria-pressed=true]{background:var(--soft);color:var(--teal);border-color:var(--teal)}.preset-est{font-size:.6875rem;opacity:1;color:var(--muted)}
+.weights{gap:6px;margin:11px 0}.weight-row{font-size:.75rem;grid-template-columns:90px minmax(0,1fr) 37px}.weight-track{background:var(--field);height:5px}
+#costBar{background:var(--coral)!important}#safeBar{background:var(--violet)!important}#accessBar{background:var(--teal)!important}
+.strategy-totals{padding:3px 0 3px 22px;border-color:var(--line)}
+.strategy-totals small{font-size:.75rem}.strategy-totals strong{font-size:clamp(2.25rem,4vw,3.2rem);line-height:1;letter-spacing:-.065em;margin:5px 0 3px}
+.strategy-totals .mini-cost{font-size:1.28rem;line-height:1.15;margin:3px 0 10px}
+.strategy-totals .auto-options,.cost-horizon,.strategy-totals .small-note{font-size:.75rem}.strategy-totals .small-note{margin:4px 0}
+.advanced-settings>summary{padding:12px 24px;color:var(--muted);font-size:.8125rem;border-bottom:1px solid var(--line)}
+.controls{background:var(--layer);padding:16px 24px;gap:20px}
+.field label{font-size:.8125rem}.field input,.field select,.speed-fields input,.cost-horizon select,.horizon-setting select,.nas-bay select{background:var(--field);border-color:var(--line);color:var(--ink);border-radius:8px}
+input[type=checkbox],input[type=range]{accent-color:var(--teal)}
+.horizon-setting{padding:12px 24px;font-size:.75rem}
+.canvas-scroll{padding:21px 16px 12px;scrollbar-color:var(--raised) transparent}.canvas{gap:8px;align-items:stretch}
+.account{padding:4px 3px 10px;gap:4px}.account-title{font-size:.8125rem;min-height:36px;height:36px;letter-spacing:-.01em;padding:3px 4px}.account-title .edit{color:var(--muted)}
+.account .price-control{font-size:1.55rem;letter-spacing:-.05em}.price del{font-size:.75rem;color:var(--muted)}.price em{font-size:.6875rem}
+.account .tier-control,.current-tier,.tier-meta{font-size:.6875rem;color:var(--muted);line-height:1.3}
+.current-tier{min-height:28px;text-align:center;white-space:normal}
+.cylinder-wrap{height:247px;padding-top:22px}.cylinder{height:226px;width:min(100%,152px);border-color:var(--cyl-edge);background:linear-gradient(90deg,var(--cyl-body),var(--field) 50%,var(--cyl-body));box-shadow:inset 5px 0 14px #b7d0ed15,inset -4px 0 10px #0002}
+.cylinder:before{border-color:var(--cyl-edge);background:var(--cyl-top);box-shadow:inset 0 1px 0 #fff2}
+.block{min-height:0;border-radius:2px;box-shadow:inset 0 0 0 .6px #f2f6fa71}.block:hover,.block:focus-visible{filter:brightness(1.16) saturate(1.05)}
+.block.protected{background:repeating-linear-gradient(135deg,#8c9eab 0 4px,#b3c0c8 4px 8px)}
+.block.existing{background:#9eabb8}.block.unknown{background:repeating-linear-gradient(135deg,#8495a4 0 4px,#b2c0c8 4px 8px)!important}
+.tier,.tier.hit{border-top-color:var(--marker)}.tier span,.tier.target span{background:var(--marker-label);color:var(--marker-text);font-size:.625rem;padding:2px 4px}
+.tier.target,.tier.active-tier,.tier.hit:hover{border-color:var(--teal)}.tier.target span{color:var(--teal)}
+.tier.hit{min-height:0}.upgrade-tab{background:var(--marker-label);border-color:var(--cyl-edge);color:var(--teal);font-size:.625rem;min-height:24px}
+.amount{font-size:1.2rem;letter-spacing:-.045em;margin-top:7px}.amount small{font-size:.6875rem}.status{font-size:.6875rem;line-height:1.3}.status.risk,.top-risk{color:var(--risk)!important}
+.account.suggested{background:var(--soft);border-color:var(--teal);border-radius:14px}.add-account{width:auto}.add-account .add-circle{width:44px;height:44px;font-size:25px;border-color:var(--cyl-edge)}
+.add-account button:hover .add-circle{background:var(--soft);border-color:var(--teal)}
+.legend{padding:12px 22px 19px;font-size:.75rem;gap:12px}.legend i{height:10px;width:10px}
+.results{margin-top:18px;gap:18px;grid-template-columns:minmax(0,1fr) 340px}
+.saving{background:linear-gradient(125deg,var(--saving-bg),var(--glass));border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:27px 26px;box-shadow:0 12px 30px var(--shadow);align-items:center}
+.saving .hero{font-size:clamp(3.25rem,7vw,5.8rem);color:var(--teal);letter-spacing:-.085em;font-weight:680}
+.saving .eyebrow,.saving p{color:var(--saving-text);font-size:.8125rem}.saving .money-aside{white-space:normal}.saving .money-aside button{font-size:.875rem;padding:11px 13px}
+.summary-card,.membership{border-radius:20px;padding:21px}.summary-card h3{font-size:1.1rem;margin-bottom:10px}.summary-row{font-size:.8125rem;border-color:var(--line);padding:9px 0}
+.membership{margin-top:22px;padding:25px}.membership-head h2{font-size:1.6rem}.membership-head p{font-size:.875rem}
+.plan-grid{gap:14px}.plan-grid article{background:var(--layer);border-color:var(--line);border-radius:14px;padding:19px}.plan-grid article:nth-child(2){background:var(--soft);border-color:var(--teal)}
+.plan-grid h3{font-size:1.13rem}.plan-grid p,.plan-grid li{font-size:.875rem;color:var(--muted)}
+.dialog{background:var(--surface);color:var(--ink);border-radius:20px;box-shadow:0 24px 90px var(--shadow);padding:24px}
+.dialog::backdrop{background:#070c16a8;backdrop-filter:blur(7px)}.dialog-head button,.shop-card,.archive-compare,.archive-option .restore-quote,.nas-bay{background:var(--field);color:var(--ink);border-color:var(--line)}
+.dialog p,.dialog .field label{font-size:.875rem}.tier-option.active,.tier-chip[aria-pressed=true]{background:var(--soft);color:var(--teal);border-color:var(--teal)}
+.notice,.message{background:var(--notice);border-color:var(--line);color:var(--warning)}.offer-label{color:var(--warning)}.file-detail{background:var(--surface);color:var(--muted)}
+.foot{font-size:.75rem;line-height:1.6}.demo-tag{font-size:.75rem}
+@media(min-width:761px) and (max-width:1000px){
+  .shell{padding-inline:20px}.strategy{grid-template-columns:minmax(185px,230px) minmax(230px,1fr);padding:18px;gap:18px}.strategy-totals{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:14px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.strategy-totals .auto-options{grid-column:1/-1}.results{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  header{height:56px;padding:0 15px;gap:10px}.brand{font-size:1rem}.mark{width:28px;height:28px}.theme-toggle{font-size:.75rem;min-height:34px;padding:6px 9px}
+  .shell{padding:20px 12px 44px}.intro{margin:0 2px 16px;align-items:end;gap:12px}.intro h1{font-size:clamp(1.45rem,6vw,1.9rem);line-height:1.12;margin:0}.intro .spend strong{font-size:1.5rem}.spend small{font-size:.6875rem}
+  .demo-entry{gap:8px;margin-bottom:12px;padding:10px 11px}.demo-entry .sample-label{font-size:.75rem;flex:1 0 100%}.demo-entry #demoStatus{font-size:.75rem;flex:1 0 100%;line-height:1.4}.demo-entry .start-storage{min-height:40px;font-size:.8125rem}.demo-entry .quiet{min-height:40px}
+  .panel{overflow:visible;border-radius:15px}.toolbar{padding:12px 10px;gap:7px}.toolbar .seg button{font-size:.6875rem;padding:6px 7px}.toolbar #resetBtn{font-size:.6875rem}
+  .strategy{background:var(--surface);padding:9px 10px;grid-template-columns:minmax(125px,1fr) minmax(125px,1fr);gap:8px;box-shadow:0 6px 16px var(--shadow);border-radius:0 0 13px 13px}
+  .tri-wrap{max-width:182px}.strategy-totals{padding:0 0 0 6px;display:block}.strategy-totals strong{font-size:2rem}.strategy-totals .mini-cost{font-size:.875rem}.strategy-totals>div:not(:first-child) small,.strategy-totals>div:first-child small{font-size:.6875rem}
+  .presets{gap:4px;margin:0}.presets button{font-size:.6875rem;min-height:44px;padding:5px 3px}.preset-est{font-size:.625rem}
+  .advanced-settings>summary{padding:12px}.controls{padding:12px;gap:12px;grid-template-columns:1fr}.horizon-setting{padding:10px 12px;gap:10px}
+  .canvas-scroll{padding:10px 8px}.canvas{gap:8px}.account,.account.suggested{padding:9px 10px;gap:5px 8px;border-radius:11px;background:var(--layer);grid-template-rows:auto 28px auto}
+  .account.suggested{background:var(--soft)}.account-title{min-height:30px;height:auto;font-size:.8125rem}.account .price-control{font-size:1.05rem;min-height:30px}.account .cylinder-wrap,.account .cylinder{height:28px}.account .cylinder{background:var(--field);border-color:var(--cyl-edge);border-radius:6px}
+  .account .tier,.account .tier.hit{border-left-color:var(--marker);min-height:0}.account .tier.target{border-left-color:var(--teal)}
+  .account .amount{font-size:.8125rem}.account .status{font-size:.6875rem;max-width:170px}.account .amount small{font-size:.6875rem}.account .tier-switch label{font-size:.75rem}
+  .add-account button{min-height:44px;flex-direction:row}.add-account .add-circle{width:25px;height:25px;font-size:18px}
+  .legend{padding:9px 12px 13px;gap:8px 12px;font-size:.6875rem}.results{grid-template-columns:1fr;gap:12px;margin-top:14px}
+  .saving{padding:21px 18px;gap:14px}.saving .hero{font-size:3.65rem}.saving .money-aside{width:100%}.summary-card,.membership{padding:17px}
+  .membership-head{flex-wrap:wrap}.membership-head h2{font-size:1.35rem}.file-detail{background:var(--surface)}
+}
+@media(prefers-reduced-motion:reduce){*,.demo-cursor,.new-destination{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Keep the active file movement in the same viewport as the triangle on desktop. */
+.account-name{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis}
+.account-title .edit{flex:none}
+@media(min-width:1001px){
+ .shell{padding-top:25px}.intro{margin-bottom:16px}.intro h1{font-size:clamp(2rem,3.3vw,2.65rem);margin-bottom:5px}
+ .demo-entry{padding-block:9px;margin-bottom:14px}.toolbar{padding-block:12px}
+ .strategy{grid-template-columns:minmax(230px,265px) minmax(240px,1fr) minmax(250px,290px);gap:24px;padding:15px 22px}
+ .triangle-col h3{font-size:.95rem;margin-left:3px}.tri-wrap{max-width:265px}
+ .strategy-choice>p{font-size:.75rem;margin:3px 0}.presets{margin:8px 0}.presets button{min-height:39px;padding:6px 9px}
+ .weights{margin:7px 0;gap:4px}.strategy .recommend-detail{font-size:.75rem;margin:6px 0 0}
+ .strategy-totals{display:grid;grid-template-columns:1fr 1fr;gap:8px 13px;align-items:start;padding-left:19px}
+ .strategy-totals>div:first-child{grid-column:1/-1}.strategy-totals>div:not(:first-child){min-width:0}
+ .strategy-totals strong{font-size:3rem;margin:3px 0}.strategy-totals .mini-cost{font-size:1.2rem;margin:4px 0 0}
+ .strategy-totals .cost-horizon,.strategy-totals .small-note{grid-column:1/-1;margin:0}
+ .strategy-totals .small-note{font-size:.6875rem;line-height:1.3}
+ .strategy-totals small{font-size:.6875rem;line-height:1.25}
+ .advanced-settings>summary{padding-block:9px}.canvas-scroll{padding-top:13px}
+ .account-title{height:42px;min-height:42px;white-space:normal;line-height:1.2}
+ .account .price-control{font-size:clamp(1.1rem,1.65vw,1.45rem);gap:4px}
+ .account .tier-control{height:25px;min-height:25px}.current-tier{height:26px;min-height:26px}
+ .cylinder-wrap{height:233px}.cylinder{height:212px}
+}
+@media(max-width:760px){.horizon-setting>.auto-options{display:none}.account-name{-webkit-line-clamp:2}.strategy-totals>div:not(:first-child) small{max-width:100px}}
+
+
+/* Desktop: the entry row and the working canvas share the screen, not a marketing stack. */
+@media(min-width:1001px){
+ .shell{display:grid;grid-template-columns:minmax(0,1fr) 356px;column-gap:22px;padding-top:22px;align-items:stretch}
+ .shell>.panel,.shell>.results,.shell>.membership,.shell>.foot{grid-column:1/-1}
+ .intro{align-items:center;margin:0 0 15px;gap:15px}
+ .intro h1{font-size:clamp(1.85rem,2.85vw,2.45rem);line-height:1.12;max-width:19ch}
+ .intro p{font-size:.8125rem;max-width:37ch}
+ .intro .spend strong{font-size:1.7rem}.intro .spend small{font-size:.6875rem}
+ .demo-entry{display:grid;grid-template-columns:auto 1fr;align-content:center;gap:7px 8px;margin-bottom:15px;padding:11px 12px}
+ .demo-entry .sample-label,.demo-entry #demoStatus{grid-column:1/-1;font-size:.75rem}
+ .demo-entry .start-storage,.demo-entry .quiet{font-size:.75rem;min-height:34px;padding:7px 9px}
+ .toolbar{padding-block:10px}
+ .strategy{padding:14px 22px;gap:23px}
+ .strategy-choice .weights{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0}
+ .weight-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 5px;font-size:.6875rem}
+ .weight-row .weight-track{grid-column:1/-1;grid-row:2}.weight-row strong{grid-column:2;grid-row:1}
+ .account-title{min-height:36px;height:36px;gap:4px}
+ .account .price-control{min-height:28px}.account .tier-control{height:23px;min-height:23px}.current-tier{height:24px;min-height:24px}
+ .account-title .account-name{font-size:.75rem}
+}
+:root{--tri-a:#925c59;--tri-b:#555078;--tri-c:#28797b;--glass:#253042d9;--wash-a:#46667942;--wash-b:#78588a40}
+:root[data-theme="light"]{--glass:#ffffffdb;--wash-a:#c0d9e5ad;--wash-b:#ddd0ed9c;--tri-a:#edb3a5;--tri-b:#d1c5e8;--tri-c:#a2d5cf}
+.panel{box-shadow:inset 0 1px 0 #e3f1ff11,0 16px 49px var(--shadow)}
+
+/* D5b — Observatory art direction: real, interactive glass vessels, not a flat card dashboard.
+   The only decorative layers are pointer-transparent; file and tier geometry stays owned by the renderer. */
+:root {
+  --observatory-deep:#090d17;
+  --observatory-upper:#161d2c;
+  --observatory-rim:#d3dbff;
+  --observatory-rim-faint:#d7bcff42;
+  --observatory-reflection:#d7bcff22;
+  --observatory-shadow:#07030ded;
+  --observatory-floor:#749fff16;
+  --observatory-cell-edge:#f2eaff9c;
+  --observatory-cell-shade:#100b262a;
+  --observatory-accent:#b997ff;
+}
+:root[data-theme="light"] {
+  --observatory-deep:#edf0f6;
+  --observatory-upper:#f9fbfd;
+  --observatory-rim:#6d7795;
+  --observatory-rim-faint:#7e87a44c;
+  --observatory-reflection:#ffffffd9;
+  --observatory-shadow:#43516a24;
+  --observatory-floor:#a5accb3d;
+  --observatory-cell-edge:#ffffffe0;
+  --observatory-cell-shade:#3f47601c;
+  --observatory-accent:#705497;
+}
+body {
+  background:radial-gradient(ellipse at 50% -16%,var(--observatory-floor),transparent 65%),var(--paper);
+}
+header {background:var(--layer);box-shadow:none}
+.intro h1 {font-weight:670;letter-spacing:-.055em}
+.demo-entry {background:transparent;box-shadow:none;backdrop-filter:none}
+.demo-entry .start-storage {border-radius:999px}
+.panel {background:var(--surface);box-shadow:0 22px 65px var(--shadow)}
+.toolbar {border-bottom:1px solid var(--line)}
+.strategy {background:transparent;box-shadow:none}
+.strategy-totals {border-color:var(--line)}
+.strategy-totals #topSaving {font-weight:670;letter-spacing:-.072em}
+.presets button {border-radius:8px;background:transparent}
+.presets button[aria-pressed=true] {background:var(--soft)}
+.canvas-scroll {
+  position:relative;
+  background:
+    radial-gradient(ellipse at 50% 103%,var(--observatory-floor),transparent 58%),
+    linear-gradient(180deg,var(--observatory-upper),var(--observatory-deep) 72%);
+  border-block:1px solid var(--observatory-rim-faint);
+}
+.account {color:var(--ink)}
+.account-title {font-weight:650}
+.account .price-control {font-weight:650;letter-spacing:-.055em}
+.account .cylinder {
+  --vessel-accent:color-mix(in srgb,var(--accent) 40%,var(--observatory-rim));
+  background:linear-gradient(90deg,
+     var(--observatory-reflection) 0%,transparent 10%,
+     transparent 83%,var(--observatory-reflection) 100%),
+     linear-gradient(180deg,var(--observatory-upper),var(--observatory-deep));
+  border:1px solid var(--vessel-accent);
+  box-shadow:inset 7px 0 17px var(--observatory-reflection),
+     inset -7px 0 17px var(--observatory-reflection),
+     0 13px 18px -10px var(--observatory-shadow),
+     0 0 17px -6px var(--vessel-accent);
+  border-radius:47% / 7%;
+}
+.account .cylinder::before {
+  border:1.5px solid var(--vessel-accent);
+  background:radial-gradient(ellipse at 50% 100%,var(--observatory-reflection),var(--observatory-upper) 72%);
+  box-shadow:inset 0 0 8px var(--observatory-reflection),0 0 9px var(--observatory-rim-faint);
+}
+.account .cylinder::after {
+  content:"";position:absolute;bottom:-1px;left:-1px;right:-1px;height:23px;
+  border:1px solid var(--vessel-accent);border-top-color:transparent;
+  border-radius:50%;box-shadow:0 4px 12px -4px var(--vessel-accent);
+  pointer-events:none;z-index:1;
+}
+.account .block {
+  border-radius:1.5px;
+  background:linear-gradient(135deg,#fff2,transparent 42%,var(--observatory-cell-shade)),var(--block);
+  box-shadow:inset 0 0 0 .65px var(--observatory-cell-edge),inset 0 -2px 3px var(--observatory-cell-shade);
+}
+.account .block.protected {background:repeating-linear-gradient(135deg,#8c9eab 0 4px,#b3c0c8 4px 8px)}
+.account .block.hot.protected {background:repeating-linear-gradient(135deg,#df796b 0 6px,#f3a398 6px 9px)}
+.account .block.warm.protected {background:repeating-linear-gradient(135deg,#e5b16f 0 6px,#f6d7ae 6px 9px)}
+.account .block.cold.protected {background:repeating-linear-gradient(135deg,#77b9bf 0 6px,#a9d4d8 6px 9px)}
+.account .block.deep.protected {background:repeating-linear-gradient(135deg,#756db0 0 6px,#b2acd4 6px 9px)}
+.account .block.existing {background:#9eabb8}
+.account .block.unknown {background:repeating-linear-gradient(135deg,#8495a4 0 4px,#b2c0c8 4px 8px)!important}
+.account .block:hover,.account .block:focus-visible {filter:brightness(1.18)}
+.account.suggested {background:transparent;border:1px dashed var(--observatory-rim-faint)}
+.account .tier.target {border-color:var(--teal)}
+.account .tier.active-tier {border-color:var(--observatory-rim)}
+.add-account .add-circle {
+  border:1px solid var(--observatory-rim);color:var(--observatory-accent);
+  background:var(--observatory-reflection);box-shadow:0 0 18px var(--observatory-floor);
+}
+.legend {background:var(--surface)}
+@media(min-width:1001px) {
+  .shell {max-width:1232px;padding-top:24px;grid-template-columns:minmax(0,1fr) 330px}
+  .intro h1 {font-size:clamp(1.8rem,3vw,2.4rem);max-width:none}
+  .intro p {max-width:44ch;margin-top:4px}
+  .intro .spend {border-left:1px solid var(--line);padding-left:18px}
+  .demo-entry {border:0;align-content:center;padding:0 0 0 12px}
+  .demo-entry #demoStatus {line-height:1.4}
+  .toolbar {padding:9px 20px}
+  .strategy {grid-template-columns:228px minmax(0,1fr) 252px;gap:22px;padding:13px 22px 15px}
+  .tri-wrap {max-width:216px}
+  .triangle-col h3 {font-weight:600;font-size:.875rem}
+  .strategy-choice h3 {font-size:1.08rem}
+  .strategy-choice .presets {grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
+  .strategy-choice .presets button {min-height:37px}
+  .strategy-totals {padding-left:17px;gap:5px 12px}
+  .strategy-totals #topSaving {font-size:3.2rem;line-height:1}
+  .strategy-totals .mini-cost {font-size:1.15rem}
+  .strategy-totals .small-note {line-height:1.25}
+  .advanced-settings>summary {padding:9px 22px}
+  .canvas-scroll {padding:18px 18px 15px}
+  .canvas {gap:8px}
+  .account {padding:4px 3px 12px;gap:4px}
+  .account-title {min-height:30px;height:30px}
+  .account-title .account-name {font-size:.8125rem}
+  .account .price-control {font-size:clamp(1.12rem,1.8vw,1.55rem);min-height:30px}
+  .account .current-tier {height:23px;min-height:23px}
+  .cylinder-wrap {height:calc(clamp(255px,32vh,330px) + 25px);padding-top:25px}
+  .account .cylinder {height:clamp(255px,32vh,330px);width:min(100%,164px)}
+  .account .amount {font-size:1.16rem;margin-top:7px}
+  .account .status {font-size:.72rem}
+  .legend {padding:11px 20px}
+  .results {margin-top:20px}
+}
+@media(min-width:761px) and (max-width:1000px) {
+  .account .cylinder {height:265px}
+  .cylinder-wrap {height:290px}
+}
+@media(max-width:760px) {
+  .strategy {background:var(--surface);box-shadow:0 6px 16px var(--shadow)}
+  .canvas-scroll {padding:12px 9px}
+  .account,.account.suggested {background:transparent;border-color:var(--observatory-rim-faint);padding:10px 9px;grid-template-rows:auto 34px auto}
+  .account .cylinder-wrap,.account .cylinder {height:34px}
+  .account .cylinder {border-radius:6px;box-shadow:inset 0 0 9px var(--observatory-reflection)}
+  .account .cylinder::before,.account .cylinder::after {display:none}
+  .account-title,.account .price-control {min-height:34px}
+  .add-account .add-circle {box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  .account .block,.account .cylinder,.add-account .add-circle {animation:none!important;transition:none!important}
+}
+
+
+/* The observatory has one stage. Keep secondary preferences out of the file viewport. */
+.preview-disclaimer{margin:0;padding:0 20px 10px;color:var(--muted);font-size:.75rem}
+.advanced-settings{border-top:1px solid var(--line)}
+@media(min-width:1001px){
+  .shell{padding-top:17px}
+  .intro,.demo-entry{margin-bottom:11px}
+  .intro h1{font-size:clamp(1.8rem,3vw,2.3rem)}
+  .toolbar{padding-block:7px}
+  .strategy{padding:10px 20px;gap:19px;grid-template-columns:207px minmax(0,1fr) 270px}
+  .tri-wrap{max-width:190px}
+  .strategy-choice .presets{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:7px 0}
+  .strategy-choice .presets button{font-size:.75rem;padding:5px 6px;min-height:48px}
+  .strategy-choice .presets .preset-est{font-size:.625rem;line-height:1.2}
+  .strategy-choice .weights{margin:6px 0}
+  .strategy-totals{gap:3px 12px;padding-block:0}
+  .strategy-totals #topSaving{font-size:3rem}
+  .strategy-totals .mini-cost{margin:2px 0 0;line-height:1.1}
+  .strategy-totals small{font-size:.6875rem;line-height:1.18}
+  .strategy-totals .small-note{font-size:.6875rem}
+  .canvas-scroll{padding-block:12px}
+  .account .price-control{font-size:1.35rem;line-height:1.1;min-height:27px}
+  .account-title .account-name{font-size:.75rem}
+  .account .tier-control{line-height:1.1;height:22px;min-height:22px}
+  .account .current-tier{order:1;height:auto;min-height:0;margin-top:2px}
+  .account .tier-switch,.account .tier-meta{order:2}
+  .account .cylinder-wrap{height:calc(clamp(255px,31vh,320px) + 25px)}
+  .account .cylinder{height:clamp(255px,31vh,320px)}
+  .account .amount{margin-top:4px}
+}
+@media(max-width:760px){.preview-disclaimer{padding-inline:12px}}
+
+/* D5c — reading the plan: visible tier context and a direct route to preferences. */
+.strategy-actions {display:flex;align-items:center;gap:10px;margin-top:7px}
+.strategy-actions .cost-horizon {flex:1;min-width:0}
+.preferences-shortcut {
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+  flex:1;min-width:0;min-height:32px;padding:5px 9px;border:1px solid var(--line);
+  border-radius:7px;background:transparent;color:var(--ink);font-size:.8125rem;font-weight:600;text-align:left;
+}
+.advanced-settings>summary:focus-visible {outline:2px solid var(--teal);outline-offset:-3px}
+.preferences-shortcut:hover {background:var(--raised);border-color:var(--observatory-rim)}
+.preferences-shortcut svg {width:15px;height:15px;flex:none;color:var(--teal)}
+.account .price-control {font-variant-numeric:tabular-nums;max-width:100%}
+.account .price-control del {font-weight:500;letter-spacing:0}
+.account .price-control em {font-weight:500;letter-spacing:0}
+.account .tier-control,.account .current-tier {font-size:.75rem;white-space:normal;overflow-wrap:anywhere}
+.account .tier-control {color:var(--ink);font-weight:600}
+.account .current-tier {line-height:1.25;color:var(--muted)}
+.account .status {white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.account .tier span,.account .upgrade-tab {font-size:.6875rem}
+@media(min-width:761px) {
+  /* Reserve the same label area for every vessel; long custom plans may wrap. */
+  .account .price-control {height:auto;min-height:32px;flex-wrap:wrap;justify-content:center;align-content:center;gap:0 4px;font-size:clamp(1.15rem,1.7vw,1.4rem)}
+  .account .price-control del {font-size:.75rem}
+  .account .tier-control {height:auto;min-height:24px;padding:2px}
+  .account .current-tier {order:0;height:auto;min-height:30px;margin-top:0;display:flex;align-items:center;justify-content:center}
+  .account .amount {font-size:1.1rem}
+  .account .amount small {font-size:.75rem;white-space:normal}
+  .strategy-actions .preferences-shortcut {max-width:220px}
+  .account .cylinder-wrap {height:calc(clamp(245px,28vh,300px) + 25px)}
+  .account .cylinder {height:clamp(245px,28vh,300px)}
+}
+@media(max-width:760px) {
+  .toolbar {gap:8px;padding:10px}
+  .toolbar .seg:first-of-type {max-width:100%}
+  .toolbar .seg button,.toolbar #resetBtn {min-height:40px;font-size:.75rem}
+  .strategy {grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:8px;padding:10px 11px;align-items:center}
+  .tri-wrap {max-width:170px}
+  .tri-wrap svg text {font-size:16px}
+  .tri-wrap svg .axis-label {font-size:12px}
+  .strategy-totals {padding:0 0 0 7px}
+  .strategy-totals strong {font-size:clamp(1.65rem,7vw,2.25rem)}
+  .strategy-totals>div:first-child small,.strategy-totals>div:not(:first-child) small {font-size:.75rem}
+  .strategy-totals>div:not(:first-child) small {max-width:none}
+  .strategy-totals>div:not(:first-child) {gap:6px}
+  .strategy-totals .mini-cost {font-size:.875rem;white-space:nowrap}
+  .strategy-actions {gap:8px;margin-top:7px}
+  .strategy-actions .cost-horizon {font-size:.75rem;gap:4px}
+  .strategy-actions .preferences-shortcut {font-size:.75rem;min-height:40px;margin:0}
+  .cost-horizon select {min-height:32px}
+  .presets {gap:5px}
+  .presets button {min-height:46px;font-size:.75rem;padding:6px 3px}
+  .preset-est {font-size:.6875rem;line-height:1.15}
+  .preferences-shortcut {min-height:40px;margin-top:2px}
+  .account,.account.suggested {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 34px auto;
+    padding:8px 11px 11px;gap:4px 9px;
+  }
+  .account-title {grid-area:1/1;min-height:40px;font-size:.875rem}
+  .account .price-control {grid-area:1/2;justify-content:flex-end;min-height:40px;font-size:1.15rem;gap:4px;flex-wrap:wrap}
+  .account .price-control del,.account .price-control em {font-size:.75rem}
+  .account .tier-control {display:block;grid-area:2/1;padding:3px 0;min-height:26px;margin:0;text-align:left}
+  .account .current-tier {display:block;grid-area:2/2;min-height:26px;height:auto;text-align:right;align-content:center}
+  .account .cylinder-wrap {grid-area:3/1/4/3}
+  .account .amount {grid-area:4/1;font-size:.9375rem;line-height:1.25}
+  .account .amount small {font-size:.75rem;white-space:normal}
+  .account .status {grid-area:4/2;font-size:.75rem;max-width:none;line-height:1.35}
+  .account .tier-switch {grid-area:5/1/6/3}
+  .account .tier-switch label {font-size:.8125rem;min-height:32px}
+  .account .tier-switch input {width:17px;height:17px}
+  .legend {font-size:.75rem}
+}
+@media(max-width:360px) {
+  .strategy-totals>div:not(:first-child) {flex-wrap:wrap;gap:1px 5px}
+  .strategy-actions .cost-horizon {flex:0 1 auto;flex-wrap:wrap}
+  .strategy-actions .preferences-shortcut {flex:1;min-height:44px}
+  .presets button {font-size:.6875rem}
+}
+@media(max-width:760px) and (max-height:480px) {
+  .strategy {position:relative;top:auto}
+}
+
+
+/* D5d — annotation corrections: saturated glass instrument, explicit gross/net,
+   optical centring of the storage action. No gradient fill on the triangle. */
+:root {
+  --triangle-face:#0b1220;--triangle-line:#6c7a9f;--triangle-mesh:#3c4962;
+  --axis-cost:#ff7486;--axis-safe:#b997ff;--axis-access:#41e7df;
+  --triangle-knob:#f3fbff;--triangle-knob-edge:#0e1726;
+  --instrument-rim:#7185ab55;--instrument-fill:#1c2435b8;
+}
+:root[data-theme="light"] {
+  --triangle-face:#f6f9ff;--triangle-line:#657797;--triangle-mesh:#a8b7ce;
+  --axis-cost:#b3304c;--axis-safe:#6742b2;--axis-access:#087078;
+  --triangle-knob:#086c76;--triangle-knob-edge:#fff;
+  --instrument-rim:#91a2be75;--instrument-fill:#ffffffd9;
+}
+body {background:var(--paper)}
+.panel {background:var(--surface);border-color:var(--instrument-rim)}
+.strategy {gap:24px;padding:18px 24px 20px}
+.triangle-col h3 {font-size:.95rem;font-weight:700;margin:0 0 14px;letter-spacing:-.025em}
+.tri-wrap {max-width:232px;padding-top:7px}
+#triangle .triangle-face {stroke:var(--triangle-line);filter:drop-shadow(0 4px 7px var(--shadow))}
+#triangle .triangle-grid {stroke:var(--triangle-mesh)}
+#triangle .triangle-edges {pointer-events:none}
+#triangle .edge-cost {stroke:var(--axis-cost)}
+#triangle .edge-safe {stroke:var(--axis-safe)}
+#triangle .edge-access {stroke:var(--axis-access)}
+#triangle .triangle-vertices {stroke:none}
+#triangle .vertex-cost,#triangle .axis-cost {fill:var(--axis-cost)}
+#triangle .vertex-safe,#triangle .axis-safe {fill:var(--axis-safe)}
+#triangle .vertex-access,#triangle .axis-access {fill:var(--axis-access)}
+#triangle text {font-size:19px;font-weight:740;letter-spacing:-.015em}
+#triangle .axis-access {font-size:18px}
+#recommendedPoint {stroke:var(--axis-access);cursor:pointer}
+#handle {fill:var(--triangle-knob);stroke:var(--triangle-knob-edge);filter:drop-shadow(0 0 5px var(--axis-access))}
+#handle:focus-visible {outline:2px solid var(--focus);outline-offset:4px}
+.strategy-choice h3 {font-weight:740;letter-spacing:-.045em}
+.presets button {background:var(--instrument-fill);border:1px solid var(--instrument-rim);border-radius:12px;min-height:52px;font-weight:720}
+.presets button[aria-pressed=true] {border-color:var(--teal);color:var(--ink);background:var(--soft);box-shadow:inset 0 0 0 1px var(--teal)}
+.preset-est {color:var(--muted);font-weight:600;opacity:1}
+.presets button[aria-pressed=true] .preset-est {color:var(--teal)}
+.strategy-totals {display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+.strategy-totals>div:first-child small {font-size:.8125rem;color:var(--muted);line-height:1.35}
+.strategy-totals #topSaving {font-weight:760;font-variant-numeric:tabular-nums;color:var(--teal);letter-spacing:-.065em;font-size:clamp(2rem,3.6vw,3rem);line-height:1.1}
+.strategy-totals #topMonthly {display:block;color:var(--muted);margin-bottom:5px}
+.strategy-totals>div.one-time-cost,.strategy-totals>div.net-total {display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;min-width:0}
+.strategy-totals .one-time-cost small,.strategy-totals .net-total small {font-size:.75rem;line-height:1.3;color:var(--muted)}
+.strategy-totals .mini-cost {margin:0;font-size:.9375rem;font-weight:680;font-variant-numeric:tabular-nums;letter-spacing:-.025em;color:var(--ink)}
+.strategy-totals .net-total {border-top:1px solid var(--line);padding-top:8px}
+.strategy-totals .net-total small {font-weight:700;color:var(--ink)}
+.strategy-totals #topNet {font-size:1.3rem;color:var(--teal)}
+.strategy-totals #topNet.top-risk {color:var(--risk)}
+.strategy-totals #horizonReadout {margin:0;line-height:1.3}
+.saving {background:var(--saving-bg)}
+.add-account button {gap:10px;align-items:center;justify-content:center;min-height:48px;font-size:.875rem;font-weight:700;line-height:1.25}
+.add-account .add-circle {display:grid;place-items:center;flex:none;padding:0;margin:0;border:1px solid var(--instrument-rim);border-radius:50%;color:var(--teal);background:var(--instrument-fill)}
+.add-account .add-circle svg {display:block;width:20px;height:20px;overflow:visible;flex:none}
+.add-account button:hover .add-circle {border-color:var(--teal);background:var(--soft)}
+.account .block.hot.protected {background:repeating-linear-gradient(135deg,#ff7486 0 6px,#ffb4be 6px 9px)}
+.account .block.warm.protected {background:repeating-linear-gradient(135deg,#ffc16a 0 6px,#ffe0a7 6px 9px)}
+.account .block.cold.protected {background:repeating-linear-gradient(135deg,#41e7df 0 6px,#b1f8f5 6px 9px)}
+.account .block.deep.protected {background:repeating-linear-gradient(135deg,#b997ff 0 6px,#ddd0ff 6px 9px)}
+@media(min-width:1001px) {
+ .strategy {grid-template-columns:minmax(195px,224px) minmax(0,1fr) minmax(236px,270px)}
+ .strategy-choice .presets button {font-size:.8125rem;min-height:56px;padding:8px 5px}
+ .strategy-choice .presets .preset-est {font-size:.6875rem}
+}
+@media(max-width:760px) {
+ .strategy {gap:14px 12px;padding:15px 13px 14px;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);background:var(--surface);align-items:center}
+ .triangle-col h3 {font-size:.875rem;margin-bottom:10px}
+ .tri-wrap {max-width:212px;padding-top:3px}
+ #triangle text {font-size:23px}
+ #triangle .axis-access {font-size:20px}
+ .strategy-totals {padding:0 0 0 4px;gap:5px}
+ .strategy-totals #topSaving {font-size:clamp(1.55rem,7.4vw,2.25rem)}
+ .strategy-totals>div:first-child small,.strategy-totals .one-time-cost small,.strategy-totals .net-total small {font-size:.75rem}
+ .strategy-totals .mini-cost {font-size:.8125rem}
+ .strategy-totals #topNet {font-size:1.05rem}
+ .strategy-totals #horizonReadout {display:none}
+ .strategy-choice .presets {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .strategy-choice .presets button {font-size:.875rem;min-height:51px;padding:7px 6px}
+ .strategy-choice .presets .preset-est {font-size:.75rem}
+ .strategy-actions {margin-top:10px}
+ .strategy-actions .preferences-shortcut {min-height:44px}
+ .add-account {min-height:52px}
+ .add-account button {min-height:52px;gap:10px}
+ .add-account .add-circle {width:31px;height:31px}
+ .add-account .add-circle svg {width:16px;height:16px}
+}
+@media(max-width:360px) {
+ .strategy {padding-inline:10px;gap:10px}
+ .triangle-col h3 {font-size:.8125rem}
+ .strategy-totals .one-time-cost,.strategy-totals .net-total {gap:3px;flex-wrap:nowrap}
+ .strategy-totals .one-time-cost small,.strategy-totals .net-total small {font-size:.6875rem}
+ .strategy-totals #topNet {font-size:.875rem}
+}
+@media(max-width:760px) and (max-height:620px) {
+ .strategy {position:relative;top:auto}
+}
+
+
+/* D5e — one-screen instrument. The outcome leads; controls sit with the
+   diagram. Responsive density preserves larger text and real scroll space. */
+.shell {max-width:1440px}
+.panel {border-radius:20px;box-shadow:0 14px 44px var(--shadow)}
+.strategy {border-bottom:1px solid var(--line)}
+.strategy-totals {border:0;padding:0}
+.strategy-totals #topSaving {font-size:clamp(2.9rem,4.5vw,4.1rem);font-weight:790;line-height:.98;margin:4px 0 6px;letter-spacing:-.07em}
+.strategy-totals .recurring-saving>small:first-child {font-size:.875rem;font-weight:650;color:var(--ink)}
+.strategy-totals #topMonthly {font-size:.875rem}
+.strategy-totals #topNet {font-weight:760;font-size:1.4rem}
+.strategy-choice h3 {font-size:1.3rem;line-height:1.1}
+.strategy-choice>p {font-size:.8125rem}
+.strategy-choice .presets button {font-weight:720;line-height:1.2}
+.strategy-choice .presets .preset-est {font-size:.75rem;line-height:1.2}
+.strategy-choice .weights {margin:7px 0 5px}
+.strategy .recommend-detail {font-size:.75rem;line-height:1.4;margin:4px 0}
+.strategy-actions {margin-top:6px}
+.toolbar {border-bottom:0;background:var(--surface)}
+.toolbar h2 {font-size:1.15rem;font-weight:730}
+.toolbar .sub {font-size:.75rem;line-height:1.25}
+.toolbar .seg button {font-weight:650}
+.canvas-scroll {background:var(--observatory-deep);scrollbar-width:thin}
+.canvas {gap:7px}
+.account {min-width:0;gap:3px}
+.account-title .account-name {font-weight:740}
+.account .price-control {font-weight:750}
+.account .amount {font-weight:740}
+.account .tier-switch:empty,.account .tier-meta:empty {display:none}
+.account .tier-switch {margin:0}
+.account .tier-meta {line-height:1.25}
+.account .cylinder {box-shadow:inset 5px 0 14px var(--observatory-reflection),inset -5px 0 14px var(--observatory-reflection),0 0 12px -6px var(--vessel-accent)}
+.add-account {padding:0}
+.legend {padding:9px 18px;row-gap:5px}
+.advanced-settings>summary {font-size:.875rem}
+.preview-disclaimer {padding:8px 18px 10px}
+@media(min-width:1001px) {
+ header {height:54px;padding-inline:max(24px,calc((100% - 1360px)/2))}
+ .shell {padding:14px 24px 48px;grid-template-columns:minmax(0,1fr) 310px;gap:0 24px}
+ .intro,.demo-entry {margin:0 0 14px}
+ .intro h1 {font-size:clamp(1.85rem,3vw,2.6rem);font-weight:760;letter-spacing:-.06em;line-height:1.05}
+ .intro p {max-width:50ch;margin:5px 0 0}
+ .intro .spend {padding-left:16px}
+ .intro .spend strong {font-size:1.65rem}
+ .demo-entry {gap:5px 7px;padding:0}
+ .demo-entry .start-storage,.demo-entry .quiet {min-height:36px}
+ .strategy {grid-template-columns:minmax(220px,280px) minmax(150px,195px) minmax(0,1fr);gap:clamp(16px,2.1vw,30px);padding:14px 24px;align-items:center}
+ .strategy-totals {grid-column:auto;grid-row:auto;gap:4px}
+ .strategy-totals .net-total {padding-top:5px}
+ .strategy-totals #horizonReadout {font-size:.6875rem}
+ .triangle-col h3 {font-size:.875rem;text-align:center;margin:0 0 4px}
+ .tri-wrap {max-width:176px;padding:0}
+ .strategy-choice .presets {grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:6px 0}
+ .strategy-choice .presets button {min-height:46px;padding:6px 5px;font-size:.8125rem}
+ .strategy-choice .presets .preset-est {font-size:.6875rem}
+ .strategy-choice .weights {margin:5px 0}
+ .strategy-actions .preferences-shortcut {min-height:32px}
+ .toolbar {padding:8px 22px;gap:12px}
+ .toolbar .seg button {min-height:30px}
+ .canvas-scroll {padding:8px 16px 10px}
+ .account {padding:2px 3px 3px;gap:2px}
+ .account-title {height:32px;min-height:32px}
+ .account-title .account-name {font-size:.8125rem}
+ .account .price-control {min-height:27px;font-size:clamp(1.15rem,1.7vw,1.5rem)}
+ .account .tier-control {min-height:22px;margin:0;padding:2px}
+ .account .current-tier {min-height:28px;font-size:.6875rem;line-height:1.2}
+ .account .cylinder-wrap {height:calc(clamp(150px,calc(100vh - 790px),210px) + 22px);padding-top:22px}
+ .account .cylinder {height:clamp(150px,calc(100vh - 790px),210px)}
+ .account .amount {font-size:1.1rem;margin-top:5px;line-height:1.15}
+ .account .status {min-height:0;font-size:.75rem;line-height:1.2}
+ .account .tier-switch label {font-size:.6875rem;min-height:24px}
+ .account .tier-meta {font-size:.6875rem}
+ .add-account button {padding:4px;font-size:.75rem}
+ .add-account .add-circle {width:37px;height:37px}
+}
+@media(min-width:1001px) and (max-height:800px) {
+ .shell {padding-top:9px}
+ .intro,.demo-entry {margin-bottom:9px}
+ .intro h1 {font-size:clamp(1.7rem,2.6vw,2.2rem)}
+ .intro p {display:none}
+ .demo-entry #demoStatus {display:none}
+ .strategy {padding-block:9px}
+ .strategy-totals {display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+ .strategy-totals .recurring-saving,.strategy-totals .net-total {grid-column:1/-1}
+ .strategy-totals .one-time-cost {flex-wrap:wrap;gap:3px}
+ .strategy-totals .one-time-cost small {font-size:.6875rem}
+ .strategy-totals #topMonthly {margin-bottom:0}
+ .strategy-totals #horizonReadout {display:none}
+ .strategy-choice .presets button {min-height:41px}
+ .strategy-choice h3 {font-size:1.1rem}
+ .strategy-choice>p {display:none}
+ .strategy-choice .weights {margin-block:3px}
+ .toolbar {padding-block:5px}
+ .account .current-tier {min-height:23px}
+ .account .tier-control {min-height:20px}
+ .account .tier-switch label {min-height:20px}
+ .tri-wrap {max-width:155px}
+ .strategy-totals #topSaving {font-size:3rem}
+ .strategy-totals #horizonReadout {font-size:.6875rem}
+ .account .cylinder-wrap {height:calc(clamp(110px,calc(100vh - 610px),160px) + 22px)}
+ .account .cylinder {height:clamp(110px,calc(100vh - 610px),160px)}
+ .strategy-choice>p {margin:2px 0}
+}
+@media(min-width:761px) and (max-width:1000px) {
+ .shell {padding-top:14px}
+ .strategy {grid-template-columns:minmax(0,1fr) minmax(145px,180px) minmax(0,1.5fr);gap:14px;padding:14px}
+ .strategy-totals {grid-column:auto;grid-row:auto;display:flex;border:0}
+ .strategy-totals #topSaving {font-size:3rem}
+ .strategy-choice .presets {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .strategy-choice .presets button {min-height:42px}
+ .tri-wrap {max-width:170px}
+ .account .cylinder-wrap {height:208px}
+ .account .cylinder {height:186px}
+}
+@media(max-width:760px) {
+ header{height:50px}
+ .shell {padding:10px 10px 32px}
+ .intro {margin:0 2px 8px;gap:8px;align-items:center}
+ .intro h1 {font-size:clamp(1.3rem,5.3vw,1.85rem);font-weight:760}
+ .intro .spend {margin:0;text-align:right}
+ .intro .spend strong {font-size:1.3rem}
+ .demo-entry {display:grid;grid-template-columns:auto minmax(0,1fr);padding:7px 0;margin:0 0 8px;gap:4px 7px;border:0;background:transparent;box-shadow:none;backdrop-filter:none}
+ .demo-entry .sample-label {grid-column:1/-1;font-size:.75rem}
+ .demo-entry #demoStatus {grid-column:1/-1;font-size:.75rem;line-height:1.25;display:none}
+ .demo-entry .start-storage,.demo-entry .quiet {min-height:40px}
+ .strategy {position:relative;top:auto;z-index:auto;box-shadow:none;border-radius:15px 15px 0 0;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);padding:12px 11px 10px;gap:9px 10px}
+ .strategy-totals {grid-column:1;grid-row:1;padding:0;gap:2px}
+ .strategy-totals #topSaving {font-size:clamp(2rem,8.1vw,2.9rem);margin:3px 0}
+ .strategy-totals .recurring-saving>small:first-child {font-size:.75rem}
+ .strategy-totals #topMonthly {font-size:.75rem;white-space:normal;margin:2px 0}
+ .strategy-totals .one-time-cost small,.strategy-totals .net-total small {font-size:.6875rem}
+ .strategy-totals #topNet {font-size:1.1rem}
+ .strategy-totals .net-total {padding-top:4px}
+ .triangle-col {grid-column:2;grid-row:1}
+ .triangle-col h3 {display:block;font-size:.75rem;text-align:center;margin:0}
+ .tri-wrap {max-width:170px}
+ .strategy-choice {grid-column:1/-1;grid-row:2}
+ .strategy-choice .presets {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0}
+ .strategy-choice .presets button {font-size:.75rem;min-height:49px;padding:6px 3px}
+ .strategy-choice .presets .preset-est {font-size:.6875rem}
+ .strategy-choice .presets .preset-est {white-space:normal}
+ .strategy-actions {margin:5px 0 0;gap:6px}
+ .strategy-actions .preferences-shortcut {min-height:40px}
+ .strategy-actions .cost-horizon {font-size:.75rem}
+ .toolbar {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 5px;padding:6px 9px}
+ .toolbar>div:first-child {grid-column:1;grid-row:1}
+ .toolbar>div:first-child .sub {font-size:.6875rem;display:none}
+ .toolbar h2 {font-size:.95rem}
+ .toolbar .seg[aria-label="File ordering"] {grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;gap:2px}
+ .toolbar .seg[aria-label="Compare plans"] {grid-column:2;grid-row:1}
+ .toolbar .seg button,.toolbar #resetBtn {min-height:36px;padding:4px 5px;font-size:.75rem}
+ .toolbar #resetBtn {grid-column:3;grid-row:1;white-space:nowrap}
+ .canvas-scroll {padding:8px}
+ .canvas {gap:7px}
+ .account,.account.suggested {padding:6px 8px;gap:2px 7px;grid-template-rows:auto auto 26px auto;border-radius:10px;background:var(--layer)}
+ .account-title,.account .price-control {min-height:32px}
+ .account .price-control {font-size:1.15rem}
+ .account .cylinder-wrap,.account .cylinder {height:26px}
+ .account .tier-control,.account .current-tier {min-height:24px;font-size:.75rem}
+ .account .tier-switch label {min-height:30px}
+ .account .amount {font-size:.875rem}
+ .account .status {font-size:.75rem}
+ .add-account {min-height:44px}
+ .add-account button {min-height:44px}
+ .legend {padding:8px 10px}
+}
+@media(min-width:390px) and (max-width:760px) {
+ .canvas {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row;align-items:start}
+ .account,.account.suggested {grid-template-columns:minmax(0,1fr) minmax(0,.9fr);grid-template-rows:minmax(32px,auto) minmax(24px,auto) 24px auto auto;grid-auto-rows:auto;align-content:start;padding:6px 7px;align-items:center}
+ .account-title {font-size:.75rem;gap:3px;min-height:32px;height:auto;padding:0}
+ .account-title .account-name {display:block;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;line-height:1.15}
+ .account-title svg {width:13px;height:13px}
+ .account .price-control {font-size:1rem;gap:2px;min-height:32px;min-width:0;line-height:1.1}
+ .account .price-control del,.account .price-control em {font-size:.625rem}
+ .account .tier-control,.account .current-tier {font-size:.6875rem;min-height:24px;line-height:1.15;overflow-wrap:normal;word-break:normal}
+ .account .cylinder-wrap,.account .cylinder {height:24px}
+ .account .amount {font-size:.8125rem;white-space:normal}
+ .account .amount small,.account .status {font-size:.6875rem}
+ .account .tier-switch label {min-height:28px;font-size:.6875rem}
+ .account .current-tier {grid-area:2/1/3/2;text-align:left;min-height:0;padding-top:1px;overflow-wrap:anywhere}
+ .account .tier-control {grid-area:2/2/3/3;text-align:right;min-height:24px}
+ .add-account {grid-column:1/-1}
+}
+@media(max-width:389px) {
+ .strategy-choice .presets {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .toolbar {grid-template-columns:minmax(0,1fr) auto}
+ .toolbar>div:first-child {grid-column:1/-1}
+ .toolbar .seg[aria-label="Compare plans"] {grid-column:1;grid-row:2;justify-self:start}
+ .toolbar #resetBtn {grid-column:2;grid-row:2}
+ .toolbar .seg[aria-label="File ordering"] {grid-row:3}
+}
+
 </style></head>
 <body>
-<header><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="7" height="16" rx="3"/><rect x="14" y="4" width="7" height="16" rx="3"/><path d="M8 12h8m-3-3 3 3-3 3"/></svg></span>Archive Canvas</div><nav class="nav"><a class="active" href="optimise_v2.html">Optimise</a><a href="cloud_inventory.html">Real inventory</a><a href="archive_canvas_v2.html">Transfer</a><a href="storage_plan.html">Library & restore</a></nav><a class="demo-tag" href="cloud_inventory.html" style="text-decoration:none;color:var(--teal)">Connect real storage</a></header>
+<header><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="7" height="16" rx="3"/><rect x="14" y="4" width="7" height="16" rx="3"/><path d="M8 12h8m-3-3 3 3-3 3"/></svg></span>Archive Canvas</div><nav class="nav"><a class="active" href="optimise_v2.html">Optimise</a><a href="cloud_inventory.html">Real inventory</a><a href="archive_canvas_v2.html">Transfer</a><a href="storage_plan.html">Library & restore</a></nav><button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>Light mode</span></button></header>
 <main class="shell">
-<div class="intro"><div><h1>Own your files.<br> Rent less storage.</h1><p>Preview a better balance and see what you could save. <a href="cloud_inventory.html" style="color:var(--teal);font-weight:650">Connect your real storage</a></p></div><div class="spend"><small>Current subscriptions</small><strong id="currentSpend">$50<small>/mo</small></strong></div></div>
+<div class="intro"><div><h1>Own your files.<br> Rent less storage.</h1><p>Preview a better balance and see what you could save.</p></div><div class="spend"><small>Current subscriptions</small><strong id="currentSpend">$50<small>/mo</small></strong></div></div>
+<div class="demo-entry" aria-label="Sample demonstration">
+<span class="sample-label">Interactive demo · sample data</span><span id="demoStatus">See how storage can rebalance. No account access.</span>
+<button id="demoControl" class="quiet" type="button">Replay sample</button>
+<button id="startStorage" class="start-storage" type="button">Start with my storage</button></div>
 <section class="panel" aria-label="Storage optimisation workspace">
-<div class="toolbar"><div><h2>Your storage</h2><div class="sub" id="connectionCount">3 cloud accounts · 2 physical drives</div></div><div class="seg" role="group" aria-label="File ordering"><button id="heatSort" aria-pressed="true">Heat map</button><button id="sizeSort" aria-pressed="false">Largest first</button><button id="ageSort" aria-pressed="false">Oldest first</button><button id="normalSort" aria-pressed="false">No preference</button></div><div class="seg" role="group" aria-label="Compare plans"><button id="beforeBtn" aria-pressed="true">Before</button><button id="afterBtn" aria-pressed="false" disabled>After</button></div><button id="resetBtn" class="quiet">Reset demo</button></div>
 <div class="strategy" id="strategyPanel">
-<div class="triangle-col"><h3>Find your balance</h3><div class="tri-wrap"><svg id="triangle" viewBox="0 0 340 235" role="group" aria-label="Optimisation triangle. Drag the handle or use the preset buttons.">
-<defs><linearGradient id="triGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5d4c8"/><stop offset=".5" stop-color="#e5e2f2"/><stop offset="1" stop-color="#bce4d8"/></linearGradient></defs>
-<path d="M170 26 L33 201 L307 201 Z" fill="url(#triGrad)" stroke="#a7bab4" stroke-width="1.5"/>
-<g stroke="#fff" stroke-width="1" opacity=".8"><path d="M67.25 157.25 H272.75 M101.5 113.5 H238.5 M135.75 69.75 H204.25 M67.25 201 L187.125 47.875 M135.75 201 L221.375 91.625 M204.25 201 L255.625 135.375 M272.75 201 L152.875 47.875 M204.25 201 L118.625 91.625 M135.75 201 L84.375 135.375"/></g>
-<text x="170" y="14" text-anchor="middle">Cost</text><text x="33" y="224" text-anchor="start">Safety</text><text x="307" y="224" text-anchor="end">Accessibility</text>
-<circle cx="197.4" cy="148.5" r="8" id="recommendedPoint" fill="none" stroke="#163d40" stroke-dasharray="2 2"/><text x="207" y="138" class="axis-label">Recommended</text>
-<circle id="handle" cx="197.4" cy="148.5" r="10" fill="#163d40" stroke="white" stroke-width="3" tabindex="0" role="button" aria-label="Optimisation balance; arrow keys adjust priorities"/></svg></div></div>
+<div class="strategy-totals"><div class="recurring-saving"><small>Annual bill saving</small><strong id="topSaving">—</strong><small id="topMonthly" title="Recurring bill saving before one-time setup and hardware">—</small></div><div class="one-time-cost"><small title="One-time Archive Canvas setup fee">Our setup fee</small><strong class="mini-cost" id="topSetup">—</strong></div><div class="one-time-cost"><small title="One-time hardware cost">New hardware</small><strong class="mini-cost" id="topHardware">—</strong></div><div class="net-total"><small id="topNetLabel">1-year net saving</small><strong class="mini-cost" id="topNet">—</strong></div><p id="horizonReadout" class="small-note"></p></div>
+<div class="triangle-col"><h3>Find your balance</h3><div class="tri-wrap"><svg id="triangle" viewBox="18 -12 304 253" role="group" aria-label="Optimisation triangle. Drag the handle or use the preset buttons.">
+<path class="triangle-face" d="M170 26 L33 201 L307 201 Z" fill="var(--triangle-face)" stroke-width="1.6"/>
+<g class="triangle-grid" fill="none" stroke-width="1" opacity=".9"><path d="M67.25 157.25 H272.75 M101.5 113.5 H238.5 M135.75 69.75 H204.25 M67.25 201 L187.125 47.875 M135.75 201 L221.375 91.625 M204.25 201 L255.625 135.375 M272.75 201 L152.875 47.875 M204.25 201 L118.625 91.625 M135.75 201 L84.375 135.375"/></g>
+<g class="triangle-edges" fill="none" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path class="edge-cost" d="M101.5 113.5 L170 26 L238.5 113.5"/><path class="edge-safe" d="M101.5 113.5 L33 201 H170"/><path class="edge-access" d="M238.5 113.5 L307 201 H170"/></g>
+<g class="triangle-vertices" aria-hidden="true"><circle class="vertex-cost" cx="170" cy="26" r="5"/><circle class="vertex-safe" cx="33" cy="201" r="5"/><circle class="vertex-access" cx="307" cy="201" r="5"/></g>
+<text x="170" y="12" text-anchor="middle" class="axis-cost">Cost</text><text x="33" y="227" text-anchor="start" class="axis-safe">Safety</text><text x="307" y="227" text-anchor="end" class="axis-access">Accessibility</text>
+<circle cx="197.4" cy="148.5" r="9" id="recommendedPoint" fill="none" stroke-dasharray="3 3" stroke-width="2"><title>Recommended balance</title></circle>
+<circle id="handle" cx="197.4" cy="148.5" r="11" stroke-width="3" tabindex="0" role="button" aria-label="Optimisation balance; arrow keys adjust priorities"/>
+<g id="demoCursor" class="demo-cursor" aria-hidden="true"><path d="M0 0 L3 23 L9 15 L17 18 L0 0 Z" fill="#163d40" stroke="white" stroke-width="1.5" stroke-linejoin="round"/></g></svg></div></div>
 <div class="strategy-choice"><h3 id="strategyName">Recommended</h3><p>Drag toward what matters to you. Files reorganise in real time.</p><div class="presets"><button data-preset="recommended" aria-pressed="true" title="Recommended balance">Optimal</button><button data-preset="saving">Max saving</button><button data-preset="speed">Cloud + savings</button><button data-preset="safe">Max protection</button></div>
-<div class="weights"><div class="weight-row"><span>Cost</span><div class="weight-track"><i id="costBar" style="background:#df8b79"></i></div><strong id="costPct"></strong></div><div class="weight-row"><span>Safety</span><div class="weight-track"><i id="safeBar" style="background:#a493cb"></i></div><strong id="safePct"></strong></div><div class="weight-row"><span>Accessibility</span><div class="weight-track"><i id="accessBar" style="background:#78b9ab"></i></div><strong id="accessPct"></strong></div></div><p id="recommendDetail" class="recommend-detail" title="Prototype uses simulated last-access and recent-use frequency. A real scanner must distinguish user operations from background indexing, and treat missing or unreliable access history as unknown."></p></div>
-<div class="strategy-totals"><div><small>Estimated annual saving</small><strong id="topSaving">—</strong><small id="topMonthly">—</small></div><div><small>New hardware · one off</small><strong class="mini-cost" id="topHardware">—</strong></div><div><small>First year net · incl. setup</small><strong class="mini-cost" id="topNet">—</strong></div><label class="auto-options"><input type="checkbox" id="autoStorage" checked> Recommend new drives and offsite storage</label><label class="cost-horizon">Cost horizon <select id="horizon"><option value="1" selected>1 year</option><option value="3">3 years</option><option value="5">5 years</option></select></label><p id="horizonReadout" class="small-note"></p><p class="small-note">Simulation only. No subscriptions or files changed.</p></div>
+<div class="weights"><div class="weight-row"><span>Cost</span><div class="weight-track"><i id="costBar" style="background:#df8b79"></i></div><strong id="costPct"></strong></div><div class="weight-row"><span>Safety</span><div class="weight-track"><i id="safeBar" style="background:#a493cb"></i></div><strong id="safePct"></strong></div><div class="weight-row"><span>Accessibility</span><div class="weight-track"><i id="accessBar" style="background:#78b9ab"></i></div><strong id="accessPct"></strong></div></div><p id="recommendDetail" class="recommend-detail" title="Prototype uses simulated last-access and recent-use frequency. A real scanner must distinguish user operations from background indexing, and treat missing or unreliable access history as unknown."></p><div class="strategy-actions"><label class="cost-horizon">Cost horizon <select id="horizon"><option value="1" selected>1 year</option><option value="3">3 years</option><option value="5">5 years</option></select></label><button class="preferences-shortcut" id="preferencesShortcut" type="button" aria-controls="advancedSettings">Storage preferences <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14M5 16h14M9 5v6m6 2v6"/></svg></button></div></div>
+
 </div>
+
+<div class="toolbar"><div><h2>Sample storage</h2><div class="sub" id="connectionCount">3 cloud accounts · 2 physical drives</div></div><div class="seg" role="group" aria-label="File ordering"><button id="heatSort" aria-pressed="true">Heat map</button><button id="sizeSort" aria-pressed="false">Largest first</button><button id="ageSort" aria-pressed="false">Oldest first</button><button id="normalSort" aria-pressed="false">No preference</button></div><div class="seg" role="group" aria-label="Compare plans"><button id="beforeBtn" aria-pressed="true">Before</button><button id="afterBtn" aria-pressed="false" disabled>After</button></div><button id="resetBtn" class="quiet">Reset demo</button></div>
+<div class="canvas-scroll"><div class="canvas" id="canvas"></div></div>
+<div class="legend"><span><i style="background:var(--mint)"></i>Cloud originals</span><span><i style="background:var(--coral)"></i>iCloud media</span><span><i style="background:var(--violet)"></i>Dropbox projects</span><span><i style="background:#a6b6b3"></i>Protected / immovable</span><span class="spacer"></span><span>Each block = one synthetic file or project</span></div>
 <details class="advanced-settings" id="advancedSettings" open><summary>Storage preferences &amp; backup policy</summary><div class="controls">
 <div class="field"><label for="age">Keep newly created files online <span class="range-label" id="ageLabel">12 months</span></label><input id="age" type="range" min="0" max="60" step="6" value="12"><div class="range-end"><span>All eligible</span><span>5 years</span></div></div>
 <div class="field"><label for="util">Maximum cloud fill <span class="range-label" id="utilLabel">70%</span></label><input id="util" type="range" min="35" max="95" step="5" value="70"><div class="range-end"><span>More spare room</span><span>Less spare room</span></div></div>
 <div class="field"><label for="protection">Archive protection</label><select id="protection"><option value="2">Two independent drives</option><option value="1">One drive (at risk)</option><option value="hybrid">One drive + offsite archive</option><option value="triple">Two drives + offsite archive</option><option value="remote">Offsite archive only (at risk)</option><option value="cloudpair">Two independent cloud archives</option></select><select id="archiveTarget" aria-label="Offsite archive provider" hidden></select><select id="archiveTarget2" aria-label="Second offsite archive provider" hidden></select></div>
 <div class="field goal-field"><label for="goal">Balance cost & online access <span class="range-label" id="goalLabel">Max savings</span></label><input id="goal" type="range" min="0" max="100" step="5" value="0"><div class="range-end"><span>Max savings</span><span>Max cloud + saving</span></div><p class="balance-hint">Cloud priority retains more data in public cloud, with at least 10% bill savings when feasible.</p></div>
 <div class="control-cta"><button id="autoBtn" class="quiet">Max savings</button><button id="cloudBtn" class="quiet">Max cloud + saving</button><p>Live preview · no changes</p></div>
-</div><label class="auto-options-mobile"><input type="checkbox" id="autoStorageMobile" checked> Automatically recommend storage</label><div class="horizon-setting"><label><input type="checkbox" id="noHardware"> No new hardware purchases</label><label><input type="checkbox" id="allowSingle"> Allow one offsite archive copy (at risk)</label><span id="horizonMobile"></span><span>Hardware paid upfront; estimates exclude electricity, restore fees and tax.</span></div></details>
-<div class="canvas-scroll"><div class="canvas" id="canvas"></div></div>
-<div class="legend"><span><i style="background:var(--mint)"></i>Cloud originals</span><span><i style="background:var(--coral)"></i>iCloud media</span><span><i style="background:var(--violet)"></i>Dropbox projects</span><span><i style="background:#a6b6b3"></i>Protected / immovable</span><span class="spacer"></span><span>Each block = one synthetic file or project</span></div>
+</div><label class="auto-options-mobile"><input type="checkbox" id="autoStorageMobile" checked> Automatically recommend storage</label><div class="horizon-setting"><label class="auto-options"><input type="checkbox" id="autoStorage" checked> Recommend new drives and offsite storage</label><label><input type="checkbox" id="noHardware"> No new hardware purchases</label><label><input type="checkbox" id="allowSingle"> Allow one offsite archive copy (at risk)</label><span id="horizonMobile"></span><span>Hardware paid upfront; estimates exclude electricity, restore fees and tax.</span></div></details>
+<p class="preview-disclaimer">Simulation only. No subscriptions or files changed.</p>
 <div id="fileDetail" class="file-detail" hidden><span id="fileInfo"></span><button id="closeDetail">Close</button></div>
 <div class="message" id="message" role="status" hidden></div>
 </section>
 <section class="results" aria-label="Potential savings">
-<div class="saving"><div><div class="eyebrow" id="savingLabel">Potential annual saving</div><div class="hero" id="annual">—</div><p id="savingSub">Optimise your storage to discover your potential saving.</p></div><div class="money-aside" id="savingAction" hidden><strong id="monthly"></strong><button id="setupBtn">Get set up · $19.99</button><p id="netSaving"></p></div></div>
+<div class="saving"><div><div class="eyebrow" id="savingLabel">Annual storage bill saving</div><div class="hero" id="annual">—</div><p id="savingSub">Optimise your storage to discover your potential saving.</p></div><div class="money-aside" id="savingAction" hidden><strong id="monthly"></strong><button id="setupBtn">Get set up · $19.99</button><p id="netSaving"></p></div></div>
 <div class="summary-card"><h3>Redistribution plan</h3><div class="summary-row"><span>Unique data archived</span><strong id="archived">—</strong></div><div class="summary-row"><span>Moves into cloud</span><strong id="moved">—</strong></div><div class="summary-row"><span>Archive copies</span><strong id="copies">—</strong></div><div class="summary-row"><span>Subscription changes</span><strong id="downgrades">—</strong></div><div class="summary-row"><span>Public cloud after</span><strong id="online">—</strong></div><div class="summary-row" id="objectCostRow" hidden><span>Offsite archive storage/mo</span><strong id="objectCost">—</strong></div><div class="summary-row" id="hardwareRow" hidden><span>Hardware purchase estimate</span><strong id="hardwareCost">—</strong></div><div class="summary-row"><span>Estimated transfer time</span><strong id="eta">—</strong></div><details class="speed"><summary>Connection speeds</summary><div class="speed-fields"><label>Download Mbps<input id="down" type="number" min="1" value="20"></label><label>Upload Mbps<input id="up" type="number" min="1" value="20"></label><label>Disk / NAS MB/s<input id="diskSpeed" type="number" min="1" value="80"></label></div><p><a href="https://www.speedtest.net/" target="_blank" rel="noopener">Run Speedtest</a> · enter measured speeds. Disk/NAS speed: use a local file-copy test; USB link speed is not actual throughput.</p><p id="etaDetail"></p></details><details id="decisionDetail" class="speed"><summary>Why this plan? · cost &amp; payback</summary><div id="whyPlan"></div></details><button id="reviewBtn" class="quiet">Inspect transfer plan</button></div>
 </section>
 <section class="membership"><div class="membership-head"><div><h2>Never run out of space again.</h2><p>Optional ongoing management, after your one-time setup.</p></div><span class="demo-tag">Proposed plans</span></div><div class="plan-grid">
@@ -79,6 +827,7 @@
 <article><h3>Manage</h3><div class="plan-price">$9.99<small>/mo</small></div><p>One library across all storage.</p><ul><li>Everything in Optimise</li><li>Automatic multi-cloud and NAS rebalancing</li><li>Independent copy health checks and repair</li><li>Unified catalogue and on-demand restore</li></ul><button data-membership="Manage">Choose Manage</button></article>
 </div><details class="compare-plans"><summary>Compare all features</summary><div class="table-scroll"><table><thead><tr><th>Feature</th><th>Watch</th><th>Optimise</th><th>Manage</th></tr></thead><tbody><tr><td>Device and cloud monitoring</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>At-risk file alerts and savings suggestions</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>Scheduled archive and 75% device target</td><td>—</td><td>✓</td><td>✓</td></tr><tr><td>Verified backup recommendations</td><td>—</td><td>✓</td><td>✓</td></tr><tr><td>Multi-cloud / NAS rebalancing</td><td>—</td><td>—</td><td>✓</td></tr><tr><td>Copy repair and on-demand restore</td><td>—</td><td>—</td><td>✓</td></tr></tbody></table></div></details><p class="market-notice">Concept pricing and planned features. Storage subscription costs, hardware and bandwidth are separate. No payment or automatic management in this demo.</p></section><div class="foot"><span>US monthly list-price snapshot · checked 23 Dec 2026 · synthetic inventory. Prices may vary by region, eligibility, bundle and tax. Current custom subscriptions are editable.</span><a href="storage_plan.html">Explore archive restoration →</a></div>
 </main>
+<dialog class="dialog" id="startDialog"><div class="dialog-head"><div><h2>Start with my storage</h2><p>Choose how to build your own picture. You can estimate savings without granting access to any files.</p></div><button aria-label="Close" data-close="startDialog">×</button></div><div class="start-options"><a class="primary" href="manual_storage.html">Estimate from capacity and bills <small>Start with an empty scenario and enter your own totals. No sign-in or scanning.</small></a><a href="cloud_inventory.html">Connect or import an inventory <small>Review permissions and scan selected storage with the local dashboard, or import an existing metadata snapshot. No transfers.</small></a></div></dialog>
 <dialog class="dialog" id="purchaseDialog"><div class="dialog-head"><div><h2 id="purchaseTitle">Get started</h2><p id="purchaseText"></p></div><button aria-label="Close" data-close="purchaseDialog">×</button></div><div class="notice">Prototype checkout. No payment, account connection, file transfer or deletion. Setup would prepare a verified migration; completion depends on transfer speed and provider eligibility.</div><div class="actions"><button data-close="purchaseDialog">Close</button></div></dialog>
 <dialog class="dialog" id="nasDialog"><div class="dialog-head"><div><h2 id="nasTitle">NAS drive bays</h2><p>A private cloud on your own network. Choose installed drives and protection.</p></div><button data-close="nasDialog" aria-label="Close">×</button></div><div id="nasSlots" class="nas-slots"></div><div class="field"><label for="nasMode">Disk configuration</label><select id="nasMode"><option value="mirror">Mirror (RAID 1)</option><option value="pool">Combined capacity (no mirroring)</option></select></div><div class="notice" id="nasSummary"></div><div id="nasBuild" class="nas-build"></div><p>RAID protects against some disk failures, not theft, deletion or ransomware. A NAS counts as one independent location; remote access requires secure setup and power/internet.</p><div class="actions"><button id="nasSave" class="primary">Apply to preview</button></div></dialog>
 <dialog class="dialog" id="addDialog"><div class="dialog-head"><div><h2>Connect storage</h2><p><a href="cloud_inventory.html" style="color:var(--teal);font-weight:650">Connect real accounts &amp; import your inventory</a></p><p>Or add a simulated storage option below.</p></div><button aria-label="Close" data-close="addDialog">×</button></div><div class="providers" id="providerChoices"></div><h3 class="shop-heading">Explore additional storage</h3><p class="shop-caption">US retailer price snapshots; verify live prices. Cloud partner discounts are illustrative.</p><div id="shopChoices" class="shop-grid"></div><h3 class="shop-heading">Pay-as-you-go cloud archives</h3><p class="market-notice">Object storage, not a synced photo library. Compare storage and recovery costs before choosing an offsite copy.</p><div class="archive-compare"><label>Stored data <strong id="compareLabel">4 TB</strong><input id="compareGB" type="range" min="500" max="12000" step="500" value="4000"></label><label>Restore at once <strong id="restoreLabel">1 TB</strong><input id="restoreGB" type="range" min="0" max="4000" step="100" value="1000"></label></div><div id="archiveChoices" class="shop-grid"></div><div class="notice">This prototype does not request passwords, detect real drives, or connect to provider APIs.</div></dialog>
@@ -138,7 +887,7 @@ function filesFor(a){
 }
 const heat=f=>f.fixed||f.accessMonths==null?'unknown':f.accessMonths<3||f.accessCount>=4?'hot':f.accessMonths<12?'warm':f.accessMonths<36?'cold':'deep';
 const heatRank={unknown:0,hot:1,warm:2,cold:3,deep:4};
-const heatColors={hot:'#df796b',warm:'#e5b16f',cold:'#77b9bf',deep:'#756db0',unknown:'#a6b6b3'};
+const heatColors={hot:'#ff7486',warm:'#ffc16a',cold:'#41e7df',deep:'#b997ff',unknown:'#a6b6b3'};
 const compare=(order)=>(a,b)=>order==='heat'?heatRank[heat(b)]-heatRank[heat(a)]||(b.accessMonths??-1)-(a.accessMonths??-1)||b.size-a.size:order==='normal'?a.id.localeCompare(b.id):order==='oldest'?b.age-a.age||b.size-a.size||a.id.localeCompare(b.id):b.size-a.size||b.age-a.age||a.id.localeCompare(b.id);
 function solve(accounts,o){
  const clouds=accounts.filter(a=>a.kind==='cloud'),disks=accounts.filter(a=>a.kind==='disk'),devices=accounts.filter(a=>a.kind==='device'),objects=accounts.filter(a=>a.kind==='object');
@@ -276,7 +1025,7 @@ function autoPortfolio(){
  if(key!==portfolioCache.key){portfolioCache={key,plans:portfolioCandidates(base,o)}}
  let plans=portfolioCache.plans,years=+$('horizon').value||1,policy={allowSingle:$('allowSingle').checked,noHardware:$('noHardware').checked};
  let result=pickPortfolio(plans,weights,years,preset,policy);
- for(let [k,w] of Object.entries(presets)){let p=pickPortfolio(plans,w,years,k,policy),b=document.querySelector('[data-preset="'+k+'"]');let est=b.querySelector('.preset-est');if(!est){est=document.createElement('small');est.className='preset-est';b.append(est)}est.textContent=p?money(netCost(p,years))+' net / '+years+'yr':'Unavailable'}
+ for(let [k,w] of Object.entries(presets)){let p=pickPortfolio(plans,w,years,k,policy),b=document.querySelector('[data-preset="'+k+'"]');let est=b.querySelector('.preset-est');if(!est){est=document.createElement('small');est.className='preset-est';b.append(est)}est.textContent=p?money(netCost(p,years))+' · '+years+'yr net':'Unavailable';est.title=p?years+'-year net saving after '+money(setupCost(p))+' one-time setup and '+money(p.hardware||0)+' new hardware':'No feasible proposal' }
  if(!result){accounts=base;return null}
  accounts=result.accounts;
  let o2=result.options;
@@ -294,9 +1043,9 @@ function rectangles(a){let locked=f=>f.fixed||f.age<opts().age||(order==='heat'&
  for(let i=0;i<sorted.length;){let f=sorted[i],g=sorted[i+1];let row=g&&!locked(f)&&!locked(g)&&f.size/cap<.14&&g.size/cap<.14?[f,g]:[f];let sum=total(row),h=100*sum/cap,x=0;for(let file of row){let w=100*file.size/sum;out.push({file,y:pos,h,x,w});x+=w}pos+=h;i+=row.length}
  return out}
 const mobileCanvas=()=>matchMedia('(max-width:760px)').matches;
-function render(animate=false){let oldCards=[...$('canvas').querySelectorAll('.account')],oldAccounts=new Set(oldCards.map(x=>x.dataset.account)),oldCardRects=animate&&!reduceMotion()?oldCards.map(el=>({id:el.dataset.account,rect:el.getBoundingClientRect(),clone:el.cloneNode(true)})):[];let old=animate&&!reduceMotion()?getRects():{},root=$('canvas'),rows=showAfter&&plan?plan.rows:baseline();root.replaceChildren();for(let item of oldCardRects.filter(x=>!rows.some(a=>a.id===x.id))){let {rect,clone}=item;if(rect.bottom<0||rect.top>innerHeight)continue;clone.inert=true;clone.setAttribute('aria-hidden','true');clone.style.cssText+=';position:fixed;pointer-events:none;z-index:18;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px;overflow:hidden;background:white';document.body.append(clone);let anim=clone.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.86) translateY(-8px)'}],{duration:260,easing:'ease-out'});anim.onfinish=()=>clone.remove()}root.style.gridTemplateColumns='repeat('+rows.length+',minmax(122px,1fr)) 76px';root.style.minWidth=Math.max(0,rows.length*122+76+rows.length*7)+'px';root.style.width='100%';
+function render(animate=false){let oldCards=[...$('canvas').querySelectorAll('.account')],oldAccounts=new Set(oldCards.map(x=>x.dataset.account)),oldCardRects=animate&&!reduceMotion()?oldCards.map(el=>({id:el.dataset.account,rect:el.getBoundingClientRect(),clone:el.cloneNode(true)})):[];let old=animate&&!reduceMotion()?getRects():{},root=$('canvas'),rows=showAfter&&plan?plan.rows:baseline();root.replaceChildren();for(let item of oldCardRects.filter(x=>!rows.some(a=>a.id===x.id))){let {rect,clone}=item;if(rect.bottom<0||rect.top>innerHeight)continue;clone.inert=true;clone.setAttribute('aria-hidden','true');clone.style.cssText+=';position:fixed;pointer-events:none;z-index:18;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px;overflow:hidden;background:var(--surface)';document.body.append(clone);let anim=clone.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.86) translateY(-8px)'}],{duration:260,easing:'ease-out'});anim.onfinish=()=>clone.remove()}root.style.gridTemplateColumns='repeat('+rows.length+',minmax(112px,1fr)) 64px';root.style.minWidth=Math.max(0,rows.length*112+64+rows.length*7)+'px';root.style.width='100%';
  for(let a of rows){let card=document.createElement('article');card.className='account'+(a.autoSuggested?' suggested':'');card.dataset.account=a.id;if(animate&&!oldAccounts.has(a.id)&&!reduceMotion())card.classList.add('new-destination');card.style.setProperty('--accent',a.color);let changed=showAfter&&a.planCost!==a.cost;let label=a.kind==='object'?'Metered offsite archive':a.kind==='device'?'Device storage':a.kind==='disk'?(a.nas?'Private cloud · NAS':'Physical storage'):size(a.cap)+(a.planListed?' plan':' custom plan');if(showAfter&&a.kind==='cloud')label=size(a.planCap)+(a.planListed?' proposed tier':' custom tier');
- card.innerHTML='<button class="account-title" title="Edit account details">'+icon(a.kind==='device'?'disk':a.kind)+esc(a.name)+' <span class="edit">⌄</span></button><button class="price price-control" aria-label="Choose '+esc(a.name)+' capacity and price">'+(changed?'<del>'+money(a.cost)+'</del>':'')+'<span class="'+(changed?'reduced':'')+'">'+(['cloud','object'].includes(a.kind)?money(a.planCost):a.acquisition?'New':'Owned')+'</span>'+(['cloud','object'].includes(a.kind)?'<em>/mo</em>':'')+'</button><button class="capacity tier-control">'+(a.kind==='cloud'?size(a.planCap)+' · '+(a.planListed?'plan':'custom')+' ⌄':label)+'</button>'+(a.kind==='object'?'<div class="current-tier">'+money(objectCatalog[a.provider].rate)+'/TB/mo · usage based</div>':a.kind==='cloud'?'<div class="current-tier">'+(a.autoSuggested?'New account · proposed':'Current '+size(a.cap)+' · '+money(a.cost)+'/mo')+'</div>':'<div class="current-tier">'+(a.acquisition?'Est. purchase '+money(a.acquisition):'No recurring cost')+'</div>')+'<div class="cylinder-wrap"><div class="cylinder"><div class="blocks"></div></div></div><div class="amount">'+size(total(a.files))+' <small>/ '+size(a.planCap)+'</small></div><div class="status"></div><div class="tier-switch"></div><div class="tier-meta"></div>';
+ card.innerHTML='<button class="account-title" title="Edit account details">'+icon(a.kind==='device'?'disk':a.kind)+'<span class="account-name">'+esc(a.name)+'</span> <span class="edit">⌄</span></button><button class="price price-control" aria-label="Choose '+esc(a.name)+' capacity and price">'+(changed?'<del>'+money(a.cost)+'</del>':'')+'<span class="'+(changed?'reduced':'')+'">'+(['cloud','object'].includes(a.kind)?money(a.planCost):a.acquisition?'New':'Owned')+'</span>'+(['cloud','object'].includes(a.kind)?'<em>/mo</em>':'')+'</button><button class="capacity tier-control">'+(a.kind==='cloud'?size(a.planCap)+' · '+(a.planListed?'plan':'custom')+' ⌄':label)+'</button>'+(a.kind==='object'?'<div class="current-tier">'+money(objectCatalog[a.provider].rate)+'/TB/mo · usage based</div>':a.kind==='cloud'?'<div class="current-tier">'+(a.autoSuggested?'New account · proposed':'Current '+size(a.cap)+' · '+money(a.cost)+'/mo')+'</div>':'<div class="current-tier">'+(a.acquisition?'Est. purchase '+money(a.acquisition):'No recurring cost')+'</div>')+'<div class="cylinder-wrap"><div class="cylinder"><div class="blocks"></div></div></div><div class="amount">'+size(total(a.files))+' <small>/ '+size(a.planCap)+'</small></div><div class="status"></div><div class="tier-switch"></div><div class="tier-meta"></div>';
  card.querySelector('.account-title').onclick=()=>editAccount(a.id);
  for(let b of card.querySelectorAll('.price-control,.tier-control'))b.onclick=()=>a.nas?openNas(a.id):editAccount(a.id);
  if(a.kind==='device'){card.querySelector('.tier-switch').innerHTML='<label class="device-toggle"><input type="checkbox" '+(a.enabled?'checked':'')+'> Optimise device</label>';card.querySelector('input').onchange=e=>{accounts.find(x=>x.id===a.id).enabled=e.target.checked;calculate()};card.querySelector('.tier-meta').textContent=a.current?'This device · demo':'Linked device · demo'}
@@ -315,7 +1064,7 @@ function render(animate=false){let oldCards=[...$('canvas').querySelectorAll('.a
  for(let {file,y,h,x,w} of rectangles(a)){let el=document.createElement('button');el.className='block '+(order==='heat'?heat(file):'')+(file.fixed?(a.kind==='disk'?' existing':' protected'):file.age<opts().age||order==='heat'&&heat(file)==='hot'?' protected':order==='heat'&&heat(file)==='unknown'?' unknown':'');if(mobileCanvas()){[x,y,w,h]=[100-y-h,x,h,w]}el.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;--block:'+(order==='heat'?heatColors[heat(file)]:file.color);el.dataset.file=file.id;el.dataset.key=file.id+'@'+a.id;el.title=file.name+' · '+size(file.size)+' · '+(file.fixed?'immovable':file.age+' months old · '+(file.accessMonths==null?'access unknown':'last access '+file.accessMonths+' months ago · '+heat(file)));el.setAttribute('aria-label',el.title);el.onclick=()=>showFile(file,a);blocks.append(el)}
  let status=card.querySelector('.status');if(showAfter&&a.kind==='disk'&&total(a.files)>a.used){status.textContent=opts().copies===1?'Single archive copy · at risk':size(a.cap-total(a.files))+' free · '+(opts().copies+'-copy plan');status.classList.add(opts().copies===1?'risk':'good')}else if(showAfter&&a.kind==='cloud'){status.textContent=a.planCost<a.cost?money(a.cost-a.planCost)+'/mo less':a.planCap===0?'Cancelled in plan':Math.round(total(a.files)/Math.max(a.planCap,1)*100)+'% full';status.classList.add('good')}else status.textContent=a.cap?Math.round(total(a.files)/a.cap*100)+'% full':'Not yet subscribed';root.append(card)
  }
- let add=document.createElement('div');add.className='add-account';add.innerHTML='<button><span class="add-circle">+</span>Add storage</button>';add.querySelector('button').onclick=()=>openAdd();root.append(add);
+ let add=document.createElement('div');add.className='add-account';add.innerHTML='<button type="button"><span class="add-circle" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></span><span>Add storage</span></button>';add.querySelector('button').onclick=()=>openAdd();root.append(add);
  let flight=0;if(animate&&!reduceMotion())for(let el of root.querySelectorAll('.block')){let r=el.getBoundingClientRect(),prior=old[el.dataset.key]||old[el.dataset.file];if(prior&&r.width&&r.height){let dx=prior.left-r.left,dy=prior.top-r.top,sx=prior.width/r.width,sy=prior.height/r.height;if(Math.abs(dx)+Math.abs(dy)>1||Math.abs(1-sx)+Math.abs(1-sy)>.02){el.style.zIndex=7;let a=el.animate([{transformOrigin:'top left',transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')',opacity:.85},{transformOrigin:'top left',transform:'translate('+(-dx*.045)+'px,'+(-dy*.045)+'px) scale('+Math.max(.10,1+(1-sx)*.06)+','+Math.max(.10,1+(1-sy)*.06)+')',opacity:1,offset:.79},{transformOrigin:'top left',transform:'none',opacity:1}],{duration:540+Math.min(200,Math.abs(dx)/4),delay:Math.min(1800,flight++*22),fill:'both',easing:'cubic-bezier(.2,.8,.25,1)'});a.onfinish=()=>{el.style.zIndex='';a.cancel()}}}else el.animate([{opacity:0},{opacity:1}],{duration:600})}
  $('beforeBtn').setAttribute('aria-pressed',String(!showAfter));$('afterBtn').setAttribute('aria-pressed',String(showAfter));$('afterBtn').disabled=!plan;$('heatSort').setAttribute('aria-pressed',String(order==='heat'));$('normalSort').setAttribute('aria-pressed',String(order==='normal'));$('sizeSort').setAttribute('aria-pressed',String(order==='size'));$('ageSort').setAttribute('aria-pressed',String(order==='oldest'));$('currentSpend').innerHTML=money(accounts.reduce((s,a)=>s+(a.kind==='object'?objectCost(a.provider,a.used):a.cost),0))+'<small>/mo</small>';$('connectionCount').textContent=accounts.filter(a=>a.kind==='cloud').length+' cloud accounts · '+accounts.filter(a=>a.kind==='disk').length+' archive locations · '+accounts.filter(a=>a.kind==='device').length+' devices';
 }
@@ -326,9 +1075,9 @@ function queueLive(){updateGoalMax();clearTimeout(liveTimer);liveTimer=setTimeou
 function invalidate(){ $('fileDetail').hidden=true;updateGoalMax();calculate() }
 function pinTier(id,key){let a=accounts.find(a=>a.id===id);if(!a)return;a.pin=a.pin===key?null:key;calculate()}
 
-function animateMoney(c){cancelAnimationFrame(animationFrame);if(reduceMotion()){ currentAnnual=c;$('annual').textContent=money(c);return }let start=performance.now(),from=currentAnnual;function tick(now){let t=Math.min(1,(now-start)/550),value=Math.round(from+(c-from)*(1-Math.pow(1-t,3)));currentAnnual=value;$('annual').textContent=money(t===1?c:value);if(t<1)animationFrame=requestAnimationFrame(tick)}animationFrame=requestAnimationFrame(tick)}
+function animateMoney(c,animate=true){cancelAnimationFrame(animationFrame);if(!animate||reduceMotion()){ currentAnnual=c;$('annual').textContent=money(c);return }let start=performance.now(),from=currentAnnual;function tick(now){let t=Math.min(1,(now-start)/550),value=Math.round(from+(c-from)*(1-Math.pow(1-t,3)));currentAnnual=value;$('annual').textContent=money(t===1?c:value);if(t<1)animationFrame=requestAnimationFrame(tick)}animationFrame=requestAnimationFrame(tick)}
 function syncArchiveTarget(){let list=$('archiveTarget'),prev=list.value,items=accounts.filter(a=>a.kind==='object');list.replaceChildren(...items.map(a=>new Option(a.name,a.id)));if(items.some(a=>a.id===prev))list.value=prev;list.hidden=!['hybrid','triple','remote','cloudpair'].includes($('protection').value);let second=$('archiveTarget2'),old=second.value;second.replaceChildren(...items.map(a=>new Option(a.name,a.id)));second.value=items.some(a=>a.id===old)?old:(items.find(a=>a.id!==list.value)?.id||'');second.hidden=$('protection').value!=='cloudpair';}
-function calculate(){clearTimeout(liveTimer);updateGoalMax();syncArchiveTarget();plan=automatic&&!manualProtection?autoPortfolio():solve(accounts,opts());if(!automatic||manualProtection)document.querySelectorAll('.preset-est').forEach(e=>e.remove());updateTriangle();updateLegend();if(!plan){showAfter=false;render();clearResults();$('topSaving').textContent='—';$('topMonthly').textContent='No feasible plan';$('topHardware').textContent='—';$('topNet').textContent='—';$('horizonReadout').textContent='';$('whyPlan').textContent='No feasible plan.';message('No feasible proposal for the pinned tiers and protection settings. Unpin a tier, allow more cloud utilisation or add independent archive capacity. No files have moved.');return}showAfter=true;render(true);animateMoney(plan.saving*12);$('savingSub').textContent=money(plan.before)+' → '+money(plan.after)+' per month · estimated recurring storage cost';$('monthly').textContent=plan.saving>=0?money(plan.saving)+'/mo less':money(-plan.saving)+'/mo more';$('savingAction').hidden=false;$('archived').textContent=size(plan.archived);$('moved').textContent=size(plan.moved);$('copies').textContent=plan.archived?(plan.options.archiveCloud?(plan.options.archiveTarget2?'2 independent offsite':(plan.copies-1)+' physical + 1 offsite'):plan.copies+' physical')+' / file':'None required';$('downgrades').textContent=plan.changes;$('objectCostRow').hidden=!accounts.some(a=>a.kind==='object');$('objectCost').textContent=money(plan.offsiteCost);let hardware=accounts.filter(a=>a.kind==='disk').reduce((n,a)=>n+(a.acquisition||0),0);$('hardwareRow').hidden=!hardware;$('hardwareCost').textContent=money(hardware);$('topSaving').textContent=money(plan.saving*12);$('topMonthly').textContent=money(plan.after)+'/mo after · '+money(plan.saving)+'/mo saved';$('topHardware').textContent=money(hardware);let years=+$('horizon').value||1;let fee=setupCost(plan);$('horizonReadout').textContent=years+'-year net: '+money(plan.saving*12*years-hardware-fee)+' · storage costs only';$('horizonMobile').textContent=$('horizonReadout').textContent;$('topNet').textContent=money(plan.saving*12-hardware-fee);$('topNet').classList.toggle('top-risk',plan.saving*12-hardware-fee<0);$('online').textContent=size(plan.online);$('setupBtn').disabled=plan.route==='hold'||!fee;$('netSaving').textContent=plan.saving>0?money(plan.saving*12-fee-hardware)+' first year after setup and hardware':'';updateEta();renderWhy(plan,years,hardware,fee);message(plan.route==='hold'?'Keeping current storage costs least over this horizon with the chosen protection policy. '+(plan.unmet?.length?'Capacity targets not met: '+plan.unmet.join(', ')+'. ':'')+'Try a longer horizon, or review the one-copy option.':plan.archived&&plan.copies===1?'At risk: archived originals would have just one independent copy after source removal. Add another independent destination before deleting originals.':plan.saving<=0?'These constraints produce no recurring saving. You can still free cloud space; try different protection or capacity settings.':plan.archived&&plan.options.archiveCloud?(plan.options.archiveTarget2?'Two independent cloud archives planned. ':'Independent physical + offsite copies planned. ')+'Storage-only estimates exclude restore, requests and early deletion fees.':plan.archived?'Two independent physical archive locations are planned; consider an offsite copy.'+(plan.rows.some(a=>a.kind==='disk'&&a.cap-total(a.files)<a.cap*.05)?' At least one archive drive would have less than 5% free.':''):'All eligible redistributed files remain online in this proposal.');}
+function calculate(animate=true){clearTimeout(liveTimer);updateGoalMax();syncArchiveTarget();plan=automatic&&!manualProtection?autoPortfolio():solve(accounts,opts());if(!automatic||manualProtection)document.querySelectorAll('.preset-est').forEach(e=>e.remove());updateTriangle();updateLegend();if(!plan){showAfter=false;render();clearResults();$('topSaving').textContent='—';$('topMonthly').textContent='No feasible plan';$('topHardware').textContent='—';$('topSetup').textContent='—';$('topNetLabel').textContent=(+$('horizon').value||1)+'-year net saving';$('topNet').textContent='—';$('topNet').classList.remove('top-risk');$('horizonMobile').textContent='';$('horizonReadout').textContent='';$('whyPlan').textContent='No feasible plan.';message('No feasible proposal for the pinned tiers and protection settings. Unpin a tier, allow more cloud utilisation or add independent archive capacity. No files have moved.');return}showAfter=true;render(animate!==false);animateMoney(plan.saving*12,animate!==false);$('savingSub').textContent=money(plan.before)+' → '+money(plan.after)+' per month · estimated recurring storage cost';$('monthly').textContent=plan.saving>=0?money(plan.saving)+'/mo less':money(-plan.saving)+'/mo more';$('savingAction').hidden=false;$('archived').textContent=size(plan.archived);$('moved').textContent=size(plan.moved);$('copies').textContent=plan.archived?(plan.options.archiveCloud?(plan.options.archiveTarget2?'2 independent offsite':(plan.copies-1)+' physical + 1 offsite'):plan.copies+' physical')+' / file':'None required';$('downgrades').textContent=plan.changes;$('objectCostRow').hidden=!accounts.some(a=>a.kind==='object');$('objectCost').textContent=money(plan.offsiteCost);let hardware=plan.hardware??accounts.filter(a=>a.kind==='disk').reduce((n,a)=>n+(a.acquisition||0),0);$('hardwareRow').hidden=!hardware;$('hardwareCost').textContent=money(hardware);$('topSaving').textContent=money(plan.saving*12);$('topMonthly').textContent=plan.saving>=0?money(plan.saving)+'/mo saved · recurring':money(-plan.saving)+'/mo more · recurring';$('topHardware').textContent=money(hardware);let years=+$('horizon').value||1;let fee=setupCost(plan);let horizonNet=plan.saving*12*years-hardware-fee;$('topSetup').textContent=money(fee);$('topNetLabel').textContent=years+'-year net saving';$('horizonReadout').textContent='Net = '+years+' × annual bill saving − one-time costs.';$('horizonMobile').textContent=years+'-year net: '+money(horizonNet)+' after one-time costs';$('topNet').textContent=money(horizonNet);$('topNet').classList.toggle('top-risk',horizonNet<0);$('online').textContent=size(plan.online);$('setupBtn').disabled=plan.route==='hold'||!fee;$('netSaving').textContent=plan.saving>0?money(plan.saving*12-fee-hardware)+' first year after setup and hardware':'';updateEta();renderWhy(plan,years,hardware,fee);message(plan.route==='hold'?'Keeping current storage costs least over this horizon with the chosen protection policy. '+(plan.unmet?.length?'Capacity targets not met: '+plan.unmet.join(', ')+'. ':'')+'Try a longer horizon, or review the one-copy option.':plan.archived&&plan.copies===1?'At risk: archived originals would have just one independent copy after source removal. Add another independent destination before deleting originals.':plan.saving<=0?'These constraints produce no recurring saving. You can still free cloud space; try different protection or capacity settings.':plan.archived&&plan.options.archiveCloud?(plan.options.archiveTarget2?'Two independent cloud archives planned. ':'Independent physical + offsite copies planned. ')+'Storage-only estimates exclude restore, requests and early deletion fees.':plan.archived?'Two independent physical archive locations are planned; consider an offsite copy.'+(plan.rows.some(a=>a.kind==='disk'&&a.cap-total(a.files)<a.cap*.05)?' At least one archive drive would have less than 5% free.':''):'All eligible redistributed files remain online in this proposal.');}
 function renderWhy(p,years,hardware,fee){
  let costs=[1,3,5].map(y=>'<div class="summary-row"><span>'+y+'-year net saving</span><strong>'+money(p.saving*12*y-hardware-fee)+'</strong></div>').join('');
  let payback=p.saving>0?(hardware+fee)/p.saving:Infinity;
@@ -343,9 +1092,9 @@ function purchase(title,desc){$('purchaseTitle').textContent=title;$('purchaseTe
 $('setupBtn').onclick=()=>{if(plan&&plan.saving>0)purchase('One-time setup · $19.99','Your estimated recurring saving is '+money(plan.saving*12)+'/year. Set up the migration today; actual transfer time and eligibility vary.')};
 document.querySelectorAll('[data-membership]').forEach(b=>b.onclick=()=>purchase(b.dataset.membership+' membership','Optional ongoing service — '+b.closest('article').querySelector('.plan-price').textContent+'. Planned features, no subscription created.'));
 function updateLegend(){let el=document.querySelector('.legend');el.innerHTML=order==='heat'?Object.entries(heatColors).map(([k,v])=>'<span><i style="background:'+v+'"></i>'+({hot:'Hot · <3mo / frequent',warm:'Warm · 3–12mo',cold:'Cold · 1–3yr',deep:'Deep cold · 3yr+',unknown:'Unknown / fixed'})[k]+'</span>').join('')+'<span class="spacer"></span><span>Simulated last meaningful access · each block = one item</span>':'<span><i style="background:var(--mint)"></i>Cloud originals</span><span><i style="background:var(--coral)"></i>iCloud media</span><span><i style="background:var(--violet)"></i>Dropbox projects</span><span><i style="background:#a6b6b3"></i>Protected / immovable</span><span>Each block = one synthetic item</span>'}
-function setPreset(key){preset=key;weights=[...presets[key]];order='heat';accounts.forEach(a=>a.pin=null);manualProtection=false;calculate()}
+function setPreset(key,animate=true){preset=key;weights=[...presets[key]];order='heat';accounts.forEach(a=>a.pin=null);manualProtection=false;calculate(animate)}
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>setPreset(b.dataset.preset));
-function setAuto(on){automatic=on;$('autoStorage').checked=on;$('autoStorageMobile').checked=on;manualProtection=false;if(!automatic){accounts=accounts.filter(a=>!a.autoSuggested);$('protection').value=2;document.querySelectorAll('.preset-est').forEach(e=>e.remove())}calculate()}$('autoStorage').onchange=()=>setAuto($('autoStorage').checked);$('autoStorageMobile').onchange=()=>setAuto($('autoStorageMobile').checked);$('horizon').onchange=calculate;$('noHardware').onchange=calculate;$('allowSingle').onchange=calculate;$('archiveTarget2').onchange=()=>{manualProtection=true;calculate()};let mobileQuery=matchMedia('(max-width:760px)');$('advancedSettings').open=!mobileQuery.matches;mobileQuery.addEventListener('change',()=>{$('advancedSettings').open=!mobileQuery.matches;render()});
+function setAuto(on){automatic=on;$('autoStorage').checked=on;$('autoStorageMobile').checked=on;manualProtection=false;if(!automatic){accounts=accounts.filter(a=>!a.autoSuggested);$('protection').value=2;document.querySelectorAll('.preset-est').forEach(e=>e.remove())}calculate()}$('autoStorage').onchange=()=>setAuto($('autoStorage').checked);$('autoStorageMobile').onchange=()=>setAuto($('autoStorageMobile').checked);$('horizon').onchange=calculate;$('noHardware').onchange=calculate;$('allowSingle').onchange=calculate;$('archiveTarget2').onchange=()=>{manualProtection=true;calculate()};let mobileQuery=matchMedia('(max-width:760px)');$('advancedSettings').open=false;mobileQuery.addEventListener('change',()=>{render()});
 const triangle=$('triangle');let dragging=false;
 function dragTriangle(e){let pt=triangle.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;pt=pt.matrixTransform(triangle.getScreenCTM().inverse());let c=Math.max(0,Math.min(1,(201-pt.y)/175)),a=Math.max(0,Math.min(1-c,(pt.x-170*c-33*(1-c))/274));weights=[c,1-c-a,a];preset='custom';updateTriangle();queueLive()}
 triangle.addEventListener('pointerdown',e=>{if(e.target.id==='recommendedPoint'){setPreset('recommended');return}dragging=true;triangle.setPointerCapture(e.pointerId);dragTriangle(e)});triangle.addEventListener('pointermove',e=>{if(dragging)dragTriangle(e)});triangle.addEventListener('pointerup',()=>{dragging=false;calculate()});triangle.addEventListener('pointercancel',()=>{dragging=false;calculate()});
@@ -353,7 +1102,8 @@ $('handle').onkeydown=e=>{if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].i
 $('heatSort').onclick=()=>setOrder('heat');$('normalSort').onclick=()=>setOrder('normal');
 function setOrder(o){if(order===o)return;order=o;calculate()}
 $('sizeSort').onclick=()=>setOrder('size');$('ageSort').onclick=()=>setOrder('oldest');$('beforeBtn').onclick=()=>{showAfter=false;render(true)};$('afterBtn').onclick=()=>{if(plan){showAfter=true;render(true)}};$('autoBtn').onclick=()=>setPreset('saving');$('cloudBtn').onclick=()=>setPreset('speed');$('closeDetail').onclick=()=>{$('fileDetail').hidden=true};$('age').oninput=()=>{$('ageLabel').textContent=+$('age').value===0?'No age limit':$('age').value+' months';queueLive()};$('util').oninput=()=>{$('utilLabel').textContent=$('util').value+'%';queueLive()};$('protection').onchange=()=>{manualProtection=true;calculate()};$('archiveTarget').onchange=()=>{manualProtection=true;calculate()};$('goal').oninput=queueLive;
-$('resetBtn').onclick=()=>{accounts=defaultAccounts();order='heat';weights=[...presets.recommended];preset='recommended';manualProtection=false;automatic=true;$('autoStorage').checked=true;$('autoStorageMobile').checked=true;$('age').value=12;$('ageLabel').textContent='12 months';$('util').value=70;$('utilLabel').textContent='70%';$('protection').value=2;$('horizon').value=1;$('noHardware').checked=false;$('allowSingle').checked=false;$('goal').value=0;invalidate()};
+function resetSample(animate=true){accounts=defaultAccounts();order='heat';weights=[...presets.recommended];preset='recommended';manualProtection=false;automatic=true;$('autoStorage').checked=true;$('autoStorageMobile').checked=true;$('age').value=12;$('ageLabel').textContent='12 months';$('util').value=70;$('utilLabel').textContent='70%';$('protection').value=2;$('horizon').value=1;$('noHardware').checked=false;$('allowSingle').checked=false;$('goal').value=0;$('fileDetail').hidden=true;calculate(animate)}
+$('resetBtn').onclick=()=>resetSample();
 const templates=[
 {id:'icloud',provider:'icloud',name:'iCloud',kind:'cloud',cap:2000,used:0,fixed:0,cost:999,color:'#df8b79'},
 {id:'dropbox',provider:'dropbox',name:'Dropbox',kind:'cloud',cap:2000,used:0,fixed:0,cost:1199,color:'#a493cb'},
@@ -387,5 +1137,95 @@ $('editForm').onsubmit=e=>{e.preventDefault();let a=editing,cap=+$('editCap').va
 $('removeAccount').onclick=()=>{manualProtection=true;accounts=accounts.filter(a=>a.id!==editing.id);$('editDialog').close();invalidate()};document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
 $('reviewBtn').onclick=()=>{if(!plan)return;let rows=plan.rows.filter(a=>['cloud','object'].includes(a.kind)&&(a.planCost!==a.cost||a.planCap!==a.cap)).map(a=>'<div class="summary-row"><span>'+esc(a.name)+' · '+size(a.cap)+' → '+size(a.planCap)+'</span><strong>'+money(a.cost)+' → '+money(a.planCost)+'</strong></div>').join('');let name=id=>accounts.find(a=>a.id===id)?.name||id;let counts=new Map;for(let m of [...plan.moves,...plan.archiveMoves]){let k=name(m.from)+' → '+name(m.to);counts.set(k,(counts.get(k)||0)+m.file.size)}let transfers=[...counts].map(([k,v])=>'<div class="summary-row"><span>'+esc(k)+'</span><strong>'+size(v)+'</strong></div>').join('');$('reviewBody').innerHTML='<div class="review-list"><h3>Proposed subscription changes</h3>'+(rows||'<p>No plan changes</p>')+'</div><div class="review-list"><h3>Planned copies and moves</h3>'+(transfers||'<p>No movements needed</p>')+'</div><p>Unique data archived: '+size(plan.archived)+'. Archive copies: '+plan.copies+' per item. Estimated recurring storage saving: '+money(plan.saving*12)+'/year. '+(plan.options.archiveCloud?'Offsite archive storage charge included; restore, operations and retention fees not included.':'')+'</p>'+((accounts.some(a=>a.marketMock&&a.kind==='disk'))?'<p>Illustrative one-time hardware cost: '+money(accounts.filter(a=>a.marketMock&&a.kind==='disk').reduce((s,a)=>s+a.acquisition,0))+' (excluded from recurring saving).</p>':'')+(plan.copies===1&&plan.archived?'<div class="notice">Single independent copy — at risk.</div>':'');$('reviewDialog').showModal()};
 $('exportBtn').onclick=()=>{if(!plan)return;let blob=new Blob([JSON.stringify({schema:'archive-canvas-optimise-demo/v1',synthetic:true,currency:'USD',plan,warning:'Preview only; no files verified or moved.'},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='archive-canvas-demo-plan.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-updateGoalMax();updateTriangle();updateLegend();render();requestAnimationFrame(()=>calculate());
+// Theme preference is UI-only: never store inventory, file names or scenario data.
+function setupTheme(root,button,storage){
+ let mode='dark';
+ try{if(storage?.getItem('archive-canvas-theme')==='light')mode='light'}catch{}
+ function apply(){
+  root.dataset.theme=mode;
+  button.setAttribute('aria-pressed',String(mode==='light'));
+  // Stable accessible name: pressed means the light theme is selected.
+ }
+ apply();
+ button.onclick=()=>{mode=mode==='light'?'dark':'light';apply();try{storage?.setItem('archive-canvas-theme',mode)}catch{}};
+}
+let themeStorage;try{themeStorage=window.localStorage}catch{}
+setupTheme(document.documentElement,$('themeToggle'),themeStorage);
+
+// A short, non-looping demonstration. Playback is purely synthetic and reuses
+// the same planner and block transitions as the interactive controls.
+let demoPlaying=false,demoTimer=0,demoGeneration=0;
+const demoMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const demoSteps=[
+ {key:'saving',label:'Lower the recurring bill.'},
+ {key:'speed',label:'Keep more files accessible online.'},
+ {key:'recommended',label:'Balance cost, safety and accessibility.'}
+];
+function placeDemoCursor(w){
+ let [c,s,a]=w,x=170*c+33*s+307*a,y=26*c+201*(s+a);
+ $('demoCursor').style.transform='translate('+(x+7)+'px,'+(y+7)+'px)';
+}
+function stopDemo(reason='Explore the sample at your own pace.'){
+ if(!demoPlaying)return;
+ demoPlaying=false;demoGeneration++;clearTimeout(demoTimer);
+ $('demoCursor').classList.remove('playing');$('demoControl').textContent='Replay sample';
+ $('demoStatus').textContent=reason;
+}
+function startDemo(replay=false){
+ stopDemo();
+ if(replay)resetSample(false);
+ if(demoMotion.matches||document.hidden){
+  $('demoStatus').textContent='Explore the sample at your own pace.';
+  return;
+ }
+ // Show the before state first. Financial summaries are already calculated.
+ showAfter=false;render(false);$('advancedSettings').open=false;
+ demoPlaying=true;
+ const generation=++demoGeneration;
+ $('demoControl').textContent='Skip demo';$('demoStatus').textContent='Watch the sample reorganise.';
+ placeDemoCursor(weights);$('demoCursor').classList.add('playing');
+ function step(i){
+  if(!demoPlaying||generation!==demoGeneration)return;
+  if(i===demoSteps.length){stopDemo('Your turn. Try the triangle or add your storage.');return}
+  const next=demoSteps[i];$('demoStatus').textContent=next.label;
+  placeDemoCursor(presets[next.key]);
+  demoTimer=setTimeout(()=>{
+   if(!demoPlaying||generation!==demoGeneration)return;
+   setPreset(next.key);
+   demoTimer=setTimeout(()=>step(i+1),2600);
+  },520);
+ }
+ demoTimer=setTimeout(()=>step(0),300);
+}
+// Pause only the autoplay scheduler; a user's own edits/drag always take over.
+// Skip/replay needs its own handler so capture does not turn Skip into Replay.
+function takeOver(e){
+ if(e.target.closest?.('#demoControl')&&(['pointerdown','touchstart','click'].includes(e.type)||e.type==='keydown'&&['Enter',' '].includes(e.key)))return;
+ stopDemo();
+}
+for(const event of ['pointerdown','keydown','wheel','touchstart','input','change','click'])
+ document.addEventListener(event,takeOver,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDemo()});
+demoMotion.addEventListener('change',e=>{if(e.matches)stopDemo()});
+$('demoControl').onclick=()=>{
+ if(demoPlaying){stopDemo();if(!showAfter&&plan){showAfter=true;render(false)}}
+ else startDemo(true);
+};
+$('startStorage').onclick=()=>{stopDemo();$('startDialog').showModal()};
+// Use the actual sticky-panel height so the opened disclosure and its
+// keyboard focus are never obscured by the triangle on narrow screens.
+function revealStoragePreferences(details, strategy, sticky) {
+ details.open=true;
+ details.style.scrollMarginTop=(sticky?strategy.offsetHeight+12:12)+'px';
+ details.querySelector('summary').focus({preventScroll:true});
+ details.scrollIntoView({block:'start',behavior:'instant'});
+}
+$('preferencesShortcut').onclick=()=>{
+ stopDemo();
+ const strategy=$('strategyPanel');
+ revealStoragePreferences($('advancedSettings'),strategy,getComputedStyle(strategy).position==='sticky');
+};
+$('advancedSettings').open=false;
+updateGoalMax();updateTriangle();updateLegend();render();calculate(false);
+startDemo();
 </script></body></html>

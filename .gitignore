@@ -20,3 +20,6 @@ Browse Archive.html
 # Private cloud file listings (paths may contain confidential client names)
 *.cloud-inventory.json
 cloud-inventory-*.json
+
+# Helper-generated private inventories
+archive-inventory-*.json
